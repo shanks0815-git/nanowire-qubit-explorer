@@ -220,13 +220,14 @@ input[type=range]{height:6px}
         <div id="plotU" class="plot"></div>
         <div id="plotZoom" class="plot"></div>
       </div>
+      <div id="shapeNote" class="note info" style="margin-top:10px"></div>
     </div>
 
     <div class="card">
       <h2>Energy levels in the well</h2>
       <div class="small" style="margin-bottom:6px">Finite-difference solution of Ĥ = −4E<sub>C</sub>∂²<sub>φ</sub> + (ħI₀/2e)U(φ) inside the well (second-order grid with Richardson extrapolation, Dirichlet walls about 25ħω above the bottom). Energies in GHz, measured from the bottom of the well.</div>
       <div class="grid2">
-        <div><table class="t" id="levTable"></table><div id="levNote" class="small" style="margin-top:6px"></div></div>
+        <div><table class="t" id="levTable"></table><div id="levNote" class="small" style="margin-top:6px"></div><div id="anhNote" style="margin-top:8px"></div></div>
         <div id="plotSweep" class="plot short"></div>
       </div>
     </div>
@@ -239,6 +240,24 @@ input[type=range]{height:6px}
         <div style="overflow-x:auto"><table class="t" id="tenTable"></table></div>
       </div>
       <div id="checks" class="small" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+        <h2>Total current, wire by wire</h2>
+        <span class="small" id="curCase"></span>
+      </div>
+      <div class="small">Every wire carries its own phase φ<sub>i</sub> = φ + z<sub>i</sub> through the same CPR, so each one has its own current. The device current is the sum, I = Σ<sub>i</sub> I<sub>i</sub>. At the bottom of the well that sum is zero: the wires carry circulating current that cancels, which is what dU/dφ = 0 means.</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 6px">
+        <span class="small">evaluate at φ =</span>
+        <input type="number" id="inPhiEval" step="0.1" value="0">
+        <input type="range" id="rgPhiEval" min="-1" max="1" step="0.0005" value="0" style="flex:1;min-width:150px;width:auto">
+        <button class="btn" id="btnPhiMin">bottom of well</button>
+        <button class="btn" id="btnPhiIc">peak of I(φ)</button>
+      </div>
+      <div style="overflow-x:auto"><table class="t" id="curTable"></table></div>
+      <div id="curCheck" style="margin-top:8px"></div>
+      <div id="plotI" class="plot short" style="margin-top:10px"></div>
     </div>
 
     <div class="card">
@@ -319,9 +338,12 @@ const DOC_ORDER=["n3_sym", "n3_asym", "n3_sym_pl", "n3_asym_pl", "n3_sym_vort", 
 "use strict";
 const pi = Math.PI;
 const C1="#2a78d6", C2="#eb6834", C3="#1baf7a", GREY="#9a9994";
+const WCOL=["#2a78d6","#eb6834","#1baf7a","#7a4fd0","#c8412f","#0f8ea8","#b8860b","#d2558e","#4a7c2f","#8b5a2b"];
+const AR_TARGET=3, AR_SOFT=1;   // relative anharmonicity reference levels, in percent
 
 // ------------------------------------------------------------------ state
-const S = { N:3, geom:'sym', x:null, n:null, b:2, cpr:'lik', m:2, a:1, phi0:10*pi, EC:0.0497, E0:496.68 };
+const S = { N:3, geom:'sym', x:null, n:null, b:2, cpr:'lik', m:2, a:1, phi0:10*pi, EC:0.0497, E0:496.68, phiEval:0, phiAuto:true };
+let LAST={mdl:null,sp:null};
 function uniform(N){ const x=[]; for(let i=1;i<=N;i++) x.push((2*i-N-1)/(2*(N-1))); return x; }
 S.x = uniform(S.N); S.n = new Array(S.N-1).fill(0);
 
@@ -514,6 +536,9 @@ const PL={displaylogo:false,responsive:true,modeBarButtonsToRemove:['lasso2d','s
 const baseLayout=(t,xt,yt)=>({title:{text:t,font:{family:'Source Serif 4',size:16}},margin:{l:62,r:14,t:40,b:70},paper_bgcolor:'#fff',plot_bgcolor:'#fff',font:{family:'IBM Plex Sans',size:12,color:'#1b1d22'},
   xaxis:{title:xt,gridcolor:'#ecebe6',zerolinecolor:'#d6d4cd'},yaxis:{title:yt,gridcolor:'#ecebe6',zerolinecolor:'#d6d4cd'},showlegend:true,legend:{orientation:'h',x:0,y:-0.22,bgcolor:'rgba(255,255,255,0)'}});
 
+// curvature of U at the bottom of the well (the harmonic coefficient)
+function curvature(mdl, phiMin){ const hh=1e-3*mdl.phi0; return (mdl.U(phiMin+hh)-2*mdl.U(phiMin)+mdl.U(phiMin-hh))/(hh*hh); }
+
 function plotMain(mdl, sp, symMdl, symSp, lev){
   const col=isSym()?C1:C2, tr=[];
   let span, ylo, yhi;
@@ -521,26 +546,59 @@ function plotMain(mdl, sp, symMdl, symSp, lev){
     const Ul=mdl.U(sp.left), Um=mdl.U(sp.min), Ur=mdl.U(sp.right), h=Math.max(Ul,Ur)-Um;
     span=1.3*Math.max(Math.abs(sp.left),Math.abs(sp.right)); ylo=Um-0.2*h; yhi=Um+1.25*h;
   } else { span=mdl.phi0; }
-  const xs=[], ys=[], ys2=[]; for(let k=0;k<=1200;k++){ const p=-span+2*span*k/1200; xs.push(p); ys.push(mdl.U(p)); if(symMdl) ys2.push(symMdl.U(p)); }
+  const xs=[], ys=[], ys2=[], yh=[];
+  const Um0=sp.ok?mdl.U(sp.min):0, U2=sp.ok?curvature(mdl,sp.min):0;
+  for(let k=0;k<=1200;k++){ const p=-span+2*span*k/1200; xs.push(p); ys.push(mdl.U(p)); if(symMdl) ys2.push(symMdl.U(p));
+    if(sp.ok) yh.push(Um0+0.5*U2*(p-sp.min)*(p-sp.min)); }
   if(symMdl) tr.push({x:xs,y:ys2,mode:'lines',line:{color:GREY,dash:'dash',width:1.4},name:'symmetric positions'});
-  tr.push({x:xs,y:ys,mode:'lines',line:{color:col,width:2.4},name:'U(φ)'});
+  if(sp.ok) tr.push({x:xs,y:yh,mode:'lines',line:{color:C3,dash:'dot',width:1.6},name:'pure parabola (harmonic part only)',hoverinfo:'skip'});
+  tr.push({x:xs,y:ys,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full'});
+  // the window the right-hand panel magnifies, shared by both plots
+  let zw=null;
+  if(sp.ok && lev && lev.E.length){
+    const Etop=lev.E[Math.min(lev.E.length-1,4)]*1.25, stp=(sp.right-sp.left)/4000;
+    let a=sp.min, b2=sp.min;
+    while(a>sp.left && (mdl.U(a)-Um0)*S.E0<Etop) a-=stp;
+    while(b2<sp.right && (mdl.U(b2)-Um0)*S.E0<Etop) b2+=stp;
+    zw={a,b2,Etop,stp};
+  }
   if(sp.ok){
-    tr.push({x:[sp.min],y:[mdl.U(sp.min)],mode:'markers',marker:{size:10,color:col,line:{color:'#fff',width:1.5}},name:'bottom of well'});
+    tr.push({x:[sp.min],y:[Um0],mode:'markers',marker:{size:10,color:col,line:{color:'#fff',width:1.5}},name:'bottom of well'});
     tr.push({x:[sp.left,sp.right],y:[mdl.U(sp.left),mdl.U(sp.right)],mode:'markers',marker:{size:9,color:'#fff',line:{color:col,width:2}},name:'barrier tops'});
   }
+  // the same energy levels, drawn on the full potential in its own units
+  if(zw && lev){
+    lev.E.forEach((E,k)=>{
+      const u=Um0+E/S.E0; let l=sp.min, r=sp.min;
+      while(l>sp.left && mdl.U(l)<u) l-=zw.stp;
+      while(r<sp.right && mdl.U(r)<u) r+=zw.stp;
+      tr.push({x:[l,r],y:[u,u],mode:'lines',line:{color:'#1b1d22',width:1.1},
+        name:'energy levels',showlegend:k===0,legendgroup:'lev',
+        hovertemplate:`E${k} = ${E.toFixed(4)} GHz above the bottom<extra></extra>`});
+    });
+  }
   const lay=baseLayout(`U(φ)  [ħI₀/2e]`,'φ','U(φ)  [ħI₀/2e]');
-  lay.xaxis.range=[-span,span]; if(sp.ok) lay.yaxis.range=[ylo,yhi];
+  lay.xaxis.range=[-span,span];
+  if(sp.ok){
+    lay.yaxis.range=[ylo,yhi];
+    lay.yaxis2={title:'E/h [GHz] above the bottom',overlaying:'y',side:'right',showgrid:false,range:[(ylo-Um0)*S.E0,(yhi-Um0)*S.E0]};
+    lay.margin.r=76;
+  }
+  if(zw){
+    lay.shapes=[{type:'rect',x0:zw.a,x1:zw.b2,y0:Um0,y1:Um0+zw.Etop/S.E0,fillcolor:'rgba(42,120,214,.16)',line:{color:'rgba(42,120,214,.55)',width:1}}];
+    lay.annotations=[{x:zw.b2,y:Um0+zw.Etop/S.E0,ax:40,ay:-30,text:'the levels live in here → right panel',font:{size:11,color:'#2a78d6'},arrowcolor:'#2a78d6',arrowsize:.8,arrowwidth:1,align:'left'}];
+  }
   if(!sp.ok) lay.annotations=[{text:'no well',x:0.5,y:0.5,xref:'paper',yref:'paper',showarrow:false,font:{size:20,color:'#a6402a'}}];
   Plotly.react('plotU',tr,lay,PL);
-  // zoom
+  // ---------- zoom panel
   const tz=[]; const lz=baseLayout('Bottom of the well with levels','φ','E/h  [GHz]  (from well bottom)');
-  if(sp.ok && lev && lev.E.length){
-    const Um=mdl.U(sp.min), Etop=lev.E[Math.min(lev.E.length-1,4)]*1.25;
-    let a=sp.min, b2=sp.min; const stp=(sp.right-sp.left)/4000;
-    while(a>sp.left && (mdl.U(a)-Um)*S.E0<Etop) a-=stp; while(b2<sp.right && (mdl.U(b2)-Um)*S.E0<Etop) b2+=stp;
-    const zx=[], zy=[]; for(let k=0;k<=600;k++){ const p=a+(b2-a)*k/600; zx.push(p); zy.push((mdl.U(p)-Um)*S.E0); }
-    tz.push({x:zx,y:zy,mode:'lines',line:{color:col,width:2.4},name:'U(φ)',showlegend:false});
-    lev.E.forEach((E,k)=>{ let l=sp.min, r=sp.min; while(l>a && (mdl.U(l)-Um)*S.E0<E) l-=stp; while(r<b2 && (mdl.U(r)-Um)*S.E0<E) r+=stp;
+  if(zw && lev && lev.E.length){
+    const {a,b2,Etop,stp}=zw;
+    const zx=[], zy=[], zp=[];
+    for(let k=0;k<=600;k++){ const p=a+(b2-a)*k/600; zx.push(p); zy.push((mdl.U(p)-Um0)*S.E0); zp.push(0.5*U2*(p-sp.min)*(p-sp.min)*S.E0); }
+    tz.push({x:zx,y:zp,mode:'lines',line:{color:C3,dash:'dot',width:1.6},name:'pure parabola'});
+    tz.push({x:zx,y:zy,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full'});
+    lev.E.forEach((E,k)=>{ let l=sp.min, r=sp.min; while(l>a && (mdl.U(l)-Um0)*S.E0<E) l-=stp; while(r<b2 && (mdl.U(r)-Um0)*S.E0<E) r+=stp;
       tz.push({x:[l,r],y:[E,E],mode:'lines',line:{color:'#1b1d22',width:1.6},name:`E${k}`,showlegend:false,hovertemplate:`E${k} = ${E.toFixed(4)} GHz<extra></extra>`});
       lz.annotations=(lz.annotations||[]).concat([{x:r,y:E,text:` ${k}`,showarrow:false,xanchor:'left',font:{size:11}}]); });
     lz.xaxis.range=[a,b2]; lz.yaxis.range=[0,Etop];
@@ -548,17 +606,139 @@ function plotMain(mdl, sp, symMdl, symSp, lev){
   Plotly.react('plotZoom',tz,lz,PL);
 }
 
+// how far the real potential departs from a pure parabola, and where the levels sit
+function writeShapeNote(mdl, sp, lev){
+  const el=$('shapeNote');
+  if(!sp.ok || !lev || !lev.E.length){ el.style.display='none'; return; }
+  el.style.display='block';
+  const Um=mdl.U(sp.min), U2=curvature(mdl,sp.min);
+  const dev=(p)=>{ const har=0.5*U2*(p-sp.min)*(p-sp.min); return har>0? Math.abs(mdl.U(p)-Um-har)/har*100 : 0; };
+  const Etop=lev.E[Math.min(lev.E.length-1,4)]*1.25, stp=(sp.right-sp.left)/4000;
+  let edge=sp.min; while(edge<sp.right && (mdl.U(edge)-Um)*S.E0<Etop) edge+=stp;
+  const topPhi=(mdl.U(sp.left)<mdl.U(sp.right))?sp.left:sp.right;
+  const devEdge=dev(edge), devTop=dev(topPhi);
+  const frac=lev.E[lev.E.length-1]/lev.hBar*100;
+  const pc=(v)=>v<0.01?v.toExponential(1):v.toFixed(v<1?3:1);
+  let an='';
+  if(lev.E.length>=3){ const f01=lev.E[1]-lev.E[0], al=(lev.E[2]-lev.E[1])-f01;
+    an=` The nonlinearity is not invisible, it just does not show up in the shape at this scale: it shows up in the level spacing, which shrinks by α = ${(al*1e3).toFixed(3)} MHz per step (α<sub>r</sub> = ${(al/f01*100).toFixed(4)}% of E₀₁).`; }
+  el.innerHTML=`<b>Why the right-hand panel looks like a parabola.</b> The ${lev.E.length} levels span ${lev.E[lev.E.length-1].toFixed(2)} GHz, which is ${pc(frac)}% of the ${lev.hBar.toFixed(0)} GHz well depth, so the shaded slice is the very bottom of the well. Inside that slice the potential departs from a pure parabola by at most ${pc(devEdge)}% — too little to see. At the barrier top the departure is ${devTop.toFixed(1)}%, which is the φ⁴ term taking over, and the left-hand plot shows the full curve turning back down.${an}`;
+}
+
+// relative anharmonicity: what it is, where this device sits
+function writeAnhNote(lev){
+  const el=$('anhNote');
+  if(!lev||lev.E.length<3){ el.innerHTML=''; return; }
+  const f01=lev.E[1]-lev.E[0], al=(lev.E[2]-lev.E[1])-f01, ar=al/f01*100, A=Math.abs(ar);
+  const unbound=lev.E[2]>lev.hBar, shallow=!unbound && lev.E[lev.E.length-1]>0.5*lev.hBar;
+  let verdict, cls;
+  if(unbound){ verdict='level 2 sits above the barrier, so this gap is a resonance, not a bound level — read α with care'; cls='no'; }
+  else if(A>=AR_TARGET){ verdict=`at or past the ${AR_TARGET}% working target`; cls='ok'; }
+  else if(A>=AR_SOFT){ verdict=`past ${AR_SOFT}%, still under the ${AR_TARGET}% target`; cls=''; }
+  else { verdict=`far below the ${AR_TARGET}% target: the ladder is almost evenly spaced, so a pulse on 0→1 would also drive 1→2`; cls='no'; }
+  const warn=shallow?`<div style="margin-top:4px"><b>Shallow well.</b> The highest level shown sits at ${(lev.E[lev.E.length-1]/lev.hBar*100).toFixed(0)}% of the barrier, so the upper levels are only weakly bound and will leak by tunnelling. Treat α here as the trend, not a number to design to.</div>`:'';
+  const m=LAST.mdl; let est='';
+  if(m&&m.kind==='lik'){
+    const pt=-6*m.D*S.EC/m.A*1e3;
+    est=(Math.abs(m.R)<1e-12)
+      ? `<div style="margin-top:4px">First-order perturbation theory on the φ⁴ term gives α ≈ −6DE<sub>C</sub>/A = ${pt.toFixed(3)} MHz, which is where the number above comes from.</div>`
+      : `<div style="margin-top:4px">The φ⁴ term alone would give α ≈ −6DE<sub>C</sub>/A = ${pt.toFixed(3)} MHz. The measured ${(al*1e3).toFixed(3)} MHz is ${Math.abs(al*1e3/pt).toFixed(1)}× larger because R ≠ 0 tilts the well: expanding about a minimum that is off centre brings back a cubic term, and that is extra anharmonicity the symmetric case does not have.</div>`;
+  }
+  el.innerHTML=`<div class="note${cls==='ok'?' info':''}" style="margin:0">
+    <b>Relative anharmonicity.</b> α = E₁₂ − E₀₁ = ${sfmt(al*1e3,3)} MHz, and relative to the qubit frequency
+    α<sub>r</sub> = α/E₀₁ = <b>${sfmt(ar,4)}%</b> <span class="pill ${cls}">${verdict}</span>
+    <div style="margin-top:4px">α<sub>r</sub> is what decides whether the two lowest levels can be addressed on their own: it is the fraction by which the second rung of the ladder shrinks relative to the first. The project notes take about ${AR_TARGET}% as the working target, the value where a transmon can be driven fast without leaking into level 2.</div>${est}${warn}
+  </div>`;
+}
+
 let sweepTimer=null;
 function plotSweep(){
   clearTimeout(sweepTimer);
   sweepTimer=setTimeout(()=>{
-    const bs=[], f01=[], al=[]; const bmax=Math.max(8,S.b);
-    for(let k=0;k<=80;k++){ const b=bmax*k/80; const md=makeModel(S,S.x,S.n,b); const sp=stationary(md); if(!sp.ok) continue; const lv=levels(md,S,sp,3); if(!lv||lv.E.length<3) continue; bs.push(b); f01.push(lv.E[1]-lv.E[0]); al.push((lv.E[2]-lv.E[1])-(lv.E[1]-lv.E[0])); }
-    const lay=baseLayout('Transition frequency and anharmonicity vs b','b','GHz');
+    const bs=[], f01=[], ar=[]; const bmax=Math.max(8,S.b);
+    for(let k=0;k<=80;k++){ const b=bmax*k/80; const md=makeModel(S,S.x,S.n,b); const sp=stationary(md); if(!sp.ok) continue;
+      const lv=levels(md,S,sp,3); if(!lv||lv.E.length<3) continue;
+      if(lv.E[2]>lv.hBar) continue;                       // level 2 unbound: the gap is not meaningful
+      const g=lv.E[1]-lv.E[0], a=(lv.E[2]-lv.E[1])-g;
+      bs.push(b); f01.push(g); ar.push(Math.abs(a/g*100)); }
+    const lay=baseLayout('Qubit frequency and relative anharmonicity vs b','b','E₀₁  [GHz]');
     lay.shapes=[{type:'line',x0:S.b,x1:S.b,yref:'paper',y0:0,y1:1,line:{color:'#7b7f88',dash:'dot',width:1}}];
-    lay.yaxis2={title:'α  [GHz]',overlaying:'y',side:'right',showgrid:false}; lay.margin.r=60;
-    Plotly.react('plotSweep',[{x:bs,y:f01,mode:'lines',line:{color:C1,width:2},name:'E₀₁'},{x:bs,y:al,mode:'lines',line:{color:C2,width:2},name:'α = E₁₂ − E₀₁',yaxis:'y2'}],lay,PL);
+    lay.yaxis2={title:'|α<sub>r</sub>|  [%]',overlaying:'y',side:'right',showgrid:false,type:'log'}; lay.margin.r=66;
+    const xr=bs.length?[bs[0],bs[bs.length-1]]:[0,bmax];
+    Plotly.react('plotSweep',[
+      {x:bs,y:f01,mode:'lines',line:{color:C1,width:2},name:'E₀₁'},
+      {x:bs,y:ar,mode:'lines',line:{color:C2,width:2},name:'|α<sub>r</sub>| = |α|/E₀₁',yaxis:'y2'},
+      {x:xr,y:[AR_TARGET,AR_TARGET],mode:'lines',line:{color:'#c8412f',dash:'dot',width:1.3},name:`${AR_TARGET}% target`,yaxis:'y2',hoverinfo:'skip'},
+      {x:xr,y:[AR_SOFT,AR_SOFT],mode:'lines',line:{color:'#f0a35e',dash:'dot',width:1.3},name:`${AR_SOFT}%`,yaxis:'y2',hoverinfo:'skip'}
+    ],lay,PL);
   },120);
+}
+
+// ------------------------------------------------------------------ total current, wire by wire
+function wireCurrents(mdl, phi){
+  const rows=[]; let sum=0, lsum=0, nsum=0, zsum=0;
+  const P=(mdl.kind==='lik')?3:2*mdl.m+1, aa=(mdl.kind==='lik')?1:mdl.aa;
+  for(let i=0;i<mdl.N;i++){
+    const z=mdl.s[i], ph=phi+z, q=ph/mdl.phi0, lin=q, non=-aa*Math.pow(q,P), I=lin+non;
+    rows.push({i,z,ph,q,lin,non,I}); sum+=I; lsum+=lin; nsum+=non; zsum+=z;
+  }
+  return {rows,sum,lsum,nsum,zsum,P,aa};
+}
+function criticalPoint(mdl, sp){
+  // The two lobes of I(phi) that bracket the well: positive between the well bottom and the right barrier top,
+  // negative between the left barrier top and the well bottom. Outside the barriers the cubic keeps growing,
+  // which is not part of the device's branch, so the scan stays inside [left, right].
+  let best=-Infinity, at=sp.min, worst=Infinity, atN=sp.min;
+  const K=4000;
+  for(let k=0;k<=K;k++){
+    const pr=sp.min+(sp.right-sp.min)*k/K, vr=mdl.I(pr); if(vr>best){best=vr; at=pr;}
+    const pl=sp.left+(sp.min-sp.left)*k/K, vl=mdl.I(pl); if(vl<worst){worst=vl; atN=pl;}
+  }
+  return {Ic:best, phi:at, IcNeg:-worst, phiNeg:atN};
+}
+function updateCurrent(mdl, sp){
+  if(sp.ok && S.phiAuto) S.phiEval=sp.min;
+  const lo=sp.ok?sp.left:-mdl.phi0, hi=sp.ok?sp.right:mdl.phi0;
+  S.phiEval=Math.max(lo,Math.min(hi,S.phiEval));
+  const rg=$('rgPhiEval');
+  rg.min=lo; rg.max=hi; rg.step=(hi-lo)/4000; rg.value=S.phiEval;
+  $('inPhiEval').value=(+S.phiEval.toFixed(4));
+  $('curCase').textContent=(mdl.kind==='lik')?'Likharev cubic CPR':`2m+1 CPR (m = ${mdl.m}, a = ${mdl.aa})`;
+  const {rows,sum,lsum,nsum,zsum,P,aa}=wireCurrents(mdl,S.phiEval);
+  const nonHead=(mdl.kind==='lik')?'−q<sub>i</sub>³':`−a·q<sub>i</sub><sup>${P}</sup>`;
+  let h=`<tr><th>wire i</th><th>x<sub>i</sub></th><th>z<sub>i</sub> = φ<sub>i</sub>−φ</th><th>φ<sub>i</sub> = φ + z<sub>i</sub></th><th>q<sub>i</sub> = φ<sub>i</sub>/φ₀</th><th>linear: q<sub>i</sub></th><th>${nonHead}</th><th>I<sub>i</sub>/I₀</th></tr>`;
+  rows.forEach(r=>{ h+=`<tr><td>${r.i+1}</td><td>${S.x[r.i].toFixed(3)}</td><td>${sfmt(r.z,4)}</td><td>${sfmt(r.ph,4)}</td><td>${sfmt(r.q,5)}</td><td>${sfmt(r.lin,5)}</td><td>${sfmt(r.non,5)}</td><td style="color:${r.I>=0?C1:C2}">${sfmt(r.I,6)}</td></tr>`; });
+  h+=`<tr style="font-weight:600;background:#f1f5fb"><td>Σ</td><td></td><td>${sfmt(zsum,4)}</td><td></td><td></td><td>${sfmt(lsum,5)}</td><td>${sfmt(nsum,5)}</td><td>${sfmt(sum,6)}</td></tr>`;
+  $('curTable').innerHTML=h;
+  // checks
+  const atMin=sp.ok && Math.abs(S.phiEval-sp.min)<1e-9;
+  let ck=[];
+  ck.push(`Σ<sub>i</sub> z<sub>i</sub> = ${zsum.toExponential(1)} <span class="pill ${Math.abs(zsum)<1e-9?'ok':'no'}">${Math.abs(zsum)<1e-9?'zero':'check'}</span> &mdash; this identity is what removes the φ³ term from U(φ).`);
+  if(mdl.kind==='lik'){
+    const closed=mdl.A*S.phiEval-mdl.D*Math.pow(S.phiEval,3)-mdl.R, d=Math.abs(sum-closed);
+    ck.push(`Σ<sub>i</sub> I<sub>i</sub>/I₀ = <b>${sfmt(sum,6)}</b> &nbsp;vs&nbsp; Aφ − Dφ³ − R = <b>${sfmt(closed,6)}</b> &nbsp; difference ${d.toExponential(1)} <span class="pill ${d<1e-9?'ok':'no'}">${d<1e-9?'match':'check'}</span>`);
+  } else ck.push(`Σ<sub>i</sub> I<sub>i</sub>/I₀ = <b>${sfmt(sum,6)}</b> (the 2m+1 CPR is summed wire by wire; there is no closed form for A, D, R here).`);
+  if(sp.ok){
+    const cp=criticalPoint(mdl,sp);
+    ck.push(atMin
+      ? `φ is at the bottom of the well, so the total is zero to rounding: the wires carry equal and opposite circulating current and no net current flows through the device.`
+      : `φ is ${sfmt(S.phiEval-sp.min,4)} away from the bottom of the well, so a net current of ${sfmt(sum,5)} I₀ flows.`);
+    const differ=Math.abs(cp.Ic-cp.IcNeg)>1e-6*Math.max(1,cp.Ic);
+    ck.push(`Critical current of the whole device at this field: I<sub>c</sub><sup>+</sup>/I₀ = ${cp.Ic.toFixed(5)} at φ = ${sfmt(cp.phi,3)} (positive lobe, between the bottom of the well and the right barrier) and I<sub>c</sub><sup>−</sup>/I₀ = ${cp.IcNeg.toFixed(5)} at φ = ${sfmt(cp.phiNeg,3)} (negative lobe)${differ?' &mdash; they differ because the well is tilted, so the device carries more current one way than the other.':'.'}`);
+  }
+  $('curCheck').innerHTML=`<div class="note info" style="margin:0">`+ck.map(t=>`<div style="margin:3px 0">${t}</div>`).join('')+`</div>`;
+  // plot I_i and the total
+  const lim=sp.ok?1.15*Math.max(Math.abs(sp.left),Math.abs(sp.right)):mdl.phi0;
+  const xs=[]; for(let k=0;k<=600;k++) xs.push(-lim+2*lim*k/600);
+  const tr=[];
+  for(let i=0;i<mdl.N;i++) tr.push({x:xs,y:xs.map(p=>mdl.Iw(i,p)),mode:'lines',line:{color:WCOL[i%WCOL.length],width:1.5,dash:'dot'},name:`I${subs(i+1)}/I₀`});
+  tr.push({x:xs,y:xs.map(p=>mdl.I(p)),mode:'lines',line:{color:'#1b1d22',width:2.6},name:'total Σ Iᵢ/I₀'});
+  tr.push({x:[S.phiEval],y:[sum],mode:'markers',marker:{size:10,color:'#c8412f',line:{color:'#fff',width:1.5}},name:'φ evaluated'});
+  const lay=baseLayout('Current in each wire and their sum','φ','I/I₀');
+  lay.shapes=[{type:'line',x0:-lim,x1:lim,y0:0,y1:0,line:{color:'#d6d4cd',width:1}},
+              {type:'line',x0:S.phiEval,x1:S.phiEval,yref:'paper',y0:0,y1:1,line:{color:'#c8412f',dash:'dot',width:1}}];
+  lay.xaxis.range=[-lim,lim];
+  Plotly.react('plotI',tr,lay,PL);
 }
 
 // small SVG plot for sector grid
@@ -610,7 +790,8 @@ function update(){
   const st=[];
   if(S.cpr==='lik'){ st.push(['A',fmt(mdl.A,5)],['D',fmt(mdl.D,7)],['R',sfmt(mdl.R,5)]); }
   if(sp.ok){ const Um=mdl.U(sp.min); st.push(['φ at well bottom',sfmt(sp.min,3)],['left barrier ΔU',fmt(mdl.U(sp.left)-Um,4)],['right barrier ΔU',fmt(mdl.U(sp.right)-Um,4)]);
-    if(lev&&lev.E.length>=3) st.push(['E₀₁ [GHz]',fmt(lev.E[1]-lev.E[0],4)],['α [GHz]',sfmt((lev.E[2]-lev.E[1])-(lev.E[1]-lev.E[0]),4)]); }
+    if(lev&&lev.E.length>=3){ const f01=lev.E[1]-lev.E[0], al=(lev.E[2]-lev.E[1])-f01;
+      st.push(['E₀₁ [GHz]',fmt(f01,4)],['α = E₁₂ − E₀₁ [MHz]',sfmt(al*1e3,3)],['αᵣ = α/E₀₁ [%]',sfmt(al/f01*100,4)]); } }
   $('stats').innerHTML=st.map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   let wn='';
   if(!sp.ok) wn=`<div class="note">No well: the current I(φ) has only one zero, so there is no local minimum of U(φ). For the Likharev CPR a well needs A &gt; 0 and |R| &lt; (2A/3)√(A/3D).</div>`;
@@ -618,12 +799,19 @@ function update(){
   $('wellNote').innerHTML=wn;
   drawModel(mdl,sp);
   plotMain(mdl,sp,symMdl,symSp,lev);
+  writeShapeNote(mdl,sp,lev);
+  LAST={mdl,sp};
   // levels table
-  if(lev&&lev.E.length){ let h='<tr><th>level</th><th>E − U<sub>min</sub> [GHz]</th><th>E<sub>k,k+1</sub> [GHz]</th></tr>';
-    lev.E.forEach((E,k)=>{ h+=`<tr><td>${k}</td><td>${E.toFixed(5)}</td><td>${k<lev.E.length-1?(lev.E[k+1]-E).toFixed(5):''}</td></tr>`; });
+  if(lev&&lev.E.length){
+    const f01=lev.E.length>=2?lev.E[1]-lev.E[0]:NaN;
+    let h='<tr><th>level k</th><th>E − U<sub>min</sub> [GHz]</th><th>gap E<sub>k,k+1</sub> [GHz]</th><th>(E<sub>k,k+1</sub> − E₀₁)/E₀₁ [%]</th></tr>';
+    lev.E.forEach((E,k)=>{ const g=k<lev.E.length-1?lev.E[k+1]-E:null;
+      h+=`<tr><td>${k}</td><td>${E.toFixed(5)}</td><td>${g===null?'':g.toFixed(5)}</td><td>${(g===null||!isFinite(f01))?'':sfmt((g-f01)/f01*100,4)}</td></tr>`; });
     $('levTable').innerHTML=h;
-    $('levNote').innerHTML=`Harmonic estimate ħω/h = ${lev.w.toFixed(4)} GHz. Lower barrier = ${lev.hBar.toFixed(2)} GHz${lev.hBar<lev.E[lev.E.length-1]?' (some levels are above the barrier and are not bound)':''}.`;
-  } else { $('levTable').innerHTML='<tr><td>no well, no bound levels</td></tr>'; $('levNote').textContent=''; }
+    const unbound=lev.hBar<lev.E[lev.E.length-1];
+    $('levNote').innerHTML=`Harmonic estimate ħω/h = ${lev.w.toFixed(4)} GHz. Lower barrier = ${lev.hBar.toFixed(2)} GHz${unbound?' (some levels are above the barrier and are not bound)':''}.`;
+    writeAnhNote(lev);
+  } else { $('levTable').innerHTML='<tr><td>no well, no bound levels</td></tr>'; $('levNote').textContent=''; $('anhNote').innerHTML=''; }
   plotSweep();
   // wire table
   let wt='<tr><th>wire</th><th>x<sub>i</sub></th><th>a<sub>i</sub></th><th>c<sub>i</sub></th><th>φ<sub>i</sub>−φ</th><th>I<sub>i</sub>/I₀</th></tr>';
@@ -632,6 +820,7 @@ function update(){
   if(S.cpr==='lik'){ const T=mdl.T, nm=['','φ³ (coef.)','a³','c³','3φ²a (coef.)','3φ²c (coef.)','3a²φ (coef.)','3a²c','3c²φ (coef.)','3c²a','6φac (coef.)'], go=['D','R','R','0','0','A','R','A','R','A'];
     let tt='<tr><th>term</th><th>Σ<sub>i</sub></th><th>goes into</th></tr>'; for(let k=1;k<=10;k++) tt+=`<tr><td>${k}: ${nm[k]}</td><td>${fmt(T[k],6)}</td><td>${go[k-1]}</td></tr>`; $('tenTable').innerHTML=tt; }
   else $('tenTable').innerHTML='<tr><td>The ten-sum table is for the Likharev cubic CPR.</td></tr>';
+  updateCurrent(mdl,sp);
   drawGrid();
   renderDeriv();
 }
@@ -700,7 +889,7 @@ async function renderViewer(){
 const srcCache={};
 async function getSrc(k){ if(srcCache[k]) return srcCache[k]; try{ const r=await fetch(`tex/${k}.tex.txt`); srcCache[k]=await r.text(); }catch(e){ srcCache[k]='Could not load the source.'; } return srcCache[k]; }
 function showView(v){ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v)); document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  if(v==='explore') setTimeout(()=>{['plotU','plotZoom','plotSweep'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},50);
+  if(v==='explore') setTimeout(()=>{['plotU','plotZoom','plotSweep','plotI'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},50);
   if(v==='about'&&window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('aboutBody')]).catch(()=>{}); }
 
 // ------------------------------------------------------------------ wiring
@@ -719,6 +908,11 @@ function init(){
   $('btnRand').onclick=()=>{ const N=S.N; const pts=[]; for(let i=0;i<N-2;i++) pts.push(-0.42+0.84*Math.random()); pts.sort((p,q)=>p-q); for(let i=1;i<pts.length;i++) if(pts[i]-pts[i-1]<0.07) pts[i]=pts[i-1]+0.07; S.x=[-0.5,...pts.map(v=>Math.min(0.43,+v.toFixed(3))),0.5]; buildX(); update(); };
   $('btnReset').onclick=()=>{ S.x=uniform(S.N); buildX(); update(); };
   $('gridB').onchange=drawGrid; $('gridS').onchange=drawGrid;
+  const setPhi=(v,auto)=>{ S.phiEval=v; S.phiAuto=!!auto; if(LAST.mdl) updateCurrent(LAST.mdl,LAST.sp); };
+  $('rgPhiEval').oninput=()=>setPhi(+$('rgPhiEval').value,false);
+  $('inPhiEval').onchange=()=>setPhi(+$('inPhiEval').value||0,false);
+  $('btnPhiMin').onclick=()=>{ if(LAST.sp&&LAST.sp.ok) setPhi(LAST.sp.min,true); };
+  $('btnPhiIc').onclick=()=>{ if(LAST.mdl&&LAST.sp&&LAST.sp.ok) setPhi(criticalPoint(LAST.mdl,LAST.sp).phi,false); };
   document.querySelectorAll('#segView button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; viewMode=b.dataset.m; document.querySelectorAll('#segView button').forEach(c=>c.classList.toggle('on',c===b)); renderViewer(); });
   $('btnCopy').onclick=async()=>{ const t=await getSrc(current); try{ await navigator.clipboard.writeText(t); toast('LaTeX source copied'); }catch(e){ viewMode='src'; renderViewer(); toast('Copy blocked: select the source text instead'); } };
   // library
