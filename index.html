@@ -733,10 +733,10 @@ function updateCurrent(mdl, sp){
   const tr=[];
   for(let i=0;i<mdl.N;i++) tr.push({x:xs,y:xs.map(p=>mdl.Iw(i,p)),mode:'lines',line:{color:WCOL[i%WCOL.length],width:1.5,dash:'dot'},name:`I${subs(i+1)}/I₀`});
   tr.push({x:xs,y:xs.map(p=>mdl.I(p)),mode:'lines',line:{color:'#1b1d22',width:2.6},name:'total Σ Iᵢ/I₀'});
-  tr.push({x:[S.phiEval],y:[sum],mode:'markers',marker:{size:10,color:'#c8412f',line:{color:'#fff',width:1.5}},name:'φ evaluated'});
+  tr.push({x:[S.phiEval],y:[sum],mode:'markers',marker:{size:11,color:'#ffffff',line:{color:'#1b1d22',width:2.6}},name:'φ evaluated'});
   const lay=baseLayout('Current in each wire and their sum','φ','I/I₀');
   lay.shapes=[{type:'line',x0:-lim,x1:lim,y0:0,y1:0,line:{color:'#d6d4cd',width:1}},
-              {type:'line',x0:S.phiEval,x1:S.phiEval,yref:'paper',y0:0,y1:1,line:{color:'#c8412f',dash:'dot',width:1}}];
+              {type:'line',x0:S.phiEval,x1:S.phiEval,yref:'paper',y0:0,y1:1,line:{color:'#5f6470',dash:'dash',width:1.4}}];
   lay.xaxis.range=[-lim,lim];
   Plotly.react('plotI',tr,lay,PL);
 }
