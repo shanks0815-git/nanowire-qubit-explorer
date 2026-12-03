@@ -86,9 +86,6 @@ table.t td:first-child,table.t th:first-child{text-align:left}
 pre.src{max-height:620px;overflow:auto;background:#1e2128;color:#e6e6e6;font-family:var(--mono);font-size:12px;padding:14px;border-radius:6px;white-space:pre-wrap}
 .keyres{border-left:3px solid var(--navy);padding:4px 14px;margin:8px 0;background:#fbfbf9;overflow-x:auto}
 .footer{color:var(--ink3);font-size:12.5px;margin-top:30px;border-top:1px solid var(--rule);padding-top:12px}
-.sectgrid{display:grid;gap:8px}
-.sectgrid .cell{border:1px solid var(--rule);border-radius:4px;background:#fff;padding:4px}
-.sectgrid .cell .cap{font-family:var(--mono);font-size:10.5px;color:var(--ink2);text-align:center;line-height:1.3}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:5px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 
@@ -255,18 +252,6 @@ input[type=range]{height:6px}
       <div style="overflow-x:auto"><table class="t" id="curTable"></table></div>
       <div id="curCheck" style="margin-top:8px"></div>
       <div id="plotI" class="plot short" style="margin-top:10px"></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <h2>Vortex-sector grid</h2>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="small">b values</span><input type="text" id="gridB" value="0, 2, 4, 5.7" style="width:130px">
-          <span class="small">sectors</span><input type="text" id="gridS" value="auto" style="width:220px" title="e.g. 0,0 ; 1,0 ; 0,1 or auto">
-        </div>
-      </div>
-      <div class="small" style="margin:4px 0 8px">Same layout as <span class="mono">make_figure</span> in N_Nanowire_Potential_Plots.py: rows are vortex sectors, columns are b. Dashed grey = symmetric positions (asymmetric mode). “auto” = no vortex, each single vortex, and the current sector.</div>
-      <div id="sectGrid" class="sectgrid"></div>
     </div>
   </div>
 </div>
@@ -747,36 +732,6 @@ function updateCurrent(mdl, sp){
   Plotly.react('plotI',tr,lay,PL);
 }
 
-// small SVG plot for sector grid
-function miniPlot(mdl, sp, symMdl, col){
-  const W=230,H=150,ml=6,mr=6,mt=6,mb=6;
-  if(!sp.ok) return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fbfbf9"/><text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="#a6402a">no well</text></svg>`;
-  const Ul=mdl.U(sp.left), Um=mdl.U(sp.min), Ur=mdl.U(sp.right), h=Math.max(Ul,Ur)-Um;
-  const span=1.3*Math.max(Math.abs(sp.left),Math.abs(sp.right)), ylo=Um-0.2*h, yhi=Um+1.25*h;
-  const X=(p)=>ml+(p+span)/(2*span)*(W-ml-mr), Y=(u)=>mt+(yhi-u)/(yhi-ylo)*(H-mt-mb);
-  const path=(f)=>{ let d=''; for(let k=0;k<=240;k++){ const p=-span+2*span*k/240; let u=f(p); u=Math.max(ylo-(yhi-ylo),Math.min(yhi+(yhi-ylo),u)); d+=(k?'L':'M')+X(p).toFixed(1)+' '+Y(u).toFixed(1); } return d; };
-  let s=`<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/><clipPath id="c${Math.random().toString(36).slice(2)}"></clipPath>`;
-  s+=`<line x1="${X(0)}" y1="${mt}" x2="${X(0)}" y2="${H-mb}" stroke="#ecebe6"/>`;
-  if(symMdl) s+=`<path d="${path(symMdl.U)}" fill="none" stroke="${GREY}" stroke-dasharray="4 3" stroke-width="1.2"/>`;
-  s+=`<path d="${path(mdl.U)}" fill="none" stroke="${col}" stroke-width="2"/>`;
-  s+=`<circle cx="${X(sp.min)}" cy="${Y(Um)}" r="4" fill="${col}" stroke="#fff"/><circle cx="${X(sp.left)}" cy="${Y(Ul)}" r="3.5" fill="#fff" stroke="${col}" stroke-width="1.5"/><circle cx="${X(sp.right)}" cy="${Y(Ur)}" r="3.5" fill="#fff" stroke="${col}" stroke-width="1.5"/>`;
-  return s+'</svg>';
-}
-function drawGrid(){
-  const bl=$('gridB').value.split(',').map(t=>parseFloat(t)).filter(v=>isFinite(v)).slice(0,6);
-  let secs=[]; const txt=$('gridS').value.trim();
-  if(txt===''||txt==='auto'){ secs.push(new Array(S.N-1).fill(0)); for(let k=0;k<S.N-1&&secs.length<5;k++){ const v=new Array(S.N-1).fill(0); v[k]=1; secs.push(v);} if(S.n.some(v=>v!==0)&&!secs.some(v=>v.join()===S.n.join())) secs.push(S.n.slice()); }
-  else secs=txt.split(';').map(g=>g.split(',').map(t=>parseInt(t)||0)).map(v=>{ const w=new Array(S.N-1).fill(0); v.slice(0,S.N-1).forEach((q,i)=>w[i]=q); return w; }).slice(0,8);
-  const g=$('sectGrid'); g.style.gridTemplateColumns=`repeat(${bl.length},minmax(150px,1fr))`; let html='';
-  const col=isSym()?C1:C2;
-  for(const n of secs) for(const b of bl){
-    const md=makeModel(S,S.x,n,b), sp=stationary(md); const sm=isSym()?null:makeModel(S,uniform(S.N),n,b);
-    const AR=S.cpr==='lik'?`A = ${md.A.toFixed(4)}, R = ${sfmt(md.R)}`:`m = ${S.m}, a = ${S.a}`;
-    html+=`<div class="cell">${miniPlot(md,sp,sm,col)}<div class="cap">b = ${b}, n = (${n.join(', ')})<br>${AR}</div></div>`;
-  }
-  g.innerHTML=html;
-}
-
 // ------------------------------------------------------------------ main update
 function caseKey(){ const vort=S.n.some(v=>v!==0); return {vort, sym:isSym(), N:S.N, cpr:S.cpr}; }
 function update(){
@@ -827,7 +782,6 @@ function update(){
     let tt='<tr><th>term</th><th>Σ<sub>i</sub></th><th>goes into</th></tr>'; for(let k=1;k<=10;k++) tt+=`<tr><td>${k}: ${nm[k]}</td><td>${fmt(T[k],6)}</td><td>${go[k-1]}</td></tr>`; $('tenTable').innerHTML=tt; }
   else $('tenTable').innerHTML='<tr><td>The ten-sum table is for the Likharev cubic CPR.</td></tr>';
   updateCurrent(mdl,sp);
-  drawGrid();
   renderDeriv();
 }
 
@@ -913,7 +867,6 @@ function init(){
   $('btnN0').onclick=()=>{ S.n=new Array(S.N-1).fill(0); buildN(); update(); };
   $('btnRand').onclick=()=>{ const N=S.N; const pts=[]; for(let i=0;i<N-2;i++) pts.push(-0.42+0.84*Math.random()); pts.sort((p,q)=>p-q); for(let i=1;i<pts.length;i++) if(pts[i]-pts[i-1]<0.07) pts[i]=pts[i-1]+0.07; S.x=[-0.5,...pts.map(v=>Math.min(0.43,+v.toFixed(3))),0.5]; buildX(); update(); };
   $('btnReset').onclick=()=>{ S.x=uniform(S.N); buildX(); update(); };
-  $('gridB').onchange=drawGrid; $('gridS').onchange=drawGrid;
   const setPhi=(v,auto)=>{ S.phiEval=v; S.phiAuto=!!auto; if(LAST.mdl) updateCurrent(LAST.mdl,LAST.sp); };
   $('rgPhiEval').oninput=()=>setPhi(+$('rgPhiEval').value,false);
   $('inPhiEval').onchange=()=>setPhi(+$('inPhiEval').value||0,false);
