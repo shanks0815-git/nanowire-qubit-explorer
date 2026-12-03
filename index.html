@@ -548,8 +548,8 @@ function plotMain(mdl, sp, symMdl, symSp, lev){
   } else { span=mdl.phi0; }
   const xs=[], ys=[], ys2=[], yh=[];
   const Um0=sp.ok?mdl.U(sp.min):0, U2=sp.ok?curvature(mdl,sp.min):0;
-  for(let k=0;k<=1200;k++){ const p=-span+2*span*k/1200; xs.push(p); ys.push(mdl.U(p)); if(symMdl) ys2.push(symMdl.U(p));
-    if(sp.ok) yh.push(Um0+0.5*U2*(p-sp.min)*(p-sp.min)); }
+  for(let k=0;k<=1200;k++){ const p=-span+2*span*k/1200; xs.push(p); ys.push((mdl.U(p)-Um0)*S.E0); if(symMdl) ys2.push((symMdl.U(p)-Um0)*S.E0);
+    if(sp.ok) yh.push(0.5*U2*(p-sp.min)*(p-sp.min)*S.E0); }
   if(symMdl) tr.push({x:xs,y:ys2,mode:'lines',line:{color:GREY,dash:'dash',width:1.4},name:'symmetric positions'});
   if(sp.ok) tr.push({x:xs,y:yh,mode:'lines',line:{color:C3,dash:'dot',width:1.6},name:'pure parabola (harmonic part only)',hoverinfo:'skip'});
   tr.push({x:xs,y:ys,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full'});
@@ -563,8 +563,8 @@ function plotMain(mdl, sp, symMdl, symSp, lev){
     zw={a,b2,Etop,stp};
   }
   if(sp.ok){
-    tr.push({x:[sp.min],y:[Um0],mode:'markers',marker:{size:10,color:col,line:{color:'#fff',width:1.5}},name:'bottom of well'});
-    tr.push({x:[sp.left,sp.right],y:[mdl.U(sp.left),mdl.U(sp.right)],mode:'markers',marker:{size:9,color:'#fff',line:{color:col,width:2}},name:'barrier tops'});
+    tr.push({x:[sp.min],y:[0],mode:'markers',marker:{size:10,color:col,line:{color:'#fff',width:1.5}},name:'bottom of well'});
+    tr.push({x:[sp.left,sp.right],y:[(mdl.U(sp.left)-Um0)*S.E0,(mdl.U(sp.right)-Um0)*S.E0],mode:'markers',marker:{size:9,color:'#fff',line:{color:col,width:2}},name:'barrier tops'});
   }
   // the same energy levels, drawn on the full potential in its own units
   if(zw && lev){
@@ -572,21 +572,19 @@ function plotMain(mdl, sp, symMdl, symSp, lev){
       const u=Um0+E/S.E0; let l=sp.min, r=sp.min;
       while(l>sp.left && mdl.U(l)<u) l-=zw.stp;
       while(r<sp.right && mdl.U(r)<u) r+=zw.stp;
-      tr.push({x:[l,r],y:[u,u],mode:'lines',line:{color:'#1b1d22',width:1.1},
+      tr.push({x:[l,r],y:[E,E],mode:'lines',line:{color:'#1b1d22',width:1.1},
         name:'energy levels',showlegend:k===0,legendgroup:'lev',
         hovertemplate:`E${k} = ${E.toFixed(4)} GHz above the bottom<extra></extra>`});
     });
   }
-  const lay=baseLayout(`U(φ)  [ħI₀/2e]`,'φ','U(φ)  [ħI₀/2e]');
+  const lay=baseLayout(`U(φ)  [GHz]`,'φ','U(φ)/h  [GHz]  (from well bottom)');
   lay.xaxis.range=[-span,span];
   if(sp.ok){
-    lay.yaxis.range=[ylo,yhi];
-    lay.yaxis2={title:'E/h [GHz] above the bottom',overlaying:'y',side:'right',showgrid:false,range:[(ylo-Um0)*S.E0,(yhi-Um0)*S.E0]};
-    lay.margin.r=76;
+    lay.yaxis.range=[(ylo-Um0)*S.E0,(yhi-Um0)*S.E0];
   }
   if(zw){
-    lay.shapes=[{type:'rect',x0:zw.a,x1:zw.b2,y0:Um0,y1:Um0+zw.Etop/S.E0,fillcolor:'rgba(42,120,214,.16)',line:{color:'rgba(42,120,214,.55)',width:1}}];
-    lay.annotations=[{x:zw.b2,y:Um0+zw.Etop/S.E0,ax:40,ay:-30,text:'the levels live in here → right panel',font:{size:11,color:'#2a78d6'},arrowcolor:'#2a78d6',arrowsize:.8,arrowwidth:1,align:'left'}];
+    lay.shapes=[{type:'rect',x0:zw.a,x1:zw.b2,y0:0,y1:zw.Etop,fillcolor:'rgba(42,120,214,.30)',line:{color:'#2a78d6',width:2}}];
+    lay.annotations=[{x:(zw.a+zw.b2)/2,y:zw.Etop,axref:'x',ayref:'y',ax:(zw.a+zw.b2)/2,ay:0.86*(yhi-Um0)*S.E0,text:`<b>The right graph zooms into this box</b><br>φ = ${zw.a.toFixed(2)} to ${zw.b2.toFixed(2)}<br>0 to ${zw.Etop.toFixed(1)} GHz`,font:{size:11,color:'#2a78d6'},arrowcolor:'#2a78d6',arrowhead:2,arrowsize:1,arrowwidth:1.5,align:'left',bgcolor:'rgba(255,255,255,.92)',bordercolor:'#2a78d6',borderwidth:1,borderpad:4}];
   }
   if(!sp.ok) lay.annotations=[{text:'no well',x:0.5,y:0.5,xref:'paper',yref:'paper',showarrow:false,font:{size:20,color:'#a6402a'}}];
   Plotly.react('plotU',tr,lay,PL);
