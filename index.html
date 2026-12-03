@@ -435,6 +435,7 @@ const fmt=(v,d=4)=>{ if(!isFinite(v)) return '—'; if(v!==0&&(Math.abs(v)<1e-3|
 const sfmt=(v,d=4)=>(v>=0?'+':'')+fmt(v,d);
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1600); }
 const isSym=()=>S.geom==='sym';
+const ASYM_B=5.7;   // opening Asymmetric from a larger b lowers b to this, where the well survives moving a wire
 
 function buildX(){
   const box=$('xbox'); box.innerHTML='';
@@ -592,10 +593,15 @@ function plotMain(mdl, sp, symMdl, symSp, lev){
 }
 
 // how far the real potential departs from a pure parabola, and where the levels sit
-function writeShapeNote(mdl, sp, lev){
+function writeShapeNote(mdl, sp, lev, all){
   const el=$('shapeNote');
-  if(!sp.ok || !lev || !lev.E.length){ el.style.display='none'; return; }
+  if(!sp.ok || !all || !all.E.length){ el.style.display='none'; return; }
   el.style.display='block';
+  const nUnb=all.E.length-lev.E.length;
+  if(!lev.E.length){
+    el.innerHTML=`<b>No level below the barrier.</b> The lower barrier is ${all.hBar.toFixed(2)} GHz above the bottom of the well, and the lowest level the calculation finds is at ${all.E[0].toFixed(2)} GHz, above it. At best the ground state is only marginally held, so no dashed lines are drawn, and the levels table and α below should not be trusted for this setting (those numbers come from a numerical box, not from bound states). A smaller b makes the well deeper.`;
+    return;
+  }
   const Um=mdl.U(sp.min), U2=curvature(mdl,sp.min), W=plotWindow(mdl,sp,lev);
   const dev=(p)=>{ const har=0.5*U2*(p-sp.min)*(p-sp.min); return har>0? Math.abs(mdl.U(p)-Um-har)/har*100 : 0; };
   const Eh=lev.E[lev.E.length-1];
@@ -605,12 +611,13 @@ function writeShapeNote(mdl, sp, lev){
   const frac=Eh/lev.hBar*100;
   const pc=(v)=>v<0.01?v.toExponential(1):v.toFixed(v<1?3:1);
   let an='';
+  if(nUnb>0 && lev.E.length<3) an=' With fewer than three levels below the barrier there is no meaningful anharmonicity here.';
   if(lev.E.length>=3){ const f01=lev.E[1]-lev.E[0], al=(lev.E[2]-lev.E[1])-f01;
     an=W.wide
       ? ` The same nonlinearity shows up in the level spacing, which shrinks by α = ${(al*1e3).toFixed(3)} MHz per step (α<sub>r</sub> = ${(al/f01*100).toFixed(4)}% of E₀₁).`
       : ` The nonlinearity is not invisible, it just does not show up in the shape at this scale: it shows up in the level spacing, which shrinks by α = ${(al*1e3).toFixed(3)} MHz per step (α<sub>r</sub> = ${(al/f01*100).toFixed(4)}% of E₀₁).`; }
   if(W.wide){
-    el.innerHTML=`<b>How to read this plot.</b> The solid curve is the full potential U(φ), quartic term included, in GHz above the bottom of the well. The dotted curve is the pure parabola that the harmonic part alone would give, so the gap between them is the part of U beyond the parabola (the φ⁴ term, plus a cubic term when R ≠ 0). The dashed lines are the ${lev.E.length} energy levels, each drawn across the stretch of the well where it is allowed. They span ${Eh.toFixed(2)} GHz, which is ${pc(frac)}% of the ${lev.hBar.toFixed(1)} GHz depth to the lower barrier. Up to the top level the potential departs from a pure parabola by at most ${pc(devEdge)}%, and at the barrier top by ${devTop.toFixed(1)}%.${an}`;
+    el.innerHTML=`<b>How to read this plot.</b> The solid curve is the full potential U(φ), quartic term included, in GHz above the bottom of the well. The dotted curve is the pure parabola that the harmonic part alone would give, so the gap between them is the part of U beyond the parabola (the φ⁴ term, plus a cubic term when R ≠ 0). ${nUnb>0?`${lev.E.length===1?`The dashed line is the only one of the ${all.E.length} computed levels that lies below the lower barrier`:`The dashed lines are the ${lev.E.length} of the ${all.E.length} computed levels that lie below the lower barrier`} (the other ${nUnb} ${nUnb===1?'is':'are'} above it, so ${nUnb===1?'it is':'they are'} not bound and not drawn), ${lev.E.length===1?'drawn':'each drawn'} across the stretch of the well where it is allowed.`:`The dashed lines are the ${lev.E.length} energy levels, each drawn across the stretch of the well where it is allowed.`} They span ${Eh.toFixed(2)} GHz, which is ${pc(frac)}% of the ${lev.hBar.toFixed(1)} GHz depth to the lower barrier. Up to the top level the potential departs from a pure parabola by at most ${pc(devEdge)}%, and at the barrier top by ${devTop.toFixed(1)}%.${an}`;
   } else {
     el.innerHTML=`<b>Why this plot is zoomed in.</b> This well is deep: ${lev.hBar.toFixed(0)} GHz to the lower barrier, and the ${lev.E.length} levels (dashed lines) span only ${Eh.toFixed(2)} GHz, ${pc(frac)}% of that. At full scale they would all sit on the bottom edge, so the plot shows 0 to ${W.yTop.toFixed(1)} GHz. Over that range the potential departs from a pure parabola by at most ${pc(devEdge)}%, ${devEdge<1?'too little to see, which is why the solid curve and the dotted parabola lie on top of each other':'so the solid curve stays close to the dotted parabola'}. The quartic term is still in the curve, it only becomes visible near the barrier top, where the departure is ${devTop.toFixed(1)}%. A smaller well (larger b) shows the quartic shape and the levels together.${an}`;
   }
@@ -759,8 +766,10 @@ function update(){
   else if(S.cpr==='lik' && Math.abs(mdl.R)<1e-12) wn=`<div class="note info">R = 0: the well is centred at φ = 0 and the two barriers are equal (this happens for mirror-symmetric positions with a mirror-symmetric vortex pattern n<sub>k</sub> = n<sub>N−k</sub>).</div>`;
   $('wellNote').innerHTML=wn;
   drawModel(mdl,sp);
-  plotMain(mdl,sp,symMdl,symSp,lev);
-  writeShapeNote(mdl,sp,lev);
+  // only levels below the lower barrier are bound states; the plot and its note use those, the table and tiles keep the full list
+  const levB=lev?Object.assign({},lev,{E:lev.E.filter(E=>E<lev.hBar)}):null;
+  plotMain(mdl,sp,symMdl,symSp,levB);
+  writeShapeNote(mdl,sp,levB,lev);
   LAST={mdl,sp};
   // levels table
   if(lev&&lev.E.length){
@@ -857,7 +866,9 @@ function init(){
   $('inN').onchange=()=>setN(+$('inN').value); $('rgN').oninput=()=>setN(+$('rgN').value);
   $('rgB').oninput=()=>{ S.b=+$('rgB').value; $('inB').value=S.b; update(); };
   $('inB').onchange=()=>{ S.b=+$('inB').value||0; $('rgB').value=S.b; update(); };
-  document.querySelectorAll('#segGeom button').forEach(b=>b.onclick=()=>{ S.geom=b.dataset.g; document.querySelectorAll('#segGeom button').forEach(c=>c.classList.toggle('on',c===b)); if(S.geom==='sym') S.x=uniform(S.N); else if(S.N===2){} buildX(); update(); });
+  document.querySelectorAll('#segGeom button').forEach(b=>b.onclick=()=>{ const wasSym=isSym(); S.geom=b.dataset.g; document.querySelectorAll('#segGeom button').forEach(c=>c.classList.toggle('on',c===b)); if(S.geom==='sym') S.x=uniform(S.N); else if(S.N===2){}
+    if(!isSym() && wasSym && S.b>ASYM_B){ S.b=ASYM_B; $('inB').value=S.b; $('rgB').value=S.b; toast('b set to '+ASYM_B+': close to the critical field a small wire shift removes the well'); }
+    buildX(); update(); });
   document.querySelectorAll('#segCPR button').forEach(b=>b.onclick=()=>{ S.cpr=b.dataset.c; document.querySelectorAll('#segCPR button').forEach(c=>c.classList.toggle('on',c===b)); $('plbox').style.display=S.cpr==='pl'?'block':'none'; update(); });
   $('inM').onchange=()=>{ S.m=Math.max(1,Math.min(8,parseInt($('inM').value)||1)); $('inM').value=S.m; update(); };
   $('inA').onchange=()=>{ S.a=Math.max(0.01,+$('inA').value||1); update(); };
