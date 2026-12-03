@@ -216,10 +216,7 @@ input[type=range]{height:6px}
       <div class="keyres" id="hamBox"></div>
       <div class="stats" id="stats"></div>
       <div id="wellNote"></div>
-      <div class="grid2" style="margin-top:10px">
-        <div id="plotU" class="plot"></div>
-        <div id="plotZoom" class="plot"></div>
-      </div>
+      <div id="plotU" class="plot" style="height:560px;margin-top:10px"></div>
       <div id="shapeNote" class="note info" style="margin-top:10px"></div>
     </div>
 
@@ -539,69 +536,82 @@ const baseLayout=(t,xt,yt)=>({title:{text:t,font:{family:'Source Serif 4',size:1
 // curvature of U at the bottom of the well (the harmonic coefficient)
 function curvature(mdl, phiMin){ const hh=1e-3*mdl.phi0; return (mdl.U(phiMin+hh)-2*mdl.U(phiMin)+mdl.U(phiMin-hh))/(hh*hh); }
 
+// distance from the well bottom at which the potential reaches energy E (GHz above the bottom), on one side (sgn = +1 right, -1 left)
+function turningDist(mdl, sp, sgn, E){
+  const Um=mdl.U(sp.min), dB=sgn>0?sp.right-sp.min:sp.min-sp.left;
+  let lo=0, hi=dB; for(let it=0;it<60;it++){ const md=(lo+hi)/2; if((mdl.U(sp.min+sgn*md)-Um)*S.E0<E) lo=md; else hi=md; }
+  return lo;
+}
+
+// one plot: the full potential (quartic term included) and the energy levels, both in GHz above the bottom of the well
 function plotMain(mdl, sp, symMdl, symSp, lev){
   const col=isSym()?C1:C2, tr=[];
-  let span, ylo, yhi;
-  if(sp.ok){
-    const Ul=mdl.U(sp.left), Um=mdl.U(sp.min), Ur=mdl.U(sp.right), h=Math.max(Ul,Ur)-Um;
-    span=1.3*Math.max(Math.abs(sp.left),Math.abs(sp.right)); ylo=Um-0.2*h; yhi=Um+1.25*h;
-  } else { span=mdl.phi0; }
-  const xs=[], ys=[], ys2=[], yh=[];
-  const Um0=sp.ok?mdl.U(sp.min):0, U2=sp.ok?curvature(mdl,sp.min):0;
-  for(let k=0;k<=1200;k++){ const p=-span+2*span*k/1200; xs.push(p); ys.push((mdl.U(p)-Um0)*S.E0); if(symMdl) ys2.push((symMdl.U(p)-Um0)*S.E0);
-    if(sp.ok) yh.push(0.5*U2*(p-sp.min)*(p-sp.min)*S.E0); }
-  if(symMdl) tr.push({x:xs,y:ys2,mode:'lines',line:{color:GREY,dash:'dash',width:1.4},name:'symmetric positions'});
-  if(sp.ok) tr.push({x:xs,y:yh,mode:'lines',line:{color:C3,dash:'dot',width:1.6},name:'pure parabola (harmonic part only)',hoverinfo:'skip'});
-  tr.push({x:xs,y:ys,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full'});
-  // the window the right-hand panel magnifies, shared by both plots
-  let zw=null;
-  if(sp.ok && lev && lev.E.length){
-    const Etop=lev.E[Math.min(lev.E.length-1,4)]*1.25, stp=(sp.right-sp.left)/4000;
-    let a=sp.min, b2=sp.min;
-    while(a>sp.left && (mdl.U(a)-Um0)*S.E0<Etop) a-=stp;
-    while(b2<sp.right && (mdl.U(b2)-Um0)*S.E0<Etop) b2+=stp;
-    zw={a,b2,Etop,stp};
+  if(!sp.ok){
+    // no well: nothing to measure from, so show the potential itself against φ
+    const span=mdl.phi0, xs=[], ys=[], ys2=[];
+    for(let k=0;k<=1200;k++){ const p=-span+2*span*k/1200; xs.push(p); ys.push(mdl.U(p)*S.E0); if(symMdl) ys2.push(symMdl.U(p)*S.E0); }
+    if(symMdl) tr.push({x:xs,y:ys2,mode:'lines',line:{color:GREY,dash:'dash',width:1.4},name:'symmetric positions'});
+    tr.push({x:xs,y:ys,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full'});
+    const l0=baseLayout(`U(φ)  [GHz]`,'φ','U(φ)/h  [GHz]');
+    l0.xaxis.range=[-span,span];
+    l0.annotations=[{text:'no well',x:0.5,y:0.5,xref:'paper',yref:'paper',showarrow:false,font:{size:20,color:'#a6402a'}}];
+    Plotly.react('plotU',tr,l0,PL);
+    return;
   }
-  if(sp.ok){
-    tr.push({x:[sp.min],y:[0],mode:'markers',marker:{size:10,color:col,line:{color:'#fff',width:1.5}},name:'bottom of well'});
-    tr.push({x:[sp.left,sp.right],y:[(mdl.U(sp.left)-Um0)*S.E0,(mdl.U(sp.right)-Um0)*S.E0],mode:'markers',marker:{size:9,color:'#fff',line:{color:col,width:2}},name:'barrier tops'});
+  const EG=S.E0, ext=1.3;
+  const U2=curvature(mdl,sp.min);
+  const dBR=sp.right-sp.min, dBL=sp.min-sp.left, dBmax=Math.max(dBR,dBL);
+  // left end of the plot: far enough in that the pure parabola sits a factor 4 below the lowest level
+  const xlo=(lev&&lev.E.length)? Math.sqrt(2*(lev.E[0]/4)/(U2*EG)) : 1e-3*Math.min(dBR,dBL);
+  const dTop=ext*dBmax, NG=500, dg=[];
+  for(let k=0;k<=NG;k++) dg.push(xlo*Math.pow(dTop/xlo,k/NG));
+  // both sides of the bottom, on the same distance grid; each side runs to 1.3x its own barrier distance (or until U falls back to the bottom value)
+  const sides=(m,s)=>{
+    const u0=m.U(s.min), dR=s.right-s.min, dL=s.min-s.left, out={x:{R:[],L:[]},y:{R:[],L:[]}};
+    for(const [key,sgn,dB] of [['R',1,dR],['L',-1,dL]]){
+      for(const d of dg){ if(d>ext*dB) break; const e=(m.U(s.min+sgn*d)-u0)*EG; if(!(e>0)) break; out.x[key].push(d); out.y[key].push(e); }
+    }
+    let two=false; const n=Math.min(out.y.R.length,out.y.L.length);
+    for(let k=0;k<n;k++){ if(dg[k]>Math.min(dR,dL)) break; if(Math.abs(out.y.R[k]-out.y.L[k])>1e-6*out.y.R[k]) { two=true; break; } }
+    out.two=two; return out;
+  };
+  const main=sides(mdl,sp);
+  if(symMdl && symSp && symSp.ok){
+    const sy=sides(symMdl,symSp);
+    tr.push({x:sy.x.R,y:sy.y.R,mode:'lines',line:{color:GREY,dash:'dash',width:1.4},name:'symmetric positions',legendgroup:'sym'});
+    if(sy.two) tr.push({x:sy.x.L,y:sy.y.L,mode:'lines',line:{color:GREY,dash:'dash',width:1.4},name:'symmetric positions (left side)',legendgroup:'sym',showlegend:false});
   }
-  // the same energy levels, drawn on the full potential in its own units
-  if(zw && lev){
+  // pure parabola ½U″d²: a straight line of slope 2 on these axes
+  tr.push({x:[xlo,dTop],y:[0.5*U2*xlo*xlo*EG,0.5*U2*dTop*dTop*EG],mode:'lines',line:{color:C3,dash:'dot',width:1.6},name:'pure parabola (harmonic part only)',hoverinfo:'skip'});
+  if(main.two){
+    tr.push({x:main.x.R,y:main.y.R,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full — right of the bottom'});
+    tr.push({x:main.x.L,y:main.y.L,mode:'lines',line:{color:col,width:2.4,dash:'dash'},name:'U(φ), full — left of the bottom'});
+  } else tr.push({x:main.x.R,y:main.y.R,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full'});
+  const Um0=mdl.U(sp.min);
+  tr.push({x:[dBL,dBR],y:[(mdl.U(sp.left)-Um0)*EG,(mdl.U(sp.right)-Um0)*EG],mode:'markers',marker:{size:9,color:'#fff',line:{color:col,width:2}},name:'barrier tops'});
+  // the energy levels, each drawn out to where it meets the potential
+  const lev_ann=[];
+  if(lev && lev.E.length){
     lev.E.forEach((E,k)=>{
-      const u=Um0+E/S.E0; let l=sp.min, r=sp.min;
-      while(l>sp.left && mdl.U(l)<u) l-=zw.stp;
-      while(r<sp.right && mdl.U(r)<u) r+=zw.stp;
-      tr.push({x:[l,r],y:[E,E],mode:'lines',line:{color:'#1b1d22',width:1.1},
+      const tR=turningDist(mdl,sp,1,E), tL=turningDist(mdl,sp,-1,E), r=Math.max(tR,tL);
+      tr.push({x:[xlo,r],y:[E,E],mode:'lines',line:{color:'#1b1d22',width:1.4},
         name:'energy levels',showlegend:k===0,legendgroup:'lev',
         hovertemplate:`E${k} = ${E.toFixed(4)} GHz above the bottom<extra></extra>`});
+      if(k===0 || k===lev.E.length-1) lev_ann.push({x:Math.log10(xlo),y:Math.log10(E),xref:'x',yref:'y',text:`E<sub>${k}</sub> = ${E.toFixed(2)} GHz`,showarrow:false,xanchor:'left',yanchor:'bottom',xshift:6,font:{size:11,color:'#1b1d22'}});
     });
   }
-  const lay=baseLayout(`U(φ)  [GHz]`,'φ','U(φ)/h  [GHz]  (from well bottom)');
-  lay.xaxis.range=[-span,span];
-  if(sp.ok){
-    lay.yaxis.range=[(ylo-Um0)*S.E0,(yhi-Um0)*S.E0];
-  }
-  if(zw){
-    lay.shapes=[{type:'rect',x0:zw.a,x1:zw.b2,y0:0,y1:zw.Etop,fillcolor:'rgba(42,120,214,.30)',line:{color:'#2a78d6',width:2}}];
-    lay.annotations=[{x:(zw.a+zw.b2)/2,y:zw.Etop,axref:'x',ayref:'y',ax:(zw.a+zw.b2)/2,ay:0.86*(yhi-Um0)*S.E0,text:`<b>The right graph zooms into this box</b><br>φ = ${zw.a.toFixed(2)} to ${zw.b2.toFixed(2)}<br>0 to ${zw.Etop.toFixed(1)} GHz`,font:{size:11,color:'#2a78d6'},arrowcolor:'#2a78d6',arrowhead:2,arrowsize:1,arrowwidth:1.5,align:'left',bgcolor:'rgba(255,255,255,.92)',bordercolor:'#2a78d6',borderwidth:1,borderpad:4}];
-  }
-  if(!sp.ok) lay.annotations=[{text:'no well',x:0.5,y:0.5,xref:'paper',yref:'paper',showarrow:false,font:{size:20,color:'#a6402a'}}];
+  const lay=baseLayout('Potential U(φ) and energy levels  [GHz, both axes logarithmic]','distance from the bottom of the well,  |φ − φ<sub>min</sub>|','E/h  [GHz]  (above the bottom of the well)');
+  lay.margin.b=96; lay.legend.y=-0.2;
+  const barE=Math.max((mdl.U(sp.left)-Um0)*EG,(mdl.U(sp.right)-Um0)*EG);
+  const ylo=(lev&&lev.E.length)? lev.E[0]/4 : 0.5*U2*xlo*xlo*EG;
+  lay.xaxis.type='log'; lay.xaxis.range=[Math.log10(xlo),Math.log10(dTop*1.08)];
+  lay.yaxis.type='log'; lay.yaxis.range=[Math.log10(ylo),Math.log10(2*barE)];
+  lay.annotations=lev_ann;
+  const ticks=(lo,hi)=>{ const v=[], t=[]; for(let e=Math.floor(Math.log10(lo))-1;e<=Math.ceil(Math.log10(hi));e++) for(const m of [1,2,5]){ const x=parseFloat((m*Math.pow(10,e)).toPrecision(3)); if(x>=lo*0.999 && x<=hi*1.001){ v.push(x); t.push(x>=1000?x.toLocaleString('en-US'):String(x)); } } return {v,t}; };
+  const tx=ticks(Math.pow(10,lay.xaxis.range[0]),Math.pow(10,lay.xaxis.range[1])), ty=ticks(Math.pow(10,lay.yaxis.range[0]),Math.pow(10,lay.yaxis.range[1]));
+  Object.assign(lay.xaxis,{tickmode:'array',tickvals:tx.v,ticktext:tx.t});
+  Object.assign(lay.yaxis,{tickmode:'array',tickvals:ty.v,ticktext:ty.t});
   Plotly.react('plotU',tr,lay,PL);
-  // ---------- zoom panel
-  const tz=[]; const lz=baseLayout('Bottom of the well with levels','φ','E/h  [GHz]  (from well bottom)');
-  if(zw && lev && lev.E.length){
-    const {a,b2,Etop,stp}=zw;
-    const zx=[], zy=[], zp=[];
-    for(let k=0;k<=600;k++){ const p=a+(b2-a)*k/600; zx.push(p); zy.push((mdl.U(p)-Um0)*S.E0); zp.push(0.5*U2*(p-sp.min)*(p-sp.min)*S.E0); }
-    tz.push({x:zx,y:zp,mode:'lines',line:{color:C3,dash:'dot',width:1.6},name:'pure parabola'});
-    tz.push({x:zx,y:zy,mode:'lines',line:{color:col,width:2.4},name:'U(φ), full'});
-    lev.E.forEach((E,k)=>{ let l=sp.min, r=sp.min; while(l>a && (mdl.U(l)-Um0)*S.E0<E) l-=stp; while(r<b2 && (mdl.U(r)-Um0)*S.E0<E) r+=stp;
-      tz.push({x:[l,r],y:[E,E],mode:'lines',line:{color:'#1b1d22',width:1.6},name:`E${k}`,showlegend:false,hovertemplate:`E${k} = ${E.toFixed(4)} GHz<extra></extra>`});
-      lz.annotations=(lz.annotations||[]).concat([{x:r,y:E,text:` ${k}`,showarrow:false,xanchor:'left',font:{size:11}}]); });
-    lz.xaxis.range=[a,b2]; lz.yaxis.range=[0,Etop];
-  } else lz.annotations=[{text:'no bound levels',x:0.5,y:0.5,xref:'paper',yref:'paper',showarrow:false,font:{size:16,color:'#a6402a'}}];
-  Plotly.react('plotZoom',tz,lz,PL);
 }
 
 // how far the real potential departs from a pure parabola, and where the levels sit
@@ -611,16 +621,16 @@ function writeShapeNote(mdl, sp, lev){
   el.style.display='block';
   const Um=mdl.U(sp.min), U2=curvature(mdl,sp.min);
   const dev=(p)=>{ const har=0.5*U2*(p-sp.min)*(p-sp.min); return har>0? Math.abs(mdl.U(p)-Um-har)/har*100 : 0; };
-  const Etop=lev.E[Math.min(lev.E.length-1,4)]*1.25, stp=(sp.right-sp.left)/4000;
-  let edge=sp.min; while(edge<sp.right && (mdl.U(edge)-Um)*S.E0<Etop) edge+=stp;
+  const Eh=lev.E[lev.E.length-1];
+  const devEdge=Math.max(dev(sp.min+turningDist(mdl,sp,1,Eh)), dev(sp.min-turningDist(mdl,sp,-1,Eh)));
   const topPhi=(mdl.U(sp.left)<mdl.U(sp.right))?sp.left:sp.right;
-  const devEdge=dev(edge), devTop=dev(topPhi);
+  const devTop=dev(topPhi);
   const frac=lev.E[lev.E.length-1]/lev.hBar*100;
   const pc=(v)=>v<0.01?v.toExponential(1):v.toFixed(v<1?3:1);
   let an='';
   if(lev.E.length>=3){ const f01=lev.E[1]-lev.E[0], al=(lev.E[2]-lev.E[1])-f01;
     an=` The nonlinearity is not invisible, it just does not show up in the shape at this scale: it shows up in the level spacing, which shrinks by α = ${(al*1e3).toFixed(3)} MHz per step (α<sub>r</sub> = ${(al/f01*100).toFixed(4)}% of E₀₁).`; }
-  el.innerHTML=`<b>Why the right-hand panel looks like a parabola.</b> The ${lev.E.length} levels span ${lev.E[lev.E.length-1].toFixed(2)} GHz, which is ${pc(frac)}% of the ${lev.hBar.toFixed(0)} GHz well depth, so the shaded slice is the very bottom of the well. Inside that slice the potential departs from a pure parabola by at most ${pc(devEdge)}% — too little to see. At the barrier top the departure is ${devTop.toFixed(1)}%, which is the φ⁴ term taking over, and the left-hand plot shows the full curve turning back down.${an}`;
+  el.innerHTML=`<b>How to read this plot.</b> Both axes are logarithmic: the horizontal axis is the distance |φ − φ<sub>min</sub>| from the bottom of the well and the vertical axis is the energy above the bottom, so the whole well, from the bottom up to the barrier top, fits in one graph, and a pure parabola is a straight line. The ${lev.E.length} levels span ${lev.E[lev.E.length-1].toFixed(2)} GHz, which is ${pc(frac)}% of the ${lev.hBar.toFixed(0)} GHz well depth, so they all sit at the very bottom of the curve. Up to the top level the potential departs from a pure parabola by at most ${pc(devEdge)}%, so the curve stays on the dotted straight line there. Further out the φ⁴ term takes over: at the barrier top the departure is ${devTop.toFixed(1)}%, and the curve bends away from the straight line and turns back down.${an}`;
 }
 
 // relative anharmonicity: what it is, where this device sits
@@ -887,7 +897,7 @@ async function renderViewer(){
 const srcCache={};
 async function getSrc(k){ if(srcCache[k]) return srcCache[k]; try{ const r=await fetch(`tex/${k}.tex.txt`); srcCache[k]=await r.text(); }catch(e){ srcCache[k]='Could not load the source.'; } return srcCache[k]; }
 function showView(v){ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v)); document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  if(v==='explore') setTimeout(()=>{['plotU','plotZoom','plotSweep','plotI'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},50);
+  if(v==='explore') setTimeout(()=>{['plotU','plotSweep','plotI'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},50);
   if(v==='about'&&window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('aboutBody')]).catch(()=>{}); }
 
 // ------------------------------------------------------------------ wiring
