@@ -366,7 +366,7 @@ plot_well_bottom(x, n, b, fname="graph2_well_bottom");
 # %%
 # graph 3 -- the energy levels in the well
 #   first the table for the device above:  level k, E - Umin, the gap E(k,k+1) and how far the gap is from E01
-#   then alpha = E12 - E01 and the relative anharmonicity  alpha_r = alpha / E01   (the project target is about 3 %)
+#   then alpha = E12 - E01 and the relative anharmonicity  alpha_r = alpha / E01   (the project target is about 1 %)
 #   then the graph: E01 and |alpha_r| as b goes from 0 to b_max (a point is skipped if there is no well or the well is too shallow)
 def plot_energy_levels(x, n, b, b_max=8, fname=None):
     N = len(x);
@@ -423,12 +423,11 @@ def plot_energy_levels(x, n, b, b_max=8, fname=None):
     ax2 = ax.twinx();
     ax2.grid(False);
     line2, = ax2.plot(b_values, alpha_r_values, color=c2, lw=2, label=r"$|\alpha_r| = |\alpha|/E_{01}$");
-    line3 = ax2.axhline(3, color="#c8412f", lw=1.3, ls=":", label="3 % target");
-    line4 = ax2.axhline(1, color="#f0a35e", lw=1.3, ls=":", label="1 %");
+    line3 = ax2.axhline(1, color="#c8412f", lw=1.3, ls=":", label="1 % target");
     ax2.set_yscale("log");
     ax2.set_ylabel(r"$|\alpha_r|$  [%]");
 
-    ax.legend(handles=[line1, line2, line3, line4], fontsize=8, loc="center left");
+    ax.legend(handles=[line1, line2, line3], fontsize=8, loc="center left");
     ax.set_title(f"Qubit frequency and relative anharmonicity vs b   (N = {N}, n = {n})");
     plt.tight_layout();
     if fname is not None:

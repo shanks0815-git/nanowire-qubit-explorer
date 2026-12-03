@@ -321,7 +321,7 @@ const DOC_ORDER=["n3_sym", "n3_asym", "n3_sym_pl", "n3_asym_pl", "n3_sym_vort", 
 const pi = Math.PI;
 const C1="#2a78d6", C2="#eb6834", C3="#1baf7a", GREY="#9a9994";
 const WCOL=["#2a78d6","#eb6834","#1baf7a","#7a4fd0","#c8412f","#0f8ea8","#b8860b","#d2558e","#4a7c2f","#8b5a2b"];
-const AR_TARGET=3, AR_SOFT=1;   // relative anharmonicity reference levels, in percent
+const AR_TARGET=1;   // relative anharmonicity working target, in percent
 
 // ------------------------------------------------------------------ state
 const S = { N:3, geom:'sym', x:null, n:null, b:6.95, cpr:'lik', m:2, a:1, phi0:10*pi, EC:0.0497, E0:496.68, phiEval:0, phiAuto:true };
@@ -632,7 +632,6 @@ function writeAnhNote(lev){
   let verdict, cls;
   if(unbound){ verdict='level 2 sits above the barrier, so this gap is a resonance, not a bound level — read α with care'; cls='no'; }
   else if(A>=AR_TARGET){ verdict=`at or past the ${AR_TARGET}% working target`; cls='ok'; }
-  else if(A>=AR_SOFT){ verdict=`past ${AR_SOFT}%, still under the ${AR_TARGET}% target`; cls=''; }
   else { verdict=`far below the ${AR_TARGET}% target: the ladder is almost evenly spaced, so a pulse on 0→1 would also drive 1→2`; cls='no'; }
   const warn=shallow?`<div style="margin-top:4px"><b>Shallow well.</b> The highest level shown sits at ${(lev.E[lev.E.length-1]/lev.hBar*100).toFixed(0)}% of the barrier, so the upper levels are only weakly bound and will leak by tunnelling. Treat α here as the trend, not a number to design to.</div>`:'';
   const m=LAST.mdl; let est='';
@@ -645,7 +644,7 @@ function writeAnhNote(lev){
   el.innerHTML=`<div class="note${cls==='ok'?' info':''}" style="margin:0">
     <b>Relative anharmonicity.</b> α = E₁₂ − E₀₁ = ${sfmt(al*1e3,3)} MHz, and relative to the qubit frequency
     α<sub>r</sub> = α/E₀₁ = <b>${sfmt(ar,4)}%</b> <span class="pill ${cls}">${verdict}</span>
-    <div style="margin-top:4px">α<sub>r</sub> is what decides whether the two lowest levels can be addressed on their own: it is the fraction by which the second rung of the ladder shrinks relative to the first. The project notes take about ${AR_TARGET}% as the working target, the value where a transmon can be driven fast without leaking into level 2.</div>${est}${warn}
+    <div style="margin-top:4px">α<sub>r</sub> is what decides whether the two lowest levels can be addressed on their own: it is the fraction by which the second rung of the ladder shrinks relative to the first. The project notes take about ${AR_TARGET}% as the working target for driving 0→1 without leaking into level 2.</div>${est}${warn}
   </div>`;
 }
 
@@ -666,8 +665,7 @@ function plotSweep(){
     Plotly.react('plotSweep',[
       {x:bs,y:f01,mode:'lines',line:{color:C1,width:2},name:'E₀₁'},
       {x:bs,y:ar,mode:'lines',line:{color:C2,width:2},name:'|α<sub>r</sub>| = |α|/E₀₁',yaxis:'y2'},
-      {x:xr,y:[AR_TARGET,AR_TARGET],mode:'lines',line:{color:'#c8412f',dash:'dot',width:1.3},name:`${AR_TARGET}% target`,yaxis:'y2',hoverinfo:'skip'},
-      {x:xr,y:[AR_SOFT,AR_SOFT],mode:'lines',line:{color:'#f0a35e',dash:'dot',width:1.3},name:`${AR_SOFT}%`,yaxis:'y2',hoverinfo:'skip'}
+      {x:xr,y:[AR_TARGET,AR_TARGET],mode:'lines',line:{color:'#c8412f',dash:'dot',width:1.3},name:`${AR_TARGET}% target`,yaxis:'y2',hoverinfo:'skip'}
     ],lay,PL);
   },120);
 }
