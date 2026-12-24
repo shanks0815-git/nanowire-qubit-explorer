@@ -196,19 +196,13 @@ details.more summary{cursor:pointer;color:var(--ink2)}
       <div class="small">I/I₀ = φ/φ₀ − a(φ/φ₀)<sup>2m+1</sup>; m = 1, a = 1 is the Likharev CPR.</div>
     </div>
     <div id="cwbox" style="display:none">
-      <div class="small" style="margin-bottom:4px">Every wire is a superconductor with a normal metal layer on top. Its CPR is solved from the material values below. <a href="#derivation" class="cwdoc">How it is derived</a></div>
+      <div class="small" style="margin-bottom:4px">Every wire is a superconductor with a normal metal layer on top. Its CPR is solved from the values of the materials. Only the materials of the paper (Vodolazov et al.) are offered. <a href="#derivation" class="cwdoc">How it is derived</a></div>
       <label class="row">Superconductor <select id="cwSC"></select></label>
       <label class="row">Metal layer <select id="cwME"></select></label>
-      <label class="row"><span>ρ<sub>S</sub>, superconductor [µΩ·cm]</span> <input type="number" id="cwRhoS" min="1" step="10"></label>
-      <label class="row"><span>ρ<sub>N</sub>, metal [µΩ·cm]</span> <input type="number" id="cwRhoN" min="0.1" step="0.1"></label>
-      <label class="row"><span>d<sub>S</sub>, superconductor [nm]</span> <input type="number" id="cwDS" min="1" step="0.5"></label>
+      <label class="row"><span>d<sub>S</sub>, superconductor [nm]</span> <input type="number" id="cwDS" min="11" max="19" step="0.5"></label>
       <label class="row"><span>d<sub>N</sub>, metal [nm]</span> <input type="number" id="cwDN" min="0" step="0.5"></label>
-      <input type="range" id="cwDNr" min="0" max="26" step="0.5" aria-label="metal thickness">
+      <input type="range" id="cwDNr" min="0" max="30" step="0.5" aria-label="metal thickness">
       <label class="row"><span>T, temperature [K]</span> <input type="number" id="cwT" min="0" step="0.1"></label>
-      <details class="more"><summary>Superconductor constants</summary>
-        <label class="row"><span>T<sub>c0</sub>, without the metal [K]</span> <input type="number" id="cwTc" min="0.1" step="0.1"></label>
-        <label class="row"><span>ξ<sub>c</sub> = √(ħD<sub>S</sub>/k<sub>B</sub>T<sub>c0</sub>) [nm]</span> <input type="number" id="cwXi" min="0.5" step="0.1"></label>
-      </details>
       <div class="ratios" id="cwRatios"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="cwCold">Cold, for a qubit</button><button class="btn" id="cwFig2">Fig. 2 of the paper</button></div>
       <div id="cwMsg" class="small" style="margin-top:6px"></div>

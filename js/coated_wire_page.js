@@ -4,21 +4,26 @@
 const METAL='#e3b04b';
 
 // ------------------------------------------------------------------ materials
-// Resistivities in microohm cm. "paper" = Vodolazov et al., arXiv:1803.01169, Appendix B and Section III.
+// Only what Vodolazov et al., arXiv:1803.01169, used: the bilayers NbN/Al, NbN/Ag and MoN/Ag, their resistivities (in microohm cm)
+// and their range of thicknesses (in nm; Section III and Appendix B).
 const CW_SC={
-  nbn:{name:'NbN', rhoS:300, Tc0:9,   xi:6.5, note:'paper: 260 to 380 µΩ·cm at 10 K, T<sub>c0</sub> = 9 K, ξ<sub>c</sub> = 6.5 nm'},
-  mon:{name:'MoN', rhoS:200, Tc0:7.5, xi:6.4, note:'paper: 200 µΩ·cm at 10 K, T<sub>c0</sub> = 7.5 K, ξ<sub>c</sub> = 6.4 nm'},
-  own:{name:'My own values'}
+  nbn:{name:'NbN', rhoS:300, Tc0:9,   xi:6.5, note:'ρ<sub>S</sub> = 300 µΩ·cm (films: 260 to 380 at 10 K), T<sub>c0</sub> = 9 K, ξ<sub>c</sub> = 6.5 nm'},
+  mon:{name:'MoN', rhoS:200, Tc0:7.5, xi:6.4, note:'ρ<sub>S</sub> = 200 µΩ·cm at 10 K, T<sub>c0</sub> = 7.5 K, ξ<sub>c</sub> = 6.4 nm'}
 };
 const CW_ME={
-  ag:{name:'silver',    rhoN:1.5,  note:'paper: 90 nm film at room temperature'},
-  al:{name:'aluminium', rhoN:2.9,  note:'paper: 70 nm film at room temperature'},
-  au:{name:'gold',      rhoN:2.21, note:'handbook value for bulk gold at 293 K, not from the paper'},
-  cu:{name:'copper',    rhoN:1.68, note:'handbook value for bulk copper at 293 K, not from the paper'},
-  own:{name:'My own values'}
+  ag:{name:'silver',    rhoN:1.5, dMax:30, note:'ρ<sub>N</sub> = 1.5 µΩ·cm (90 nm film, room temperature), 2 to 30 nm thick'},
+  al:{name:'aluminium', rhoN:2.9, dMax:25, note:'ρ<sub>N</sub> = 2.9 µΩ·cm (70 nm film, room temperature), 2 to 25 nm thick'}
 };
+const CW_DS=[11,19];                                        // superconductor thickness, nm
 const cwCap=(s)=>s.charAt(0).toUpperCase()+s.slice(1);
-const cwName=()=>`${S.cw.sc==='own'?'own superconductor':CW_SC[S.cw.sc].name} + ${S.cw.dN>0?(S.cw.me==='own'?'own metal':CW_ME[S.cw.me].name):'no metal'}, ρS/ρN = ${+(S.cw.rhoS/S.cw.rhoN).toPrecision(3)}`;
+const cwName=()=>`${CW_SC[S.cw.sc].name} + ${S.cw.dN>0?CW_ME[S.cw.me].name:'no metal'}, ρS/ρN = ${+(S.cw.rhoS/S.cw.rhoN).toPrecision(3)}`;
+
+// the material values follow from the two names; the paper made no MoN/Al bilayer
+function cwPick(){
+  const c=S.cw; if(c.sc==='mon') c.me='ag';
+  const s=CW_SC[c.sc], m=CW_ME[c.me];
+  Object.assign(c,{rhoS:s.rhoS, Tc0:s.Tc0, xi:s.xi, rhoN:m.rhoN, dS:Math.min(CW_DS[1],Math.max(CW_DS[0],c.dS)), dN:Math.min(m.dMax,Math.max(0,c.dN))});
+}
 
 // the four numbers the equations need
 function cwRatios(){
@@ -74,23 +79,23 @@ function cwChanged(){ clearTimeout(cwTimer); cwTimer=setTimeout(()=>{ cwFill(); 
 function cwFill(){
   const c=S.cw, {raw,use}=cwRatios();
   $('cwSC').value=c.sc; $('cwME').value=c.me;
-  for(const [id,k] of [['cwRhoS','rhoS'],['cwRhoN','rhoN'],['cwDS','dS'],['cwDN','dN'],['cwT','T'],['cwTc','Tc0'],['cwXi','xi']]) if(document.activeElement!==$(id)||+$(id).value!==c[k]) $(id).value=c[k];
-  $('cwDNr').max=Math.max(26,Math.ceil(4*c.xi)); $('cwDNr').value=c.dN;
+  for(const [id,k] of [['cwDS','dS'],['cwDN','dN'],['cwT','T']]) if(document.activeElement!==$(id)||+$(id).value!==c[k]) $(id).value=c[k];
+  $('cwME').querySelector('[value=al]').disabled=c.sc==='mon';
+  $('cwDNr').max=$('cwDN').max=CW_ME[c.me].dMax; $('cwDNr').value=c.dN;
   const f=(v)=>+v.toPrecision(3);
   $('cwRatios').innerHTML=`<b>What the equations use</b><br>ρ<sub>S</sub>/ρ<sub>N</sub> = <span class="mono">${f(use.r)}</span> &nbsp; T/T<sub>c0</sub> = <span class="mono">${f(use.T)}</span><br>d<sub>S</sub>/ξ<sub>c</sub> = <span class="mono">${f(use.dS)}</span> &nbsp; d<sub>N</sub>/ξ<sub>c</sub> = <span class="mono">${f(use.dN)}</span>`;
   const out=[]; for(const [k,n] of [['r','ρ<sub>S</sub>/ρ<sub>N</sub>'],['dS','d<sub>S</sub>/ξ<sub>c</sub>'],['dN','d<sub>N</sub>/ξ<sub>c</sub>'],['T','T/T<sub>c0</sub>']]) if(Math.abs(raw[k]-use[k])>1e-9 && !(k==='T'&&raw.T<0.002)) out.push(`${n} = ${f(raw[k])} is outside the range of this page, so ${f(use[k])} is used.`);
-  const s=CW_SC[c.sc].note, m=CW_ME[c.me].note;
-  $('cwMsg').innerHTML=[s?`<b>${CW_SC[c.sc].name}</b>: ${s}.`:'', m&&c.dN>0?`<b>${cwCap(CW_ME[c.me].name)}</b>: ${m}. A thin cold film can differ, so type your measured value if you have it.`:'', ...out].filter(Boolean).join('<br>');
+  $('cwMsg').innerHTML=[`<b>${CW_SC[c.sc].name}</b>: ${CW_SC[c.sc].note}.`, c.dN>0?`<b>${cwCap(CW_ME[c.me].name)}</b>: ${CW_ME[c.me].note}.`:'', c.sc==='mon'?'The paper made no MoN and aluminium bilayer, so MoN comes with silver only.':'', ...out].filter(Boolean).join('<br>');
 }
 function initCw(){
   $('cwSC').innerHTML=Object.entries(CW_SC).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
   $('cwME').innerHTML=Object.entries(CW_ME).map(([k,v])=>`<option value="${k}">${cwCap(v.name)}</option>`).join('');
-  $('cwSC').onchange=()=>{ const v=CW_SC[S.cw.sc=$('cwSC').value]; if(v.rhoS) Object.assign(S.cw,{rhoS:v.rhoS,Tc0:v.Tc0,xi:v.xi}); cwChanged(); };
-  $('cwME').onchange=()=>{ const v=CW_ME[S.cw.me=$('cwME').value]; if(v.rhoN) S.cw.rhoN=v.rhoN; cwChanged(); };
-  const num=(id,k,min,own)=>{ $(id).onchange=()=>{ const v=parseFloat($(id).value); if(isFinite(v)) S.cw[k]=Math.max(min,v); $(id).value=S.cw[k]; if(own) S.cw[own]='own'; cwChanged(); }; };
-  num('cwRhoS','rhoS',0.01,'sc'); num('cwRhoN','rhoN',0.01,'me'); num('cwDS','dS',0.1); num('cwDN','dN',0); num('cwT','T',0); num('cwTc','Tc0',0.01,'sc'); num('cwXi','xi',0.1,'sc');
+  $('cwSC').onchange=()=>{ S.cw.sc=$('cwSC').value; cwPick(); cwChanged(); };
+  $('cwME').onchange=()=>{ S.cw.me=$('cwME').value; cwPick(); cwChanged(); };
+  const num=(id,k)=>{ $(id).onchange=()=>{ const v=parseFloat($(id).value); if(isFinite(v)) S.cw[k]=Math.max(0,v); cwPick(); $(id).value=S.cw[k]; cwChanged(); }; };
+  num('cwDS','dS'); num('cwDN','dN'); num('cwT','T');
   $('cwDNr').oninput=()=>{ S.cw.dN=+$('cwDNr').value; $('cwDN').value=S.cw.dN; cwChanged(); };
-  const preset=(T)=>{ S.cw=Object.assign({sc:'nbn',me:'ag',dS:13,dN:6.5,rhoN:1.5,T},{rhoS:300,Tc0:9,xi:6.5}); solveCw(); if(cwTooFar()){ setB(cwSafeB()); S.cwAutoB=S.b; } cwChanged(); };
+  const preset=(T)=>{ S.cw={sc:'nbn',me:'ag',dS:13,dN:6.5,T}; cwPick(); solveCw(); if(cwTooFar()){ setB(cwSafeB()); S.cwAutoB=S.b; } cwChanged(); };
   $('cwCold').onclick=()=>preset(0.02); $('cwFig2').onclick=()=>preset(1.8);
   $('wellNote').addEventListener('click',e=>{ if(e.target.id==='btnSafeB'){ setB(cwSafeB()); update(); } });
   cwFill();
@@ -195,7 +200,6 @@ function drawCwLimits(mdl,sp,w,b,u){
   if(u.dN>0){
     li.push('<b>Loss in the metal.</b> Energy lost in the normal metal is not in this model. It can shorten the life of a qubit, so it has to be estimated separately.');
     if(S.cw.me==='al' && S.cw.T<1.2) li.push('<b>Aluminium</b> is itself a superconductor below about 1.2 K. The equations treat the layer as a normal metal, so this combination is outside the model at this temperature.');
-    if(u.r>400) li.push('<b>Resistivity ratio.</b> The films in the paper have ρ<sub>S</sub>/ρ<sub>N</sub> between about 50 and 400. This one is higher.');
   }
   $('cwLimits').innerHTML=`<div class="note" style="margin-top:12px">${li.map(t=>`<div style="margin:3px 0">${t}</div>`).join('')}</div>`;
   if(!S.cwChecked){ S.cwChecked=true; setTimeout(cwSelfCheck,30); }
