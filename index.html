@@ -136,14 +136,6 @@ select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--rule);
 details.more{margin:4px 0;font-size:13px}
 details.more summary{cursor:pointer;color:var(--ink2)}
 .ratios{background:#fdf6ec;border:1px solid #f1d9ad;border-radius:8px;padding:7px 10px;margin:8px 0;font-size:12.5px;line-height:1.65}
-.steps{counter-reset:st;display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
-.step{border:1px solid rgba(22,50,92,.12);border-radius:10px;padding:12px 16px 10px 54px;position:relative;background:linear-gradient(180deg,#fff,#f8fafd);overflow-x:auto}
-.step::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:12px;width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,#16325c,#2a78d6);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
-.step h4{margin:1px 0 4px;font-family:var(--serif);font-size:17px;font-weight:600}
-.step p{margin:4px 0}
-.prose{max-width:980px}
-.prose p{margin:8px 0}
-table.t.text td,table.t.text th{font-family:var(--sans);text-align:left;vertical-align:top}
 @media(max-width:700px){header.top{padding:28px 20px 22px}header.top h1{font-size:30px}nav.tabs{padding:6px 10px;overflow-x:auto}nav.tabs a{white-space:nowrap}}
 @keyframes flowU{to{stroke-dashoffset:-24}} @keyframes flowD{to{stroke-dashoffset:24}}
 </style>
@@ -168,7 +160,6 @@ table.t.text td,table.t.text th{font-family:var(--sans);text-align:left;vertical
 </header>
 <nav class="tabs">
   <a href="#explore" data-v="explore" class="on">Explorer</a>
-  <a href="#coated" data-v="coated">Coated wire</a>
   <a href="#derivation" data-v="derivation">Derivation</a>
   <a href="#library" data-v="library">Document library</a>
   <a href="#about" data-v="about">Model &amp; method</a>
@@ -204,7 +195,7 @@ table.t.text td,table.t.text th{font-family:var(--sans);text-align:left;vertical
       <div class="small">I/I₀ = φ/φ₀ − a(φ/φ₀)<sup>2m+1</sup>; m = 1, a = 1 is the Likharev CPR.</div>
     </div>
     <div id="cwbox" style="display:none">
-      <div class="small" style="margin-bottom:4px">Every wire is a superconductor with a normal metal layer on top. Its CPR is solved from the material values below. <a href="#coated">How it works</a></div>
+      <div class="small" style="margin-bottom:4px">Every wire is a superconductor with a normal metal layer on top. Its CPR is solved from the material values below. <a href="#derivation" class="cwdoc">How it is derived</a></div>
       <label class="row">Superconductor <select id="cwSC"></select></label>
       <label class="row">Metal layer <select id="cwME"></select></label>
       <label class="row"><span>ρ<sub>S</sub>, superconductor [µΩ·cm]</span> <input type="number" id="cwRhoS" min="1" step="10"></label>
@@ -310,141 +301,6 @@ table.t.text td,table.t.text th{font-family:var(--sans);text-align:left;vertical
 </div>
 </section>
 
-<!-- ======================= COATED WIRE ======================= -->
-<section class="view" id="v-coated">
-  <div class="card prose">
-    <h2>Coated wire: changing the CPR by changing the material</h2>
-    <p>A coated wire is a thin superconductor with a normal metal layer, such as silver, on top. The metal has no superconductivity of its own, but it borrows some from the layer below. It also conducts much better, so a small phase already drives a large supercurrent through it. That changes the current&ndash;phase relation of the wire.</p>
-    <p>The theory is from D. Yu. Vodolazov et al., <a href="https://arxiv.org/abs/1803.01169">arXiv:1803.01169</a>. Its CPR is Fig. 2 of that paper. It has no short formula like the Likharev or 2m+1 CPR, so this site solves the paper&rsquo;s equations each time you change the material.</p>
-    <div style="overflow-x:auto"><svg viewBox="40 30 890 215" style="width:100%;min-width:620px;height:auto;display:block;margin:10px 0" role="img" aria-label="Side view of one coated wire between two electrodes: superconductor of thickness dS below, metal of thickness dN on top, current flowing along the length L">
-      <defs><marker id="cwA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a4e57"/></marker><marker id="cwB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
-      <rect x="60" y="60" width="90" height="140" rx="4" fill="#a7abb5"/><rect x="650" y="60" width="90" height="140" rx="4" fill="#a7abb5"/>
-      <text x="105" y="135" text-anchor="middle" font-size="14" fill="#1b1d22">electrode</text><text x="695" y="135" text-anchor="middle" font-size="14" fill="#1b1d22">electrode</text>
-      <rect x="150" y="80" width="500" height="36" fill="#e3b04b"/><rect x="150" y="116" width="500" height="68" fill="#16325c"/>
-      <path d="M175 98H345" stroke="#fff" stroke-width="7" marker-end="url(#cwB)"/><path d="M175 150H270" stroke="#fff" stroke-width="3" marker-end="url(#cwB)"/>
-      <text x="500" y="103" text-anchor="middle" font-size="14" fill="#3d2a05">normal metal (resistivity ρN)</text><text x="500" y="155" text-anchor="middle" font-size="14" fill="#fff">superconductor (resistivity ρS)</text>
-      <path d="M765 81V115" stroke="#4a4e57" stroke-width="1.4" marker-start="url(#cwA)" marker-end="url(#cwA)"/><text x="776" y="103" font-size="14" fill="#1b1d22">dN, metal</text>
-      <path d="M765 117V183" stroke="#4a4e57" stroke-width="1.4" marker-start="url(#cwA)" marker-end="url(#cwA)"/><text x="776" y="155" font-size="14" fill="#1b1d22">dS, superconductor</text>
-      <path d="M152 214H648" stroke="#4a4e57" stroke-width="1.4" marker-start="url(#cwA)" marker-end="url(#cwA)"/><text x="400" y="236" text-anchor="middle" font-size="14" fill="#1b1d22">length L, total phase φ, so the phase per length is q = φ/L</text>
-      <text x="260" y="48" text-anchor="middle" font-size="14" fill="#1b1d22">at small phase most of the current flows in the metal</text><path d="M260 54V78" stroke="#4a4e57" stroke-width="1.2" marker-end="url(#cwA)"/>
-    </svg></div>
-  </div>
-
-  <div class="card prose">
-    <h2>The three CPRs side by side</h2>
-    <div style="overflow-x:auto"><table class="t text">
-      <tr><th>CPR</th><th>formula, x = φ/φ₀</th><th>what you choose</th><th>where it comes from</th></tr>
-      <tr><td>Likharev cubic</td><td>I/I₀ = x &minus; x³ = x (1 &minus; x²)</td><td>φ₀, I₀</td><td>a long thin wire near its critical temperature</td></tr>
-      <tr><td>2m+1 law</td><td>I/I₀ = x &minus; a x<sup>2m+1</sup> = x (1 &minus; a x<sup>2m</sup>)</td><td>φ₀, I₀, m, a</td><td>a flexible formula with a later, sharper bend</td></tr>
-      <tr><td>Coated wire</td><td>I = q × (strength of the superconductivity at q), solved by computer</td><td>φ₀, I₀, the two materials, their thicknesses, the temperature</td><td>Usadel equations for the two layers</td></tr>
-    </table></div>
-    <p>All three say the same thing: current = phase × strength, and the strength drops as the phase grows. In the first two the strength is a formula. In the coated wire it is calculated from the material.</p>
-  </div>
-
-  <div class="card prose">
-    <h2>How the coated wire CPR is found, step by step</h2>
-    <div class="steps">
-      <div class="step"><h4>Turn the phase of the wire into a phase per length</h4>
-        <p>A wire of length L with total phase φ has the same phase drop on every nanometre:</p>\[q=\frac{\varphi}{L}\]
-        <p>Everything below is solved for one value of q at a time.</p></div>
-      <div class="step"><h4>Find how superconducting each depth of the wire is</h4>
-        <p>Let y be the depth through the two layers. At every depth the superconductivity is described by an angle Θ. Θ = 0 is a normal metal and Θ = π/2 is as superconducting as possible. It obeys the Usadel equation (A1 in the paper), once for every frequency \(\hbar\omega_n=\pi k_BT(2n+1)\) with n = 0, 1, 2, &hellip; (this n only counts frequencies, it is not the vortex number):</p>
-        \[\hbar D\,\frac{\partial^2\Theta}{\partial y^2}-\big(2\hbar\omega_n+\hbar D\,q^2\cos\Theta\big)\sin\Theta+2\Delta\cos\Theta=0\]
-        <p>First term: superconductivity spreads into the metal, faster when D is large. Second term: temperature and the phase gradient q weaken it. Last term: the gap Δ creates it. D is the diffusion constant of the layer, D<sub>S</sub> or D<sub>N</sub>.</p></div>
-      <div class="step"><h4>Find the gap Δ that fits</h4>
-        <p>The metal has Δ = 0. In the superconductor Δ and Θ depend on each other (A2):</p>
-        \[\Delta\,\ln\frac{T}{T_{c0}}+2\pi k_BT\sum_{n\ge0}\Big(\frac{\Delta}{\hbar\omega_n}-\sin\Theta_n\Big)=0\]
-        <p>So the page guesses Δ, solves step 2, computes a new Δ from this equation, and repeats until Δ stops changing. Where the layers touch, Θ and \(D\,\partial\Theta/\partial y\) are continuous (A5). At the two outer faces \(\partial\Theta/\partial y=0\).</p></div>
-      <div class="step"><h4>Add up the current. This is the CPR</h4>
-        <p>Every depth carries current in proportion to sin²Θ/ρ. Adding all depths gives the current per width of the wire (A4):</p>
-        \[J(q)=\frac{2\pi k_BT}{e}\;q\int_0^{d_S+d_N}\frac{1}{\rho(y)}\sum_{n\ge0}\sin^2\Theta_n(y)\;dy\]
-        <p>The factor q is the phase. The integral is the strength. The metal has a small ρ, so 1/ρ is large there, and that is why a weakly superconducting metal can still carry most of the current.</p></div>
-      <div class="step"><h4>Repeat for every q and read off the first peak</h4>
-        <p>J grows with q, reaches a peak at q = q<sub>c</sub>, and falls because the phase gradient destroys the borrowed superconductivity in the metal. The peak gives the critical phase and the critical current of the wire:</p>
-        \[\varphi_c=q_c\,L,\qquad I_c\propto J(q_c)\]</div>
-      <div class="step"><h4>Put it on the scale of our wires</h4>
-        <p>On this site φ₀ and I₀ describe the wire without the metal. For the Likharev CPR, dI/dφ = 0 gives</p>
-        \[\frac{1}{\varphi_0}-\frac{3\varphi_c^2}{\varphi_0^3}=0\;\Rightarrow\;\varphi_c=\frac{\varphi_0}{\sqrt3},\qquad I_c=I_0\Big(\frac1{\sqrt3}-\frac1{3\sqrt3}\Big)=\frac{2I_0}{3\sqrt3}=0.385\,I_0\]
-        <p>The same superconductor is solved without the metal, which gives q<sub>c,S</sub> and J<sub>c,S</sub>. The metal then changes both numbers by a ratio:</p>
-        \[\varphi_c=\frac{\varphi_0}{\sqrt3}\cdot\frac{q_c}{q_{c,S}},\qquad I_c=\frac{2I_0}{3\sqrt3}\cdot\frac{J_c}{J_{c,S}}\]
-        <p>The CPR of one coated wire is \(I_w(\varphi)=I_c\,F(\varphi/\varphi_c)\), where F is the computed shape with its peak at F(1) = 1.</p></div>
-      <div class="step"><h4>Use it in the N-wire model</h4>
-        <p>The phases of the wires do not depend on the CPR, so \(\varphi_i=\varphi+a_i+c_i\) stays as it is in the notes. The current and the potential are summed wire by wire:</p>
-        \[\frac{I}{I_0}=\sum_{i=1}^{N}\frac{I_w(\varphi+a_i+c_i)}{I_0},\qquad U(\varphi)=\int_0^{\varphi}\frac{I(\varphi')}{I_0}\,d\varphi',\qquad \hat H=-4E_C\,\partial_\varphi^2+\frac{\hbar I_0}{2e}\,U(\varphi)\]
-        <p>The energy levels come from the same solver as for the other two CPRs.</p></div>
-      <div class="step"><h4>Past the peak</h4>
-        <p>A wire pushed past its critical phase does not stay in this state. It switches. So the qubit model uses the computed curve only up to the peak and closes it the way the Likharev formula does:</p>
-        \[F(x)=\tfrac12\,x\,(3-x^2)\quad\text{for }x&gt;1\]
-        <p>This meets the computed curve at the peak and reaches zero at x = √3, so the barrier height means the same thing for all three CPRs. The full curve, with the second hump of Fig. 2, is still drawn in the graphs as a dotted line.</p></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Change the material and see the CPR change</h2>
-    <div class="small">These curves are for a superconductor 2 ξ<sub>c</sub> thick, with ρ<sub>S</sub>/ρ<sub>N</sub> = 200 and a metal layer 1 ξ<sub>c</sub> thick unless that is the thing being changed. The dotted parts are past the first peak.</div>
-    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px">
-      <div class="seg" id="segCmp" style="margin:0;min-width:min(330px,100%)"><button data-k="metal" class="on">Metal</button><button data-k="thick">Metal thickness</button><button data-k="temp">Temperature</button></div>
-      <div id="cmpTbox" style="display:flex;gap:8px;align-items:center"><span class="small">at</span><div class="seg" id="segCmpT" style="margin:0;min-width:min(260px,100%)"><button data-k="0.2" class="on">0.2 T<sub>c0</sub>, as in Fig. 2</button><button data-k="0.002">cold, 0.002 T<sub>c0</sub></button></div></div>
-    </div>
-    <div class="grid2" style="margin-top:10px"><div id="plotCmp" class="plot"></div><div id="plotCmpShape" class="plot"></div></div>
-    <div style="overflow-x:auto"><table class="t" id="cmpTable" style="min-width:560px"></table></div>
-    <div class="note info" style="margin-top:12px"><b>What to notice.</b> A better metal (larger ρ<sub>S</sub>/ρ<sub>N</sub>) moves the peak to a smaller phase and makes it higher. A thicker metal lowers the peak. Warm, the shape differs from Likharev. Cold, it is close to Likharev, so for a cold qubit the metal mostly changes φ₀ and I₀.</div>
-  </div>
-
-  <div class="card prose">
-    <h2>Where the material enters</h2>
-    <div style="overflow-x:auto"><table class="t text">
-      <tr><th>what you choose</th><th>what the equations use</th><th>why</th></tr>
-      <tr><td>the superconductor and the metal</td><td>ρ<sub>S</sub>/ρ<sub>N</sub> = D<sub>N</sub>/D<sub>S</sub></td><td>the paper assumes both layers have the same density of states, so resistivity and diffusion are two sides of one number</td></tr>
-      <tr><td>the two thicknesses</td><td>d<sub>S</sub>/ξ<sub>c</sub> and d<sub>N</sub>/ξ<sub>c</sub></td><td>ξ<sub>c</sub> = √(ħD<sub>S</sub>/k<sub>B</sub>T<sub>c0</sub>) is the natural length of the superconductor</td></tr>
-      <tr><td>the temperature</td><td>T/T<sub>c0</sub></td><td>T<sub>c0</sub> is the critical temperature without the metal</td></tr>
-    </table></div>
-    <h3>Material values on this site</h3>
-    <div style="overflow-x:auto"><table class="t text">
-      <tr><th>material</th><th>value used</th><th>source</th></tr>
-      <tr><td>NbN</td><td>ρ<sub>S</sub> = 300 µΩ·cm, T<sub>c0</sub> = 9 K, ξ<sub>c</sub> = 6.5 nm</td><td>the paper (its films: 260 to 380 µΩ·cm at 10 K)</td></tr>
-      <tr><td>MoN</td><td>ρ<sub>S</sub> = 200 µΩ·cm, T<sub>c0</sub> = 7.5 K, ξ<sub>c</sub> = 6.4 nm</td><td>the paper (at 10 K)</td></tr>
-      <tr><td>silver</td><td>ρ<sub>N</sub> = 1.5 µΩ·cm</td><td>the paper (90 nm film at room temperature)</td></tr>
-      <tr><td>aluminium</td><td>ρ<sub>N</sub> = 2.9 µΩ·cm</td><td>the paper (70 nm film at room temperature)</td></tr>
-      <tr><td>gold</td><td>ρ<sub>N</sub> = 2.21 µΩ·cm</td><td>bulk gold at 293 K, <a href="https://www.chemeurope.com/en/encyclopedia/Electrical_resistivities_of_the_elements_%28data_page%29.html">CRC Handbook value</a>, not in the paper</td></tr>
-      <tr><td>copper</td><td>ρ<sub>N</sub> = 1.68 µΩ·cm</td><td>bulk copper at 293 K, <a href="https://srd.nist.gov/jpcrdreprint/1.555614.pdf">NIST recommended value</a>, not in the paper</td></tr>
-    </table></div>
-    <p>Thin films conduct worse than bulk metal, and cold metal conducts better than warm metal. If you have measured resistivities of your own films, type those in.</p>
-  </div>
-
-  <div class="card prose">
-    <h2>What this model leaves out</h2>
-    <ul>
-      <li><b>Short wires.</b> φ = qL is exact only for a wire that is long compared with 1/q<sub>c</sub>, which means φ<sub>c</sub> much larger than 1. In a short wire the electrodes hold up the superconductivity near the ends, so the wire is more linear. For a Ginzburg&ndash;Landau wire with both ends held, the cubic term, and with it the anharmonicity α, is multiplied by \[1-\frac{\tanh u}{u},\qquad u=\sqrt{\tfrac32}\;\varphi_c .\] A direct numerical solution of that wire agrees with this factor to 0.1%. The explorer shows α both with and without it. For a real coated wire it is an estimate.</li>
-      <li><b>Loss in the metal.</b> A normal metal layer can absorb energy. That can shorten the life of a qubit, and it is not calculated here.</li>
-      <li><b>The contact between the layers.</b> It is taken as perfect. A poor contact weakens the effect (γ in the paper).</li>
-      <li><b>Dirty metals only.</b> The Usadel equations need electrons that scatter often. A very clean metal layer needs a different theory.</li>
-      <li><b>Uniform wires.</b> The theory is for a layer that is the same everywhere along and across the wire. The bridges measured in the paper were much wider than our nanowires.</li>
-    </ul>
-  </div>
-
-  <div class="card prose">
-    <h2>How it was checked</h2>
-    <ul>
-      <li><b>Against the paper.</b> The curves were compared with about 450 points read from Fig. 2 (d<sub>S</sub> = 2 ξ<sub>c</sub>, ρ<sub>S</sub>/ρ<sub>N</sub> = 200, T = 0.2 T<sub>c0</sub>). They have the same shape and nearly the same peaks:
-        <div style="overflow-x:auto"><table class="t" style="max-width:560px;margin:8px 0">
-          <tr><th>metal thickness</th><th>q<sub>c</sub>ξ<sub>c</sub>, here</th><th>paper</th><th>peak height, here</th><th>paper</th></tr>
-          <tr><td>none</td><td>0.881</td><td>0.88</td><td>1.000</td><td>1.008</td></tr>
-          <tr><td>0.5 ξ<sub>c</sub></td><td>0.086</td><td>0.09</td><td>1.176</td><td>1.238</td></tr>
-          <tr><td>1 ξ<sub>c</sub></td><td>0.067</td><td>0.07</td><td>0.894</td><td>0.923</td></tr>
-          <tr><td>2 ξ<sub>c</sub></td><td>0.058</td><td>0.06</td><td>0.592</td><td>0.609</td></tr>
-          <tr><td>4 ξ<sub>c</sub></td><td>0.056</td><td>0.06</td><td>0.359</td><td>0.356</td></tr>
-        </table></div>
-        The largest difference is the peak of the thinnest metal layer, which is 5% lower here. The other peaks agree to about 3%. The reason for the remaining difference is not known.</li>
-      <li><b>Against a second program.</b> <span class="mono">code/Coated_Wire_CPR.py</span> solves the same equations separately in Python. For three wires the peak position, the peak height and the first two coefficients of the CPR agree with this page to 0.05%.</li>
-      <li><b>On many wires.</b> 252 random wires, with different metals, thicknesses and temperatures, were solved twice. The stored curve and a fresh solution agree to 2 parts in a million of the critical current.</li>
-      <li><b>In the page.</b> The first time you choose the coated wire, the explorer repeats the Python comparison and checks that dU/dφ equals I(φ). The result is at the bottom of the CPR card.</li>
-    </ul>
-    <p>The number of frequencies matters a little. The site stops at the same highest frequency as the paper. Three times more lowered the peak by about 2% in the case tested (d<sub>N</sub> = 0.5 ξ<sub>c</sub> at 0.2 T<sub>c0</sub>).</p>
-    <p class="small">Source: D. Yu. Vodolazov, E. E. Pestov, S. N. Vdovichev et al., Peculiarities of superconducting properties of thin superconductor&ndash;normal metal bilayer with large ratio of resistivities, <a href="https://arxiv.org/abs/1803.01169">arXiv:1803.01169</a>, equations A1 to A6 and Fig. 2.</p>
-  </div>
-</section>
-
 <!-- ======================= DERIVATION ======================= -->
 <section class="view" id="v-derivation">
   <div class="card">
@@ -476,6 +332,7 @@ table.t.text td,table.t.text th{font-family:var(--sans);text-align:left;vertical
     <div class="small">Every derivation in the project, in the order it was done. Click one to open it.</div>
     <h3>Three nanowires</h3><div class="docgrid" id="lib3"></div>
     <h3>N nanowires</h3><div class="docgrid" id="libN"></div>
+    <h3>Coated wire CPR</h3><div class="docgrid" id="libC"></div>
   </div>
 </section>
 
@@ -490,7 +347,7 @@ table.t.text td,table.t.text th{font-family:var(--sans);text-align:left;vertical
     <p><b>CPR.</b> Likharev: \(I_i/I_0=\varphi_i/\varphi_0-(\varphi_i/\varphi_0)^3\). Summing over wires and using \(\sum_i a_i=\sum_i c_i=0\):</p>
     \[\frac{I}{I_0}=A\varphi-D\varphi^3-R,\quad A=\frac{N\varphi_0^2-3\sum_i(a_i+c_i)^2}{\varphi_0^3},\quad D=\frac{N}{\varphi_0^3},\quad R=\frac{\sum_i(a_i+c_i)^3}{\varphi_0^3}.\]
     <p>For the 2m+1 CPR, \(I_i/I_0=\varphi_i/\varphi_0-a(\varphi_i/\varphi_0)^{2m+1}\), the explorer evaluates the summed CPR and its integral wire by wire (this is exact; it equals the binomial expansion in the notes term by term).</p>
-    <p>For the coated wire, \(I_i/I_0\) has no closed formula. The page solves the Usadel equations of the superconductor and metal layers for the chosen material and sums the result wire by wire. The steps, the assumptions and the checks are on the <a href="#coated">Coated wire</a> tab.</p>
+    <p>For the coated wire, \(I_i/I_0\) has no closed formula. The page solves the Usadel equations of the superconductor and metal layers for the chosen material and sums the result wire by wire. The <a href="#derivation" class="cwdoc">typed derivation</a> gives every step, the assumptions and the checks.</p>
     <p><b>Hamiltonian.</b> \(\hat H=-4E_C\,\partial_\varphi^2+\frac{\hbar I_0}{2e}U(\varphi)\), with \(U=\tfrac12A\varphi^2-\tfrac14D\varphi^4-R\varphi\) for the Likharev CPR.</p>
     <p><b>Numerics.</b> The page runs the same steps as <span class="mono">N_Nanowire_Potential_Plots.py</span> (a<sub>i</sub>, c<sub>i</sub>, the ten sums, A, D, R, stationary points of U). Energy levels: second-order finite differences on grids of 1500 and 3000 points spanning the well up to about 25ħω above the bottom (or up to the barrier tops if they are lower), eigenvalues by Sturm-sequence bisection, then Richardson extrapolation to remove the O(dx²) grid error. For the symmetric case the anharmonicity agrees with first-order perturbation theory, α ≈ −6DE<sub>C</sub>/A. On load, the page checks itself against the closed forms for N = 2 and N = 3 (see “Wire-by-wire numbers”).</p>
     <p class="small">References: C. Sun and A. Bezryadin, Dayem loop qubit, arXiv:2603.17214; C. Sun et al., Nano Express 6, 035014 (2025); D. Yu. Vodolazov et al., superconductor&ndash;normal metal bilayer, <a href="https://arxiv.org/abs/1803.01169">arXiv:1803.01169</a> (coated wire CPR).</p>
@@ -502,10 +359,10 @@ table.t.text td,table.t.text th{font-family:var(--sans);text-align:left;vertical
 <div class="toast" id="toast"></div>
 
 <script src="js/coated_wire.js?v=1"></script>
-<script src="js/coated_wire_page.js?v=1"></script>
+<script src="js/coated_wire_page.js?v=2"></script>
 <script>
-const DOCS={"n3_sym": {"title": "3-Nanowire Qubit Hamiltonian (symmetric, x₂ = 0)", "file": "3 Nanowire Qubit Hamiltonian 6.pdf", "desc": "Geometry, Meissner phases, characteristic phase, Likharev CPR summed over three equally spaced wires, Hamiltonian.", "key": "Wires at \\(x=-\\tfrac12,0,\\tfrac12\\): \\(\\varphi_1=\\varphi-\\pi b,\\ \\varphi_2=\\varphi,\\ \\varphi_3=\\varphi+\\pi b\\)\\[A=\\frac{3\\varphi_0^2-6\\pi^2b^2}{\\varphi_0^3},\\qquad D=\\frac{3}{\\varphi_0^3},\\qquad R=0\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 6, "tex_pages": 3}, "n3_asym": {"title": "3-Nanowire Hamiltonian, asymmetric (x₂ ≠ 0)", "file": "3 Nanowire Qubit Hamiltonian Asymmetrical 5.pdf", "desc": "Middle wire moved off centre, breaking parity; a new tilt term R(x₂) appears.", "key": "\\[A=\\frac{3\\varphi_0^2-8\\pi^2b^2x_2^2-6\\pi^2b^2}{\\varphi_0^3},\\qquad D=\\frac{3}{\\varphi_0^3},\\qquad R=\\frac{4\\pi^3b^3x_2\\,(4x_2^2-9)}{9\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "n3_sym_pl": {"title": "New Hamiltonian using the realistic 2m+1 CPR (3 wires, symmetric)", "file": "New Hamiltonian Using The NEW CPR.pdf", "desc": "Replaces the Likharev cubic by the power-law CPR I/I₀ = φ/φ₀ − a(φ/φ₀)^{2m+1}, binomial expansion for three symmetric wires.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{3}\\Big[\\frac{\\varphi_i}{\\varphi_0}-a\\Big(\\frac{\\varphi_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad \\varphi_{1,3}=\\varphi\\mp\\pi b,\\ \\varphi_2=\\varphi\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 5, "tex_pages": 3}, "n3_asym_pl": {"title": "New Hamiltonian for the asymmetric case (2m+1 CPR, 3 wires)", "file": "New Hamiltonian For Asymmetrical Case.pdf", "desc": "2m+1 CPR with the middle wire at x₂ ≠ 0; power sums of the three phase offsets via Newton’s identities.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{3}\\Big[\\frac{\\varphi+z_i}{\\varphi_0}-a\\Big(\\frac{\\varphi+z_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad M_k=\\sum_i z_i^k,\\ \\ M_k=-e_2M_{k-2}+e_3M_{k-3}\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 11, "tex_pages": 4}, "n3_sym_vort": {"title": "Vortices: 3 nanowires, symmetric", "file": "Vortices 3 Nanowire Symmetrical.pdf", "desc": "One vorticity per loop (n₁₂, n₂₃) in the symmetric three-wire device, Likharev CPR.", "key": "\\[A=\\frac{3\\varphi_0^2-6\\pi^2b^2+12\\pi^2b(n_{12}+n_{23})-8\\pi^2(n_{12}^2+n_{12}n_{23}+n_{23}^2)}{\\varphi_0^3},\\quad D=\\frac{3}{\\varphi_0^3}\\]\\[R=\\frac{2\\pi^3}{\\varphi_0^3}(n_{12}-n_{23})\\Big[b^2-2b(n_{12}+n_{23})+\\tfrac49(2n_{12}^2+5n_{12}n_{23}+2n_{23}^2)\\Big]\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 6, "tex_pages": 4}, "n3_asym_vort": {"title": "Vortices: 3 nanowires, asymmetric", "file": "Vortices 3 Nanowire Asymmetrical 3.pdf", "desc": "Vortices plus a displaced middle wire x₂; tilt R factorises into three linear factors.", "key": "\\[R=\\frac{2\\pi^3}{9\\varphi_0^3}(2bx_2-n_{12}+n_{23})(2bx_2-3b+2n_{12}+4n_{23})(2bx_2+3b-4n_{12}-2n_{23})\\]\\[A=\\frac{3\\varphi_0^2-3\\pi^2\\big(2b^2+\\frac83b^2x_2^2-4b(n_{12}+n_{23})-\\frac83bx_2(n_{12}-n_{23})+\\frac83(n_{12}^2+n_{12}n_{23}+n_{23}^2)\\big)}{\\varphi_0^3},\\quad D=\\frac{3}{\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_sym": {"title": "Generalizing to N nanowires (symmetric)", "file": "N Nanowire.pdf", "desc": "Uniform spacing d = 1/(N−1); φ₁ = φ − πb for every N; Σxᵢ² = N(N+1)/(12(N−1)).", "key": "\\[x_i=\\frac{2i-N-1}{2(N-1)},\\qquad \\varphi_i=\\varphi+2\\pi b\\,x_i,\\qquad \\sum_i x_i^2=\\frac{N(N+1)}{12(N-1)}\\]\\[A=\\frac{N}{\\varphi_0^3}\\Big[\\varphi_0^2-\\frac{(N+1)\\pi^2b^2}{N-1}\\Big],\\qquad D=\\frac{N}{\\varphi_0^3},\\qquad R=0\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_asym": {"title": "N nanowires, asymmetric", "file": "N Nanowire Asymmetrical.pdf", "desc": "Arbitrary interior positions, carried as explicit sums Σxᵢ, Σxᵢ², Σxᵢ³.", "key": "\\[\\varphi_i=\\varphi+2\\pi b\\Big(x_i-\\frac1N\\sum_k x_k\\Big)\\]\\[A=\\frac{1}{\\varphi_0^3}\\Big\\{N\\varphi_0^2-12\\pi^2b^2\\Big[\\sum_i x_i^2-\\frac1N\\Big(\\sum_k x_k\\Big)^2\\Big]\\Big\\},\\quad D=\\frac{N}{\\varphi_0^3}\\]\\[R=\\frac{8\\pi^3b^3}{\\varphi_0^3}\\Big[\\sum_i x_i^3-\\frac3N\\Big(\\sum_k x_k\\Big)\\Big(\\sum_i x_i^2\\Big)+\\frac{2}{N^2}\\Big(\\sum_k x_k\\Big)^3\\Big]\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_asym_pl": {"title": "N nanowires, asymmetric, 2m+1 CPR", "file": "N Nanowire Asymmetrical New CPR 3.pdf", "desc": "General positions with the power-law CPR; binomial expansion of (φ + aᵢ)^{2m+1} summed over the wires.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{N}\\Big[\\frac{\\varphi+a_i}{\\varphi_0}-a\\Big(\\frac{\\varphi+a_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad a_i=2\\pi b\\Big(x_i-\\frac1N\\sum_kx_k\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 5, "tex_pages": 3}, "nN_sym_vort": {"title": "N nanowires with vortices, symmetric", "file": "N Nanowire Symmetrical Vortices.pdf", "desc": "Uniform spacing with one vorticity nⱼ per loop; A, D, R as explicit sums over the loops.", "key": "\\[A=\\frac{1}{\\varphi_0^3}\\Big[N\\varphi_0^2-\\frac{\\pi^2N(N+1)b^2}{N-1}+\\frac{12\\pi^2b}{N-1}\\sum_j j(N-j)n_j-\\frac{12\\pi^2}{N}\\sum_{j,k}\\min(j,k)\\big(N-\\max(j,k)\\big)n_jn_k\\Big]\\]\\[D=\\frac{N}{\\varphi_0^3},\\qquad R=\\frac{1}{\\varphi_0^3}\\sum_i z_i^3,\\quad z_i=2\\pi(bx_i+T_i)\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "hw_pages": 15, "tex_pages": 6}, "nN_asym_vort": {"title": "N nanowires with vortices, asymmetric", "file": "N Nanowire Asymmetrical Vortices 2.pdf", "desc": "Fully general positions and vortex numbers; the ten term-by-term sums of the cubic expansion.", "key": "\\[\\varphi_i=\\varphi+a_i+c_i,\\quad a_i=2\\pi b\\Big(x_i-\\frac1N\\sum_kx_k\\Big),\\quad c_i=2\\pi\\Big(\\frac1N\\sum_{p=1}^{N-1}(N-p)n_p-\\sum_{j=1}^{i-1}n_j\\Big)\\]\\[A=\\frac{N\\varphi_0^2-3\\sum_i(a_i+c_i)^2}{\\varphi_0^3},\\qquad D=\\frac{N}{\\varphi_0^3},\\qquad R=\\frac{\\sum_i(a_i+c_i)^3}{\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "tex_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg", "p-17.jpg", "p-18.jpg", "p-19.jpg", "p-20.jpg", "p-21.jpg", "p-22.jpg", "p-23.jpg", "p-24.jpg", "p-25.jpg"], "hw_pages": 11, "tex_pages": 25}};
-const DOC_ORDER=["n3_sym", "n3_asym", "n3_sym_pl", "n3_asym_pl", "n3_sym_vort", "n3_asym_vort", "nN_sym", "nN_asym", "nN_asym_pl", "nN_sym_vort", "nN_asym_vort"];
+const DOCS={"n3_sym": {"title": "3-Nanowire Qubit Hamiltonian (symmetric, x₂ = 0)", "file": "3 Nanowire Qubit Hamiltonian 6.pdf", "desc": "Geometry, Meissner phases, characteristic phase, Likharev CPR summed over three equally spaced wires, Hamiltonian.", "key": "Wires at \\(x=-\\tfrac12,0,\\tfrac12\\): \\(\\varphi_1=\\varphi-\\pi b,\\ \\varphi_2=\\varphi,\\ \\varphi_3=\\varphi+\\pi b\\)\\[A=\\frac{3\\varphi_0^2-6\\pi^2b^2}{\\varphi_0^3},\\qquad D=\\frac{3}{\\varphi_0^3},\\qquad R=0\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 6, "tex_pages": 3}, "n3_asym": {"title": "3-Nanowire Hamiltonian, asymmetric (x₂ ≠ 0)", "file": "3 Nanowire Qubit Hamiltonian Asymmetrical 5.pdf", "desc": "Middle wire moved off centre, breaking parity; a new tilt term R(x₂) appears.", "key": "\\[A=\\frac{3\\varphi_0^2-8\\pi^2b^2x_2^2-6\\pi^2b^2}{\\varphi_0^3},\\qquad D=\\frac{3}{\\varphi_0^3},\\qquad R=\\frac{4\\pi^3b^3x_2\\,(4x_2^2-9)}{9\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "n3_sym_pl": {"title": "New Hamiltonian using the realistic 2m+1 CPR (3 wires, symmetric)", "file": "New Hamiltonian Using The NEW CPR.pdf", "desc": "Replaces the Likharev cubic by the power-law CPR I/I₀ = φ/φ₀ − a(φ/φ₀)^{2m+1}, binomial expansion for three symmetric wires.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{3}\\Big[\\frac{\\varphi_i}{\\varphi_0}-a\\Big(\\frac{\\varphi_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad \\varphi_{1,3}=\\varphi\\mp\\pi b,\\ \\varphi_2=\\varphi\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 5, "tex_pages": 3}, "n3_asym_pl": {"title": "New Hamiltonian for the asymmetric case (2m+1 CPR, 3 wires)", "file": "New Hamiltonian For Asymmetrical Case.pdf", "desc": "2m+1 CPR with the middle wire at x₂ ≠ 0; power sums of the three phase offsets via Newton’s identities.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{3}\\Big[\\frac{\\varphi+z_i}{\\varphi_0}-a\\Big(\\frac{\\varphi+z_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad M_k=\\sum_i z_i^k,\\ \\ M_k=-e_2M_{k-2}+e_3M_{k-3}\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 11, "tex_pages": 4}, "n3_sym_vort": {"title": "Vortices: 3 nanowires, symmetric", "file": "Vortices 3 Nanowire Symmetrical.pdf", "desc": "One vorticity per loop (n₁₂, n₂₃) in the symmetric three-wire device, Likharev CPR.", "key": "\\[A=\\frac{3\\varphi_0^2-6\\pi^2b^2+12\\pi^2b(n_{12}+n_{23})-8\\pi^2(n_{12}^2+n_{12}n_{23}+n_{23}^2)}{\\varphi_0^3},\\quad D=\\frac{3}{\\varphi_0^3}\\]\\[R=\\frac{2\\pi^3}{\\varphi_0^3}(n_{12}-n_{23})\\Big[b^2-2b(n_{12}+n_{23})+\\tfrac49(2n_{12}^2+5n_{12}n_{23}+2n_{23}^2)\\Big]\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 6, "tex_pages": 4}, "n3_asym_vort": {"title": "Vortices: 3 nanowires, asymmetric", "file": "Vortices 3 Nanowire Asymmetrical 3.pdf", "desc": "Vortices plus a displaced middle wire x₂; tilt R factorises into three linear factors.", "key": "\\[R=\\frac{2\\pi^3}{9\\varphi_0^3}(2bx_2-n_{12}+n_{23})(2bx_2-3b+2n_{12}+4n_{23})(2bx_2+3b-4n_{12}-2n_{23})\\]\\[A=\\frac{3\\varphi_0^2-3\\pi^2\\big(2b^2+\\frac83b^2x_2^2-4b(n_{12}+n_{23})-\\frac83bx_2(n_{12}-n_{23})+\\frac83(n_{12}^2+n_{12}n_{23}+n_{23}^2)\\big)}{\\varphi_0^3},\\quad D=\\frac{3}{\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_sym": {"title": "Generalizing to N nanowires (symmetric)", "file": "N Nanowire.pdf", "desc": "Uniform spacing d = 1/(N−1); φ₁ = φ − πb for every N; Σxᵢ² = N(N+1)/(12(N−1)).", "key": "\\[x_i=\\frac{2i-N-1}{2(N-1)},\\qquad \\varphi_i=\\varphi+2\\pi b\\,x_i,\\qquad \\sum_i x_i^2=\\frac{N(N+1)}{12(N-1)}\\]\\[A=\\frac{N}{\\varphi_0^3}\\Big[\\varphi_0^2-\\frac{(N+1)\\pi^2b^2}{N-1}\\Big],\\qquad D=\\frac{N}{\\varphi_0^3},\\qquad R=0\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_asym": {"title": "N nanowires, asymmetric", "file": "N Nanowire Asymmetrical.pdf", "desc": "Arbitrary interior positions, carried as explicit sums Σxᵢ, Σxᵢ², Σxᵢ³.", "key": "\\[\\varphi_i=\\varphi+2\\pi b\\Big(x_i-\\frac1N\\sum_k x_k\\Big)\\]\\[A=\\frac{1}{\\varphi_0^3}\\Big\\{N\\varphi_0^2-12\\pi^2b^2\\Big[\\sum_i x_i^2-\\frac1N\\Big(\\sum_k x_k\\Big)^2\\Big]\\Big\\},\\quad D=\\frac{N}{\\varphi_0^3}\\]\\[R=\\frac{8\\pi^3b^3}{\\varphi_0^3}\\Big[\\sum_i x_i^3-\\frac3N\\Big(\\sum_k x_k\\Big)\\Big(\\sum_i x_i^2\\Big)+\\frac{2}{N^2}\\Big(\\sum_k x_k\\Big)^3\\Big]\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_asym_pl": {"title": "N nanowires, asymmetric, 2m+1 CPR", "file": "N Nanowire Asymmetrical New CPR 3.pdf", "desc": "General positions with the power-law CPR; binomial expansion of (φ + aᵢ)^{2m+1} summed over the wires.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{N}\\Big[\\frac{\\varphi+a_i}{\\varphi_0}-a\\Big(\\frac{\\varphi+a_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad a_i=2\\pi b\\Big(x_i-\\frac1N\\sum_kx_k\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 5, "tex_pages": 3}, "nN_sym_vort": {"title": "N nanowires with vortices, symmetric", "file": "N Nanowire Symmetrical Vortices.pdf", "desc": "Uniform spacing with one vorticity nⱼ per loop; A, D, R as explicit sums over the loops.", "key": "\\[A=\\frac{1}{\\varphi_0^3}\\Big[N\\varphi_0^2-\\frac{\\pi^2N(N+1)b^2}{N-1}+\\frac{12\\pi^2b}{N-1}\\sum_j j(N-j)n_j-\\frac{12\\pi^2}{N}\\sum_{j,k}\\min(j,k)\\big(N-\\max(j,k)\\big)n_jn_k\\Big]\\]\\[D=\\frac{N}{\\varphi_0^3},\\qquad R=\\frac{1}{\\varphi_0^3}\\sum_i z_i^3,\\quad z_i=2\\pi(bx_i+T_i)\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "hw_pages": 15, "tex_pages": 6}, "nN_asym_vort": {"title": "N nanowires with vortices, asymmetric", "file": "N Nanowire Asymmetrical Vortices 2.pdf", "desc": "Fully general positions and vortex numbers; the ten term-by-term sums of the cubic expansion.", "key": "\\[\\varphi_i=\\varphi+a_i+c_i,\\quad a_i=2\\pi b\\Big(x_i-\\frac1N\\sum_kx_k\\Big),\\quad c_i=2\\pi\\Big(\\frac1N\\sum_{p=1}^{N-1}(N-p)n_p-\\sum_{j=1}^{i-1}n_j\\Big)\\]\\[A=\\frac{N\\varphi_0^2-3\\sum_i(a_i+c_i)^2}{\\varphi_0^3},\\qquad D=\\frac{N}{\\varphi_0^3},\\qquad R=\\frac{\\sum_i(a_i+c_i)^3}{\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "tex_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg", "p-17.jpg", "p-18.jpg", "p-19.jpg", "p-20.jpg", "p-21.jpg", "p-22.jpg", "p-23.jpg", "p-24.jpg", "p-25.jpg"], "hw_pages": 11, "tex_pages": 25}, "cw_cpr": {"title": "Coated wire: the CPR from the two materials", "file": "cw_cpr.tex", "desc": "Superconductor with a normal metal layer: from the Usadel equations to the CPR, then into the N-wire Hamiltonian. All steps, figures, assumptions and checks.", "key": "Phase per length \\(q=\\Phi/L\\), then solve for \\(\\Theta(y)\\) and \\(\\Delta\\), and add up the current: \\[J(q)=\\frac{2\\pi k_BT}{e}\\,q\\int_0^{d_S+d_N}\\frac{1}{\\rho(y)}\\sum_{n\\ge0}\\sin^2\\Theta_n(y)\\,dy\\] \\[\\Phi_c=\\frac{\\varphi_0}{\\sqrt3}\\,\\frac{q_c}{q_{c,S}},\\qquad I_c=\\frac{2I_0}{3\\sqrt3}\\,\\frac{J_c}{J_{c,S}},\\qquad \\frac{I}{I_0}=\\sum_{i=1}^{N}\\frac{I_c}{I_0}\\,F\\Big(\\frac{\\varphi+a_i+c_i}{\\Phi_c}\\Big)\\]", "hw_files": [], "tex_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "hw_pages": 0, "tex_pages": 11}};
+const DOC_ORDER=["n3_sym", "n3_asym", "n3_sym_pl", "n3_asym_pl", "n3_sym_vort", "n3_asym_vort", "nN_sym", "nN_asym", "nN_asym_pl", "nN_sym_vort", "nN_asym_vort", "cw_cpr"];
 </script>
 <script>
 "use strict";
@@ -1036,11 +893,11 @@ function selfChecks(){
 }
 
 // ------------------------------------------------------------------ derivation / documents
-let current=null, viewMode='hw';
+let current=null, viewMode='hw', viewPref='hw', lastCpr=null;
 function recommend(){
   const ck=caseKey(); const rec=[]; let missing=null;
-  if(ck.cpr==='cw'){ missing='The coated wire CPR is computed, not derived by hand: see the <a href="#coated">Coated wire</a> tab. The phases φ<sub>i</sub> = φ + a<sub>i</sub> + c<sub>i</sub> do not depend on the CPR, so the derivations below still give them.';
-    if(ck.vort){ if(ck.N===3) rec.push(ck.sym?'n3_sym_vort':'n3_asym_vort'); rec.push(ck.sym?'nN_sym_vort':'nN_asym_vort'); } else { if(ck.N===3) rec.push(ck.sym?'n3_sym':'n3_asym'); rec.push(ck.sym?'nN_sym':'nN_asym'); } }
+  if(ck.cpr==='cw'){ missing='The first document below derives the coated wire CPR (typed only). The phases φ<sub>i</sub> = φ + a<sub>i</sub> + c<sub>i</sub> do not depend on the CPR, so the other derivations still give them.';
+    rec.push('cw_cpr'); if(ck.vort){ if(ck.N===3) rec.push(ck.sym?'n3_sym_vort':'n3_asym_vort'); rec.push(ck.sym?'nN_sym_vort':'nN_asym_vort'); } else { if(ck.N===3) rec.push(ck.sym?'n3_sym':'n3_asym'); rec.push(ck.sym?'nN_sym':'nN_asym'); } }
   else if(ck.cpr==='pl' && ck.vort){ missing='The 2m+1 CPR with vortices has not been derived yet. The graphs above are still exact (they sum the 2m+1 CPR wire by wire); the closest derivations are listed.'; rec.push(ck.N===3?(ck.sym?'n3_sym_vort':'n3_asym_vort'):(ck.sym?'nN_sym_vort':'nN_asym_vort'),'nN_asym_pl'); }
   else if(ck.cpr==='pl'){ if(ck.N===3) rec.push(ck.sym?'n3_sym_pl':'n3_asym_pl'); rec.push('nN_asym_pl'); }
   else if(ck.vort){ if(ck.N===3) rec.push(ck.sym?'n3_sym_vort':'n3_asym_vort'); rec.push(ck.sym?'nN_sym_vort':'nN_asym_vort'); }
@@ -1050,22 +907,25 @@ function recommend(){
 function docCard(k, isRec){
   const d=DOCS[k]; const tex=d.tex_pages>0;
   return `<div class="doc ${isRec?'rec':''}" data-k="${k}"><div class="tt">${d.title}</div><div class="small" style="margin:4px 0 6px">${d.desc}</div>
-  <span class="pill">${d.hw_pages} handwritten pp.</span><span class="pill ${tex?'ok':'no'}">${tex?d.tex_pages+' typed pp.':'typed version coming'}</span></div>`;
+  ${d.hw_pages?`<span class="pill">${d.hw_pages} handwritten pp.</span>`:''}<span class="pill ${tex?'ok':'no'}">${tex?d.tex_pages+' typed pp.':'typed version coming'}</span></div>`;
 }
 function renderDeriv(){
   const {rec,missing}=recommend(); const ck=caseKey();
   $('derivCase').innerHTML=`Current device: <b>N = ${ck.N}, ${ck.sym?'symmetric':'asymmetric'}, ${ck.vort?'with vortices':'no vortices'}, ${cprName()}</b>. ${ck.N===2?'N = 2 is the Dayem loop of the reference paper; it is the N = 2 limit of the general-N derivations. ':''}${missing?`<div class="note">${missing}</div>`:''}`;
   $('derivRec').innerHTML=rec.map(k=>docCard(k,true)).join('');
   $('derivRec').querySelectorAll('.doc').forEach(el=>el.onclick=()=>openDoc(el.dataset.k));
-  if(!current||!rec.includes(current)) openDoc(rec[0],true);
+  const toCw=ck.cpr==='cw'&&lastCpr!=='cw'; lastCpr=ck.cpr;
+  if(!current||toCw||!rec.includes(current)) openDoc(rec[0],true);
 }
 function openDoc(k, silent){
   current=k; const d=DOCS[k];
-  $('vTitle').textContent=d.title; $('vMeta').innerHTML=`${d.hw_pages} handwritten pages · ${d.tex_pages>0?d.tex_pages+' typed pages':'typed version not added yet'} · file: <span class="mono">${d.file}</span>`;
+  $('vTitle').textContent=d.title; $('vMeta').innerHTML=`${d.hw_pages?d.hw_pages+' handwritten pages · ':''}${d.tex_pages>0?d.tex_pages+' typed pages':'typed version not added yet'} · file: <span class="mono">${d.file}</span>`;
   $('vKey').innerHTML=d.key||''; if(d.key&&window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('vKey')]).catch(()=>{});
   $('vKey').style.display=d.key?'block':'none';
-  if(d.tex_pages===0 && viewMode!=='hw') viewMode='hw';
-  document.querySelectorAll('#segView button').forEach(b=>{ b.classList.toggle('on',b.dataset.m===viewMode); b.disabled=(b.dataset.m!=='hw'&&d.tex_pages===0); b.style.opacity=b.disabled?.4:1; });
+  // a document may have only handwritten or only typed pages
+  const lacks=(m)=>(m!=='hw'&&d.tex_pages===0)||((m==='hw'||m==='both')&&d.hw_pages===0);
+  viewMode=lacks(viewPref)?(d.tex_pages?'tex':'hw'):viewPref;
+  document.querySelectorAll('#segView button').forEach(b=>{ b.classList.toggle('on',b.dataset.m===viewMode); b.disabled=lacks(b.dataset.m); b.style.opacity=b.disabled?.4:1; });
   $('btnCopy').disabled=d.tex_pages===0; $('btnCopy').style.opacity=d.tex_pages===0?.4:1;
   renderViewer();
   if(!silent){ location.hash='derivation'; showView('derivation'); $('viewerCard').scrollIntoView({behavior:'smooth'}); }
@@ -1084,7 +944,6 @@ const srcCache={};
 async function getSrc(k){ if(srcCache[k]) return srcCache[k]; try{ const r=await fetch(`tex/${k}.tex.txt`); srcCache[k]=await r.text(); }catch(e){ srcCache[k]='Could not load the source.'; } return srcCache[k]; }
 function showView(v){ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v)); document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   if(v==='explore') setTimeout(()=>{['plotU','plotSweep','plotI','plotCwFull','plotCwShape','plotCwProf'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},50);
-  if(v==='coated') openCoatedTab();
   if(v==='about'&&window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('aboutBody')]).catch(()=>{}); }
 
 // ------------------------------------------------------------------ wiring
@@ -1109,17 +968,20 @@ function init(){
   $('inPhiEval').onchange=()=>setPhi(+$('inPhiEval').value||0,false);
   $('btnPhiMin').onclick=()=>{ if(LAST.sp&&LAST.sp.ok) setPhi(LAST.sp.min,true); };
   $('btnPhiIc').onclick=()=>{ if(LAST.mdl&&LAST.sp&&LAST.sp.ok) setPhi(criticalPoint(LAST.mdl,LAST.sp).phi,false); };
-  document.querySelectorAll('#segView button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; viewMode=b.dataset.m; document.querySelectorAll('#segView button').forEach(c=>c.classList.toggle('on',c===b)); renderViewer(); });
+  document.querySelectorAll('#segView button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; viewMode=viewPref=b.dataset.m; document.querySelectorAll('#segView button').forEach(c=>c.classList.toggle('on',c===b)); renderViewer(); });
   $('btnCopy').onclick=async()=>{ const t=await getSrc(current); try{ await navigator.clipboard.writeText(t); toast('LaTeX source copied'); }catch(e){ viewMode='src'; renderViewer(); toast('Copy blocked: select the source text instead'); } };
   // library
-  const lib3=[], libN=[]; for(const k of DOC_ORDER){ (k.startsWith('n3')?lib3:libN).push(docCard(k,false)); }
-  $('lib3').innerHTML=lib3.join(''); $('libN').innerHTML=libN.join('');
-  document.querySelectorAll('#lib3 .doc,#libN .doc').forEach(el=>el.onclick=()=>openDoc(el.dataset.k));
+  const lib3=[], libN=[], libC=[]; for(const k of DOC_ORDER){ (k.startsWith('n3')?lib3:k.startsWith('nN')?libN:libC).push(docCard(k,false)); }
+  $('lib3').innerHTML=lib3.join(''); $('libN').innerHTML=libN.join(''); $('libC').innerHTML=libC.join('');
+  document.querySelectorAll('#lib3 .doc,#libN .doc,#libC .doc').forEach(el=>el.onclick=()=>openDoc(el.dataset.k));
   document.querySelectorAll('nav.tabs a').forEach(a=>a.addEventListener('click',()=>showView(a.dataset.v)));
-  window.addEventListener('hashchange',()=>{ const v=location.hash.slice(1); if(['explore','coated','derivation','library','about'].includes(v)) showView(v); });
+  // links to the coated wire derivation; #coated was the address of its old tab
+  document.addEventListener('click',e=>{ const a=e.target.closest('a.cwdoc'); if(a){ e.preventDefault(); openDoc('cw_cpr'); } });
+  const go=()=>{ const v=location.hash.slice(1); if(v==='coated') openDoc('cw_cpr'); else if(['explore','derivation','library','about'].includes(v)) showView(v); };
+  window.addEventListener('hashchange',go);
   initCw();
   buildX(); buildN(); selfChecks(); update();
-  const v=location.hash.slice(1); if(['explore','coated','derivation','library','about'].includes(v)) showView(v);
+  go();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 </script>

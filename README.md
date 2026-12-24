@@ -12,5 +12,5 @@ Python code for the four graphs on the site (potential, bottom of the well with 
 | 2m+1 law | I/I0 = q - a q^(2m+1) | `index.html` |
 | Coated wire | no formula: solved from the Usadel equations for a superconductor with a normal metal layer on top ([arXiv:1803.01169](https://arxiv.org/abs/1803.01169)) | `js/coated_wire.js` (the physics), `js/coated_wire_page.js` (the controls and graphs) |
 
-The "Coated wire" tab of the site explains the third one step by step. `code/Coated_Wire_CPR.py` is a separate Python version of it.
+The third one is derived step by step in `tex/cw_cpr.tex.txt`, shown on the site under Derivation. `code/Coated_Wire_CPR.py` is a separate Python version of it.
 To check the solver without a browser: `node tests/coated_wire_check.js`.

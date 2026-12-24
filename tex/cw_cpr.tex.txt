@@ -1,0 +1,550 @@
+%% The Current-Phase Relation of a Coated Nanowire
+%% Author: Shashank Satish. Theory of the coated wire: Vodolazov et al., arXiv:1803.01169.
+%% Compile with pdfLaTeX (Overleaf default).
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black,bookmarks=false]{hyperref}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newtcolorbox{resbox}{enhanced,fontupper=\small,colback=white,colframe=black,boxrule=0.7pt,arc=0pt,left=5pt,right=5pt,top=2pt,bottom=2pt}
+\newtcolorbox{notebox}[1]{enhanced,breakable,colback=gray!7,colframe=gray!60,boxrule=0.5pt,arc=2pt,fonttitle=\bfseries,title={#1},left=6pt,right=6pt}
+\definecolor{cS}{HTML}{16325C}
+\definecolor{cM}{HTML}{E3B04B}
+\definecolor{cO}{HTML}{C9501F}
+\definecolor{cB}{HTML}{4F94DD}
+\author{Shashank Satish}
+\date{\today}
+\title{The Current--Phase Relation of a Coated Nanowire}
+\begin{document}
+\maketitle
+
+\begin{notebox}{The whole idea in five steps}
+A \emph{coated wire} is a superconducting nanowire with a normal metal layer on top. We want its current--phase relation (CPR): how much supercurrent $I$ flows when the phase difference between the two ends of the wire is $\Phi$.
+\begin{enumerate}[leftmargin=*]
+\item Turn the phase $\Phi$ into a phase per length, $q=\Phi/L$.
+\item For that $q$, find how superconducting each depth of the wire is (an angle $\Theta$).
+\item Make sure the pairing strength $\Delta$ agrees with $\Theta$.
+\item Add up the current carried by all depths.
+\item Repeat for many $q$. The points $(\Phi,I)$ are the CPR.
+\end{enumerate}
+There is no short formula like the Likharev cubic. Steps 2 and 3 are solved on a computer. The theory is from D.~Yu.~Vodolazov et al., arXiv:1803.01169; its equations A1, A2, A4 and A5 are used below.
+\end{notebox}
+
+\section{The wire and the symbols}
+\begin{center}
+\begin{tikzpicture}[thick,font=\small]
+ \fill[gray!35] (-1.6,0) rectangle (0,2.4); \draw (-1.6,0) rectangle (0,2.4); \node at (-0.8,1.2) {electrode};
+ \fill[gray!35] (9,0) rectangle (10.6,2.4); \draw (9,0) rectangle (10.6,2.4); \node at (9.8,1.2) {electrode};
+ \fill[cM] (0,1.4) rectangle (9,2.1); \draw (0,1.4) rectangle (9,2.1); \node at (6,1.75) {normal metal (silver), resistivity $\rho_N$};
+ \fill[cS] (0,0.2) rectangle (9,1.4); \draw (0,0.2) rectangle (9,1.4); \node[white] at (6,0.8) {superconductor (NbN), resistivity $\rho_S$};
+ \draw[->,white,line width=2.5pt] (0.3,0.8) -- (1.6,0.8);
+ \draw[->,white,line width=4.5pt] (0.3,1.75) -- (2.4,1.75);
+ \draw[<->] (0,-0.2) -- node[below] {length $L$, phase difference $\Phi$} (9,-0.2);
+ \draw[<->] (2.8,0.2) -- node[right,white] {$d_S$} (2.8,1.4);
+ \draw[<->] (2.8,1.4) -- node[right] {$d_N$} (2.8,2.1);
+ \draw[->] (-2.2,0.2) -- (-2.2,2.1) node[above] {depth $y$};
+\end{tikzpicture}
+\end{center}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l p{11.5cm}@{}}
+\toprule
+symbol & meaning\\
+\midrule
+$\Phi$ & phase difference between the two ends of one wire (rad)\\
+$L$, $w$ & length and width of the wire\\
+$q$ & phase per length, $q=\Phi/L$\\
+$y$ & depth through the two layers, $0\le y\le d_S+d_N$ (the paper calls it $x$; here $x_i$ already means the position of a wire)\\
+$d_S$, $d_N$ & thickness of the superconductor and of the metal\\
+$\rho_S$, $\rho_N$ & resistivity of the two layers in the normal state\\
+$D_S$, $D_N$ & diffusion constant of the two layers (how fast electrons spread)\\
+$T$, $T_{c0}$ & temperature, and critical temperature of the superconductor without the metal\\
+$\omega_n$ & Matsubara frequency, $\hbar\omega_n=\pi k_BT(2n+1)$, $n=0,1,2,\dots$ (this $n$ is not the vortex number)\\
+$\Theta$ & pair angle at one depth: $\Theta=0$ is a normal metal, $\Theta=\pi/2$ is fully superconducting\\
+$\Delta$ & gap, the strength of the pairing; zero in the normal metal\\
+$J$ & supercurrent per unit width of the wire (A/m); the wire carries $I=wJ$\\
+$\xi_c$ & length scale $\xi_c=\sqrt{\hbar D_S/(k_BT_{c0})}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Why a metal layer changes the CPR}
+The metal has no pairing of its own ($\Delta=0$). Where it touches the superconductor, electron pairs leak into it, so it becomes partly superconducting. This is the \textbf{proximity effect}. The metal also conducts far better than the superconductor's normal state: for NbN with silver,
+\[
+\frac{\rho_S}{\rho_N}=\frac{300\ \mu\Omega\,\mathrm{cm}}{1.5\ \mu\Omega\,\mathrm{cm}}=200 .
+\]
+So the partly superconducting metal can carry a large current. But its borrowed superconductivity is destroyed by a much smaller phase than the superconductor's own. That makes the CPR rise quickly and peak early.
+
+\textbf{The example used all the way through} (the case $d_N=\xi_c$ of Fig.~2 of the paper):
+\begin{center}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+quantity & value & from\\
+\midrule
+$d_S=2\xi_c$, $d_N=\xi_c$ & $13$ nm and $6.5$ nm ($\xi_c=6.5$ nm, $T_{c0}=9$ K) & the paper's NbN estimate\\
+$\rho_S/\rho_N$ & $200$ (NbN with silver) & Fig.~2 value; silver is our choice\\
+$T=0.2\,T_{c0}$ & $1.8$ K & Fig.~2\\
+$L$ & $128$ nm & our choice\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Step 1: from the phase of the wire to a phase per length}
+The phase turns evenly from one end of a uniform wire to the other. Call $s$ the distance along the wire, from $0$ to $L$:
+\[
+\text{phase at } s=\Phi\,\frac{s}{L},\qquad
+q=\frac{d(\text{phase})}{ds}=\frac{d}{ds}\Big(\Phi\,\frac{s}{L}\Big)
+\]
+\begin{resbox}
+\[ q=\frac{\Phi}{L} \]
+\end{resbox}
+\textbf{Numbers.} For $\Phi=1$ rad and $L=128$ nm, $q=1/128=0.0078$ rad/nm. The paper plots $q\,\xi_c$, here $0.0078\times6.5=0.0508$. To go back, $\Phi=(q\,\xi_c)\,L/\xi_c=(q\,\xi_c)\times 19.7$.
+
+\section{Step 2: how superconducting each depth is}
+At every depth $y$ the state is described by one angle $\Theta(y)$. The pair (anomalous) Green function is $F=\sin\Theta$ and the normal one is $G=\cos\Theta$. It obeys the Usadel equation (A1), once for every frequency $\omega_n$:
+\begin{resbox}
+\begin{equation}
+\hbar D\,\frac{\partial^2\Theta}{\partial y^2}-\Big(2\hbar\omega_n+\hbar D\,q^2\cos\Theta\Big)\sin\Theta+2\Delta\cos\Theta=0
+\label{A1}
+\end{equation}
+\end{resbox}
+with $D=D_S$, $\Delta=\Delta(y)$ in the superconductor and $D=D_N$, $\Delta=0$ in the metal.
+
+\textbf{What each term does.}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l p{11cm}@{}}
+\toprule
+term & meaning\\
+\midrule
+$\hbar D\,\partial^2\Theta/\partial y^2$ & superconductivity spreads from where there is much to where there is little\\
+$-2\hbar\omega_n\sin\Theta$ & temperature weakens it\\
+$-\hbar Dq^2\cos\Theta\sin\Theta$ & the turning phase (moving pairs) weakens it, more strongly when $D$ is large\\
+$+2\Delta\cos\Theta$ & the pairing creates it\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{notebox}{A note on $\hbar$}
+The paper prints $(D/\hbar)q^2$ here and $1/(e\hbar\rho)$ in its current formula A4. With $q$ defined as a phase per length, the units require $\hbar Dq^2$ here and no $\hbar$ in A4, and that is what is used. (The printed form would be right if $q$ meant the momentum $\hbar\times$ phase per length.)
+\end{notebox}
+
+\subsection{Two simple cases, to see how it behaves}
+\textbf{(a) A thick superconductor with no current.} Nothing changes with depth, so $\partial^2\Theta/\partial y^2=0$, and $q=0$. Then
+\begin{align*}
+-2\hbar\omega_n\sin\Theta+2\Delta\cos\Theta&=0\\
+\Delta\cos\Theta&=\hbar\omega_n\sin\Theta\\
+\tan\Theta&=\frac{\Delta}{\hbar\omega_n}
+\quad\Longrightarrow\quad
+\sin\Theta=\frac{\Delta}{\sqrt{(\hbar\omega_n)^2+\Delta^2}},
+\end{align*}
+which is the usual BCS result.
+
+\textbf{(b) The same superconductor carrying a current.} Now $q\neq0$:
+\begin{align*}
+\big(2\hbar\omega_n+\hbar D_Sq^2\cos\Theta\big)\sin\Theta&=2\Delta\cos\Theta\\
+\tan\Theta&=\frac{2\Delta}{2\hbar\omega_n+\hbar D_Sq^2\cos\Theta}
+=\frac{\Delta}{\hbar\omega_n+\tfrac12\hbar D_Sq^2\cos\Theta}.
+\end{align*}
+The denominator is larger than before, so $\Theta$ is smaller: the current weakens the superconductivity.
+
+\subsection{Where the layers meet and at the outer faces (A5)}
+The paper takes a perfect contact, so $\Theta$ itself is continuous, and so is the flow $D\,\partial\Theta/\partial y$. No pairs leave through the outer faces:
+\begin{resbox}
+\[
+\Theta(d_S^-)=\Theta(d_S^+),\qquad
+D_S\frac{\partial\Theta}{\partial y}\Big|_{d_S^-}=D_N\frac{\partial\Theta}{\partial y}\Big|_{d_S^+},\qquad
+\frac{\partial\Theta}{\partial y}\Big|_{0}=\frac{\partial\Theta}{\partial y}\Big|_{d_S+d_N}=0
+\]
+\end{resbox}
+\textbf{Why $D_N/D_S=\rho_S/\rho_N$.} The Einstein relation is $1/\rho=2e^2N(0)D$, with $N(0)$ the density of states. The paper takes the same $N(0)$ in both layers, so
+\[
+\frac{D_N}{D_S}=\frac{1/\rho_N}{1/\rho_S}=\frac{\rho_S}{\rho_N}=200 .
+\]
+
+\subsection{A look inside the metal}
+To see the trend, take $\Theta$ small in the metal, so $\sin\Theta\approx\Theta$ and $\cos\Theta\approx1$, with $\Delta=0$:
+\begin{align*}
+\hbar D_N\frac{\partial^2\Theta}{\partial y^2}-\big(2\hbar\omega_n+\hbar D_Nq^2\big)\Theta&=0\\
+\frac{\partial^2\Theta}{\partial y^2}&=\kappa_n^2\,\Theta,\qquad \kappa_n^2=\frac{2\omega_n}{D_N}+q^2 .
+\end{align*}
+The general solution is $\Theta=a\cosh\kappa_n(d_S+d_N-y)+b\sinh\kappa_n(d_S+d_N-y)$. The outer face needs $\partial\Theta/\partial y=0$ at $y=d_S+d_N$, which gives $b=0$. Calling $\Theta_I$ the value at the contact $y=d_S$:
+\begin{resbox}
+\[
+\Theta(y)=\Theta_I\,\frac{\cosh\kappa_n(d_S+d_N-y)}{\cosh\kappa_n d_N},\qquad d_S\le y\le d_S+d_N
+\]
+\end{resbox}
+So the borrowed superconductivity fades away from the contact, faster for larger $q$. It matters when $D_Nq^2$ competes with $2\omega_n$, so the value of $q$ that destroys it scales as $1/\sqrt{D_N}$. With $D_N=200D_S$ this is roughly $\sqrt{200}\approx14$ times smaller than for the superconductor. The full computer solution gives a critical $q$ that is $13$ times smaller ($0.067$ against $0.881$ in units of $1/\xi_c$). This small-$\Theta$ form is only for insight; the numbers below come from the full equation \eqref{A1}.
+
+\section{Step 3: the gap must agree with $\Theta$}
+In the superconductor, $\Theta$ depends on $\Delta$ (equation \eqref{A1}), and $\Delta$ depends on $\Theta$ (equation A2):
+\begin{equation}
+\Delta\ln\frac{T}{T_{c0}}+2\pi k_BT\sum_{n\ge0}\Big(\frac{\Delta}{\hbar\omega_n}-\sin\Theta_n\Big)=0 .
+\end{equation}
+Here $\Theta_n$ is the solution of \eqref{A1} for frequency $\omega_n$. Solve it for $\Delta$:
+\begin{align*}
+\Delta\ln\frac{T}{T_{c0}}+\Delta\sum_n\frac{2\pi k_BT}{\hbar\omega_n}&=2\pi k_BT\sum_n\sin\Theta_n\\
+\Delta\Big[\ln\frac{T}{T_{c0}}+\sum_n\frac{2\pi k_BT}{\hbar\omega_n}\Big]&=2\pi k_BT\sum_n\sin\Theta_n
+\end{align*}
+\begin{resbox}
+\[
+\Delta(y)=\frac{2\pi k_BT\sum_n\sin\Theta_n(y)}{\ln(T/T_{c0})+\sum_n 2\pi k_BT/\hbar\omega_n}
+\]
+\end{resbox}
+Since $2\pi k_BT/\hbar\omega_n=2/(2n+1)$, both sums run up to the same highest $n$ (the computer stops at the same highest frequency as the paper).
+
+\textbf{The loop the computer runs}, for one value of $q$:
+\begin{enumerate}[leftmargin=*]
+\item Guess $\Delta(y)$ in the superconductor.
+\item Solve \eqref{A1} with the boundary conditions for every $n$ (Newton's method on a grid in $y$).
+\item Put the $\Theta_n$ into the box above to get a new $\Delta(y)$.
+\item Repeat 2 and 3 until $\Delta$ stops changing.
+\end{enumerate}
+
+\section{Step 4: add up the current (A4)}
+A slice of the wire at depth $y$, of thickness $dy$, carries a current per width proportional to three things: the phase per length $q$, how well it conducts $1/\rho(y)$, and how superconducting it is, $\sum\sin^2\Theta_n(y)$:
+\[
+dJ=\frac{2\pi k_BT}{e}\,\frac{q}{\rho(y)}\sum_{n\ge0}\sin^2\Theta_n(y)\,dy .
+\]
+Adding all slices gives the current per width:
+\begin{resbox}
+\begin{equation}
+J(q)=\frac{2\pi k_BT}{e}\,q\int_0^{d_S+d_N}\frac{1}{\rho(y)}\sum_{n\ge0}\sin^2\Theta_n(y)\,dy
+\label{A4}
+\end{equation}
+\end{resbox}
+Split at the contact, it is one current in each layer:
+\[
+J=\underbrace{\frac{2\pi k_BT}{e\rho_S}\,q\int_0^{d_S}\sum_n\sin^2\Theta_n\,dy}_{J_S\ \text{(superconductor)}}
++\underbrace{\frac{2\pi k_BT}{e\rho_N}\,q\int_{d_S}^{d_S+d_N}\sum_n\sin^2\Theta_n\,dy}_{J_N\ \text{(metal)}} .
+\]
+The metal's small $\rho_N$ makes $1/\rho_N$ large. That is why a weakly superconducting metal can carry most of the current.
+
+\textbf{Check of the units.} $k_BT/e$ is a voltage (V), $1/\rho$ is $1/(\Omega\,\mathrm m)$, $q$ is $1/\mathrm m$ and $dy$ is $\mathrm m$:
+\[
+\mathrm V\times\frac{1}{\Omega\,\mathrm m}\times\frac1{\mathrm m}\times\mathrm m=\frac{\mathrm V}{\Omega\,\mathrm m}=\frac{\mathrm A}{\mathrm m},
+\]
+a current per width, as it must be.
+
+\textbf{Check against the textbook result.} Take one thick superconductor at $T=0$, small $q$, thickness $d$. The frequencies are spaced by $2\pi k_BT$, so as $T\to0$ the sum becomes an integral, $2\pi k_BT\sum_n f(\hbar\omega_n)\to\int_0^\infty f(\varepsilon)\,d\varepsilon$. With case (a), $\sin^2\Theta=\Delta^2/(\varepsilon^2+\Delta^2)$:
+\[
+2\pi k_BT\sum_n\sin^2\Theta_n\to\int_0^\infty\frac{\Delta^2}{\varepsilon^2+\Delta^2}\,d\varepsilon
+=\Delta\Big[\arctan\frac{\varepsilon}{\Delta}\Big]_0^\infty=\frac{\pi\Delta}{2}
+\quad\Longrightarrow\quad
+J=\frac{\pi\Delta}{2e\rho}\,q\,d .
+\]
+The known dirty-superconductor result is a supercurrent density $\dfrac{\hbar}{2e\mu_0\lambda^2}\,q$ with $\dfrac{1}{\mu_0\lambda^2}=\dfrac{\pi\Delta}{\hbar\rho}$, which is $\dfrac{\pi\Delta}{2e\rho}\,q$. The two agree.
+
+\section{Step 5: repeat for many $q$ and plot}
+Each value of $q$ gives one point, $\Phi=qL$ and $I=wJ(q)$.
+
+\textbf{The CPR is odd.} Equation \eqref{A1} contains only $q^2$, so $\Theta(-q)=\Theta(q)$. Equation \eqref{A4} has one factor of $q$ in front, so $J(-q)=-J(q)$, the same symmetry as the Likharev CPR.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\linewidth,height=7cm,xlabel={phase across the wire $\Phi$ (rad), $L=128$ nm},ylabel={current / peak current without metal},
+ xmin=0,xmax=20,ymin=0,ymax=1.12,legend style={at={(0.98,0.72)},anchor=north east,font=\small,draw=none},legend cell align=left,tick label style={font=\small},label style={font=\small}]
+\addplot[cS,very thick,dashed] coordinates {(0.000,0.0000) (0.197,0.0161) (0.394,0.0322) (0.591,0.0484) (0.788,0.0645) (0.985,0.0806) (1.182,0.0966) (1.378,0.1127) (1.575,0.1287) (1.772,0.1447) (1.969,0.1607) (2.166,0.1767) (2.363,0.1926) (2.560,0.2084) (2.757,0.2243) (2.954,0.2400) (3.151,0.2558) (3.348,0.2714) (3.545,0.2871) (3.742,0.3026) (3.938,0.3181) (4.431,0.3566) (4.923,0.3945) (5.415,0.4320) (5.908,0.4688) (6.400,0.5051) (6.892,0.5406) (7.385,0.5754) (7.877,0.6094) (8.369,0.6425) (8.862,0.6746) (9.354,0.7058) (9.846,0.7359) (10.338,0.7649) (10.831,0.7926) (11.323,0.8191) (11.815,0.8442) (12.308,0.8679) (12.800,0.8900) (13.292,0.9105) (13.785,0.9293) (14.277,0.9462) (14.769,0.9610) (15.262,0.9738) (15.754,0.9843) (16.246,0.9922) (16.738,0.9975) (17.231,0.9999) (17.723,0.9990) (18.215,0.9947) (18.708,0.9863) (19.200,0.9736) (19.692,0.9559)};
+\addlegendentry{superconductor alone}
+\addplot[cO,very thick] coordinates {(0.000,0.0000) (0.044,0.0514) (0.088,0.1026) (0.133,0.1534) (0.177,0.2036) (0.221,0.2531) (0.265,0.3016) (0.309,0.3489) (0.354,0.3950) (0.398,0.4395) (0.442,0.4825) (0.486,0.5237) (0.530,0.5630) (0.575,0.6004) (0.619,0.6356) (0.663,0.6687) (0.707,0.6995) (0.751,0.7280) (0.796,0.7542) (0.840,0.7780) (0.884,0.7994) (0.928,0.8186) (0.973,0.8354) (1.017,0.8499) (1.061,0.8622) (1.105,0.8724) (1.149,0.8805) (1.194,0.8867) (1.238,0.8909) (1.282,0.8934) (1.326,0.8942) (1.378,0.8931) (1.575,0.8727) (1.772,0.8336) (1.969,0.7841) (2.166,0.7305) (2.363,0.6772) (2.560,0.6265) (2.757,0.5801) (2.954,0.5384) (3.151,0.5015) (3.348,0.4694) (3.545,0.4415) (3.742,0.4176) (3.938,0.3971) (4.431,0.3586) (4.923,0.3340) (5.415,0.3191) (5.908,0.3111) (6.400,0.3079) (6.892,0.3079) (7.385,0.3101) (7.877,0.3138) (8.369,0.3183) (8.862,0.3231) (9.354,0.3280) (9.846,0.3326) (10.338,0.3366) (10.831,0.3399) (11.323,0.3423) (11.815,0.3436) (12.308,0.3435) (12.800,0.3420) (13.292,0.3389) (13.785,0.3339) (14.277,0.3270) (14.769,0.3178) (15.262,0.3062) (15.754,0.2919) (16.246,0.2746) (16.738,0.2541) (17.231,0.2299) (17.723,0.2016) (18.215,0.1688) (18.708,0.1309) (19.200,0.0873) (19.692,0.0371)};
+\addlegendentry{coated wire}
+\node[font=\small,anchor=south west] at (axis cs:1.6,0.91) {first peak: $\Phi_c=1.33$, height $0.89$};
+\addplot[only marks,mark=*,mark size=2pt,cO] coordinates {(1.326,0.894)};
+\end{axis}
+\end{tikzpicture}
+\caption{The CPR of the example wire at $1.8$ K, computed from the equations above.}
+\end{figure}
+\begin{center}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+point & $\Phi$ (rad) & current & metal's share of the current\\
+\midrule
+very small phase & $0.1$ & --- & $95\%$\\
+first peak & $1.33$ & $0.89$ & $93\%$\\
+dip & $6.4$ & $0.31$ & $22\%$ (at $6.5$)\\
+second hump & $11.8$ & $0.34$ & $3\%$ (at $12$)\\
+peak without metal & $17.2$ & $1$ & no metal\\
+\bottomrule
+\end{tabular}
+\end{center}
+The early peak is the metal. Beyond it the metal loses its borrowed superconductivity and what remains is the superconductor. Past the first peak a real wire does not stay in this state (it switches), so the qubit uses the curve only up to the peak. The peak gives
+\begin{resbox}
+\[
+\Phi_c=q_c\,L,\qquad I_c=w\,J(q_c),\qquad\text{where}\quad\frac{dJ}{dq}\Big|_{q_c}=0 .
+\]
+\end{resbox}
+($\Phi_c$ is the critical phase; the explorer writes it $\varphi_c$.)
+
+\section{Putting it on the scale of our wires}
+In our model $\varphi_0$ and $I_0$ describe the wire \emph{without} the metal, through the Likharev CPR. Write $x=\Phi/\varphi_0$:
+\[
+\frac{I}{I_0}=x-x^3 .
+\]
+\textbf{Its peak.}
+\begin{align*}
+\frac{d}{dx}\big(x-x^3\big)=1-3x^2&=0
+\quad\Longrightarrow\quad x=\frac{1}{\sqrt3}\\
+\frac{I_c}{I_0}=\frac1{\sqrt3}-\Big(\frac1{\sqrt3}\Big)^3=\frac1{\sqrt3}-\frac1{3\sqrt3}&=\frac{3-1}{3\sqrt3}=\frac{2}{3\sqrt3}=0.385
+\end{align*}
+So without the metal $\Phi_{c,S}=\varphi_0/\sqrt3$ and $I_{c,S}=0.385\,I_0$.
+
+\textbf{What the metal does to these two numbers.} Solve the same superconductor twice, with and without the metal. The length and width are the same both times, so
+\[
+\frac{\Phi_c}{\Phi_{c,S}}=\frac{q_cL}{q_{c,S}L}=\frac{q_c}{q_{c,S}},\qquad
+\frac{I_c}{I_{c,S}}=\frac{wJ_c}{wJ_{c,S}}=\frac{J_c}{J_{c,S}}
+\]
+\begin{resbox}
+\[
+\Phi_c=\frac{\varphi_0}{\sqrt3}\cdot\frac{q_c}{q_{c,S}},\qquad
+I_c=\frac{2I_0}{3\sqrt3}\cdot\frac{J_c}{J_{c,S}}
+\]
+\end{resbox}
+\textbf{Numbers at the qubit temperature, $0.02$ K}, with $\varphi_0=10\pi$ and $I_0=1\ \mu$A. A colder metal borrows more superconductivity, so the numbers differ from those at $1.8$ K. The computer gives $q_c\xi_c=0.0676$ and $q_{c,S}\xi_c=0.919$, and $J_c/J_{c,S}=1.428$:
+\begin{align*}
+\Phi_c&=\frac{10\pi}{\sqrt3}\times\frac{0.0676}{0.919}=18.14\times0.0736=1.33\ \text{rad}\\
+I_c&=0.385\ \mu\text{A}\times1.428=0.550\ \mu\text{A}
+\end{align*}
+
+\section{The CPR of one coated wire}
+Divide the computed curve by its own peak. With $x=\Phi/\Phi_c$, write
+\begin{resbox}
+\[
+I_w(\Phi)=I_c\,F\!\Big(\frac{\Phi}{\Phi_c}\Big),\qquad F(1)=1
+\]
+\end{resbox}
+$F$ is the computed shape. Since the CPR is odd, near zero it has only odd powers:
+\[
+F(x)=k_1x+k_3x^3+\dots
+\]
+\textbf{Likharev written the same way.} Put $\Phi=x\,\Phi_c=x\,\varphi_0/\sqrt3$ into $I/I_0$ and divide by $I_c/I_0=2/(3\sqrt3)$:
+\begin{align*}
+F(x)&=\frac{3\sqrt3}{2}\Big[\frac{x}{\sqrt3}-\frac{x^3}{3\sqrt3}\Big]=\frac32x-\frac12x^3 .
+\end{align*}
+So Likharev has $k_1=1.5$, $k_3=-0.5$. The example wire at $0.02$ K has $k_1=1.511$, $k_3=-0.523$: when cold the shape is very close to Likharev (within $0.4\%$), and the metal mainly changes $\Phi_c$ and $I_c$. At $1.8$ K it has $k_1=1.725$, $k_3=-0.992$, a clearly different shape.
+
+\textbf{Past the peak} the curve is closed the way the Likharev formula does:
+\[
+F(x)=\tfrac12x\,(3-x^2)\quad\text{for }x>1 .
+\]
+It meets the computed curve at the peak ($F(1)=1$ with zero slope, since $F'(x)=\tfrac32(1-x^2)$) and reaches zero at $x=\sqrt3$. So a barrier height means the same thing for every CPR.
+
+\section{Using it in the $N$-wire model}
+The phase of each wire comes from the field and the vortices, not from the CPR, so it is unchanged:
+\[
+\Phi_i=\varphi+a_i+c_i,\qquad a_i=2\pi b\Big(x_i-\frac1N\sum_{k=1}^Nx_k\Big),\qquad
+c_i=2\pi\Big(\frac1N\sum_{p=1}^{N-1}(N-p)\,n_p-\sum_{j=1}^{i-1}n_j\Big).
+\]
+Only the CPR inside the sum changes:
+\begin{resbox}
+\[
+\frac{I}{I_0}=\sum_{i=1}^{N}\frac{I_c}{I_0}\,F\!\Big(\frac{\varphi+a_i+c_i}{\Phi_c}\Big),\qquad
+U(\varphi)=\int_0^{\varphi}\frac{I(\varphi')}{I_0}\,d\varphi',\qquad
+\hat H=-4E_C\,\partial_\varphi^2+\frac{\hbar I_0}{2e}\,U(\varphi)
+\]
+\end{resbox}
+\subsection{The familiar $A$, $D$, $R$ form, for small wire phases}
+Keep the first two terms of $F$ and write
+\[
+\frac{I_w(\Phi)}{I_0}=\alpha_1\Phi-\beta\,\Phi^3,\qquad
+\alpha_1=\frac{I_c}{I_0}\,\frac{k_1}{\Phi_c},\qquad \beta=-\frac{I_c}{I_0}\,\frac{k_3}{\Phi_c^3}.
+\]
+Put $s_i=a_i+c_i$, so that $\sum_is_i=0$, and sum over the wires:
+\begin{align*}
+\frac{I}{I_0}&=\sum_{i=1}^N\big[\alpha_1(\varphi+s_i)-\beta(\varphi+s_i)^3\big]\\
+&=\alpha_1\sum_i(\varphi+s_i)-\beta\sum_i\big(\varphi^3+3\varphi^2s_i+3\varphi s_i^2+s_i^3\big)\\
+&=\alpha_1N\varphi+\alpha_1\underbrace{\sum_is_i}_{0}-\beta\Big(N\varphi^3+3\varphi^2\underbrace{\sum_is_i}_{0}+3\varphi\sum_is_i^2+\sum_is_i^3\Big)\\
+&=\Big(\alpha_1N-3\beta\sum_is_i^2\Big)\varphi-\beta N\varphi^3-\beta\sum_is_i^3
+\end{align*}
+\begin{resbox}
+\[
+\frac{I}{I_0}=A\varphi-D\varphi^3-R,\qquad
+A=\alpha_1N-3\beta\sum_is_i^2,\quad D=\beta N,\quad R=\beta\sum_is_i^3
+\]
+\[
+\hat H=-4E_C\,\partial_\varphi^2+\frac{\hbar I_0}{2e}\Big(\tfrac12A\varphi^2-\tfrac14D\varphi^4-R\varphi\Big)
+\]
+\end{resbox}
+With Likharev, $\alpha_1=1/\varphi_0$ and $\beta=1/\varphi_0^3$, and these become the $A$, $D$, $R$ of the earlier derivations.
+
+\subsection{Worked example: three wires, $b=0.212$, no vortices, $0.02$ K}
+\[
+\alpha_1=\frac{0.550\times1.511}{1.334}=0.623,\qquad \beta=\frac{0.550\times0.523}{1.334^3}=0.121
+\]
+The wires sit at $x=-\tfrac12,0,\tfrac12$, so $s=(-\pi b,\,0,\,\pi b)=(-0.666,\,0,\,0.666)$:
+\begin{align*}
+\sum_is_i^2&=2\times0.666^2=0.887,\qquad \sum_is_i^3=0\\
+A&=3\times0.623-3\times0.121\times0.887=1.869-0.322=1.547\\
+D&=3\times0.121=0.363,\qquad R=0
+\end{align*}
+With $E_C/h=0.0497$ GHz and $E_J/h=\hbar I_0/(2eh)=496.68$ GHz, the harmonic estimate and the first-order anharmonicity are
+\begin{align*}
+f_{01}&\approx\sqrt{8E_CE_JA}/h=\sqrt{8\times0.0497\times496.68\times1.547}=17.5\ \text{GHz}\\
+\alpha&\approx-\frac{6DE_C}{A}=-\frac{6\times0.363\times0.0497}{1.547}=-0.070\ \text{GHz}=-70\ \text{MHz}
+\end{align*}
+The explorer, which solves the levels numerically with the full $F$, gives $17.4$ GHz and $-68.4$ MHz. For comparison, the same three wires without the metal give $4.27$ GHz and $-0.26$ MHz there, and a barrier of $11587$ GHz against $856$ GHz with the metal. So the levels become much more uneven, and the barrier much lower.
+
+\section{Correction for the finite length of the wire}
+$\Phi=qL$ treats the wire as long. In a short wire the electrodes hold up the superconductivity near both ends, which makes the wire more linear. This can be worked out for a Ginzburg--Landau wire, and used as an estimate for the coated one.
+
+Measure length in coherence lengths and write the order parameter as $f(s)e^{i\theta(s)}$, with $f=1$ at both ends. The energy to be minimized is
+\[
+E=\int_0^L\Big[f'^2+\tfrac12(1-f^2)^2+f^2\theta'^2\Big]ds .
+\]
+The current $J=f^2\theta'$ is the same at every $s$, so $\theta'=J/f^2$ and $\Phi=J\int f^{-2}ds$. Then the last term is $J^2\int f^{-2}ds=\Phi^2/\int f^{-2}ds$. For a small phase put $f=1-g$, with $g$ small:
+\begin{align*}
+\int f^{-2}ds&=\int(1-g)^{-2}ds\approx L+2\int g\,ds\\
+\frac{\Phi^2}{\int f^{-2}ds}&\approx\frac{\Phi^2}{L}\Big(1-\frac{2}{L}\int g\,ds\Big)\\
+\int\Big[f'^2+\tfrac12(1-f^2)^2\Big]ds&\approx\int\big(g'^2+2g^2\big)ds
+\end{align*}
+With $q=\Phi/L$,
+\[
+E=q^2L+\int_0^L\big(g'^2+2g^2-2q^2g\big)\,ds,\qquad g(0)=g(L)=0 .
+\]
+Minimizing over $g$ gives $-g''+2g=q^2$, whose solution with these ends is
+\[
+g(s)=\frac{q^2}{2}\Big[1-\frac{\cosh\sqrt2\,(s-L/2)}{\cosh(L/\sqrt2)}\Big],
+\qquad
+\int_0^Lg\,ds=\frac{q^2L}{2}\Big[1-\frac{\tanh u}{u}\Big],\quad u=\frac{L}{\sqrt2}.
+\]
+At the minimum, $\int(g'^2+2g^2)\,ds=q^2\int g\,ds$ (multiply $-g''+2g=q^2$ by $g$ and integrate by parts), so
+\[
+E=q^2L-q^2\int g\,ds=q^2L-\frac{q^4L}{2}\Big[1-\frac{\tanh u}{u}\Big],
+\qquad
+J=\frac12\frac{dE}{d\Phi}=q-\Big[1-\frac{\tanh u}{u}\Big]q^3 .
+\]
+A long wire ($u\to\infty$) gives $J=q-q^3$, the Likharev CPR. So the finite length multiplies the cubic term, and with it the anharmonicity. A long wire has $\Phi_c=L/\sqrt3$, so $L=\sqrt3\,\Phi_c$:
+\begin{resbox}
+\[
+\alpha\;\to\;\alpha\,\Big[1-\frac{\tanh u}{u}\Big],\qquad u=\sqrt{\tfrac32}\,\Phi_c
+\]
+\end{resbox}
+\textbf{Numbers.} $u=1.225\times1.334=1.634$ and $\tanh u/u=0.567$, so the factor is $0.433$. The anharmonicity $-68.4$ MHz becomes about $-30$ MHz. A longer wire (larger $\varphi_0$) makes the correction smaller. For a coated wire this is an estimate, because it was derived for a single superconductor.
+
+\section{Changing the material}
+The material enters the equations through only these numbers:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l l p{7cm}@{}}
+\toprule
+you choose & the equations use & why\\
+\midrule
+superconductor and metal & $\rho_S/\rho_N=D_N/D_S$ & same density of states in both layers\\
+the two thicknesses & $d_S/\xi_c$, $d_N/\xi_c$ & $\xi_c$ is the natural length of the superconductor\\
+the temperature & $T/T_{c0}$ & $T_{c0}$ is the critical temperature without the metal\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+material & value used & source\\
+\midrule
+NbN & $\rho_S=300\ \mu\Omega$\,cm, $T_{c0}=9$ K, $\xi_c=6.5$ nm & the paper (films: $260$--$380$ at $10$ K)\\
+MoN & $\rho_S=200\ \mu\Omega$\,cm, $T_{c0}=7.5$ K, $\xi_c=6.4$ nm & the paper (at $10$ K)\\
+silver & $\rho_N=1.5\ \mu\Omega$\,cm & the paper ($90$ nm film, room temperature)\\
+aluminium & $\rho_N=2.9\ \mu\Omega$\,cm & the paper ($70$ nm film, room temperature)\\
+gold & $\rho_N=2.21\ \mu\Omega$\,cm & CRC Handbook, bulk at $293$ K\\
+copper & $\rho_N=1.68\ \mu\Omega$\,cm & NIST, bulk at $293$ K\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thin films conduct worse than bulk metal, and cold metal better than warm, so measured values of our own films should replace these. The ratio $\rho_S/\rho_N$ for NbN is $200$ with silver, $103$ with aluminium, $136$ with gold and $179$ with copper.
+
+The curves below have $d_S=2\xi_c$, $\rho_S/\rho_N=200$ and $d_N=\xi_c$, except for the quantity being changed, at $T=0.2\,T_{c0}$. Each runs up to its first peak. $J_{c,S}$ is the peak current without the metal at the same temperature.
+\pgfplotsset{mat/.style={width=0.98\linewidth,height=5.4cm,xmin=0,xmax=0.19,ymin=0,xlabel={$q\,\xi_c$},ylabel={$J/J_{c,S}$},
+ legend style={at={(1.02,0.5)},anchor=west,font=\small,draw=none},legend cell align=left,tick label style={font=\small},label style={font=\small},
+ xticklabel style={/pgf/number format/fixed}}}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[mat,width=0.72\linewidth,ymax=1.35,title={changing the metal (conductivity)}]
+\addplot[cB,thick] coordinates {(0.0000,0.0000) (0.0050,0.0324) (0.0100,0.0647) (0.0150,0.0967) (0.0200,0.1282) (0.0249,0.1593) (0.0299,0.1896) (0.0349,0.2192) (0.0399,0.2478) (0.0449,0.2754) (0.0499,0.3018) (0.0549,0.3271) (0.0599,0.3510) (0.0649,0.3736) (0.0699,0.3948) (0.0748,0.4145) (0.0798,0.4327) (0.0848,0.4494) (0.0898,0.4646) (0.0948,0.4783) (0.0998,0.4905) (0.1048,0.5012) (0.1098,0.5105) (0.1148,0.5185) (0.1197,0.5251) (0.1247,0.5306) (0.1297,0.5348) (0.1347,0.5380) (0.1397,0.5402) (0.1447,0.5414) (0.1497,0.5418)}; \addlegendentry{$\rho_S/\rho_N=50$}
+\addplot[cS,thick,dashed] coordinates {(0.0000,0.0000) (0.0033,0.0393) (0.0066,0.0785) (0.0099,0.1174) (0.0132,0.1558) (0.0164,0.1935) (0.0197,0.2306) (0.0230,0.2667) (0.0263,0.3018) (0.0296,0.3357) (0.0329,0.3683) (0.0362,0.3996) (0.0395,0.4294) (0.0427,0.4576) (0.0460,0.4842) (0.0493,0.5090) (0.0526,0.5321) (0.0559,0.5535) (0.0592,0.5730) (0.0625,0.5907) (0.0658,0.6066) (0.0690,0.6208) (0.0723,0.6332) (0.0756,0.6438) (0.0789,0.6528) (0.0822,0.6602) (0.0855,0.6661) (0.0888,0.6705) (0.0921,0.6736) (0.0953,0.6753) (0.0986,0.6759)}; \addlegendentry{$\rho_S/\rho_N=100$}
+\addplot[cO,very thick] coordinates {(0.0000,0.0000) (0.0022,0.0514) (0.0045,0.1026) (0.0067,0.1534) (0.0090,0.2036) (0.0112,0.2531) (0.0135,0.3016) (0.0157,0.3489) (0.0180,0.3950) (0.0202,0.4395) (0.0224,0.4825) (0.0247,0.5237) (0.0269,0.5630) (0.0292,0.6004) (0.0314,0.6356) (0.0337,0.6687) (0.0359,0.6995) (0.0382,0.7280) (0.0404,0.7542) (0.0427,0.7780) (0.0449,0.7994) (0.0471,0.8186) (0.0494,0.8354) (0.0516,0.8499) (0.0539,0.8622) (0.0561,0.8724) (0.0584,0.8805) (0.0606,0.8867) (0.0629,0.8909) (0.0651,0.8934) (0.0673,0.8942)}; \addlegendentry{$\rho_S/\rho_N=200$}
+\addplot[black,thick,dashdotted] coordinates {(0.0000,0.0000) (0.0016,0.0698) (0.0031,0.1394) (0.0047,0.2084) (0.0062,0.2767) (0.0078,0.3439) (0.0094,0.4098) (0.0109,0.4742) (0.0125,0.5369) (0.0140,0.5976) (0.0156,0.6562) (0.0172,0.7124) (0.0187,0.7661) (0.0203,0.8171) (0.0218,0.8653) (0.0234,0.9105) (0.0250,0.9528) (0.0265,0.9919) (0.0281,1.0279) (0.0296,1.0607) (0.0312,1.0903) (0.0328,1.1167) (0.0343,1.1399) (0.0359,1.1601) (0.0374,1.1772) (0.0390,1.1913) (0.0406,1.2026) (0.0421,1.2112) (0.0437,1.2171) (0.0452,1.2206) (0.0468,1.2217)}; \addlegendentry{$\rho_S/\rho_N=400$}
+\end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+\begin{axis}[mat,width=0.72\linewidth,ymax=1.35,title={changing the metal thickness}]
+\addplot[cB,thick] coordinates {(0.0000,0.0000) (0.0029,0.0642) (0.0057,0.1281) (0.0086,0.1917) (0.0115,0.2547) (0.0144,0.3169) (0.0172,0.3781) (0.0201,0.4382) (0.0230,0.4970) (0.0258,0.5542) (0.0287,0.6098) (0.0316,0.6634) (0.0344,0.7150) (0.0373,0.7644) (0.0402,0.8115) (0.0431,0.8560) (0.0459,0.8979) (0.0488,0.9371) (0.0517,0.9734) (0.0545,1.0068) (0.0574,1.0372) (0.0603,1.0645) (0.0632,1.0888) (0.0660,1.1099) (0.0689,1.1280) (0.0718,1.1431) (0.0746,1.1552) (0.0775,1.1644) (0.0804,1.1708) (0.0832,1.1746) (0.0861,1.1758)}; \addlegendentry{$d_N=0.5\,\xi_c$}
+\addplot[cO,very thick] coordinates {(0.0000,0.0000) (0.0022,0.0514) (0.0045,0.1026) (0.0067,0.1534) (0.0090,0.2036) (0.0112,0.2531) (0.0135,0.3016) (0.0157,0.3489) (0.0180,0.3950) (0.0202,0.4395) (0.0224,0.4825) (0.0247,0.5237) (0.0269,0.5630) (0.0292,0.6004) (0.0314,0.6356) (0.0337,0.6687) (0.0359,0.6995) (0.0382,0.7280) (0.0404,0.7542) (0.0427,0.7780) (0.0449,0.7994) (0.0471,0.8186) (0.0494,0.8354) (0.0516,0.8499) (0.0539,0.8622) (0.0561,0.8724) (0.0584,0.8805) (0.0606,0.8867) (0.0629,0.8909) (0.0651,0.8934) (0.0673,0.8942)}; \addlegendentry{$d_N=1\,\xi_c$}
+\addplot[cS,thick,dashed] coordinates {(0.0000,0.0000) (0.0019,0.0353) (0.0039,0.0705) (0.0058,0.1053) (0.0078,0.1397) (0.0097,0.1734) (0.0117,0.2064) (0.0136,0.2385) (0.0156,0.2696) (0.0175,0.2995) (0.0195,0.3283) (0.0214,0.3557) (0.0233,0.3817) (0.0253,0.4062) (0.0272,0.4292) (0.0292,0.4506) (0.0311,0.4705) (0.0331,0.4887) (0.0350,0.5054) (0.0370,0.5204) (0.0389,0.5339) (0.0409,0.5458) (0.0428,0.5562) (0.0448,0.5651) (0.0467,0.5727) (0.0486,0.5789) (0.0506,0.5838) (0.0525,0.5875) (0.0545,0.5900) (0.0564,0.5915) (0.0584,0.5920)}; \addlegendentry{$d_N=2\,\xi_c$}
+\addplot[black,thick,dashdotted] coordinates {(0.0000,0.0000) (0.0019,0.0220) (0.0037,0.0438) (0.0056,0.0655) (0.0074,0.0868) (0.0093,0.1077) (0.0111,0.1281) (0.0130,0.1479) (0.0148,0.1670) (0.0167,0.1854) (0.0185,0.2029) (0.0204,0.2195) (0.0222,0.2353) (0.0241,0.2500) (0.0260,0.2638) (0.0278,0.2766) (0.0297,0.2884) (0.0315,0.2992) (0.0334,0.3089) (0.0352,0.3177) (0.0371,0.3255) (0.0389,0.3324) (0.0408,0.3384) (0.0426,0.3435) (0.0445,0.3478) (0.0463,0.3513) (0.0482,0.3540) (0.0500,0.3561) (0.0519,0.3575) (0.0538,0.3583) (0.0556,0.3586)}; \addlegendentry{$d_N=4\,\xi_c$}
+\end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+\begin{axis}[mat,width=0.72\linewidth,ymax=1.55,title={changing the temperature}]
+\addplot[black,thick,dashdotted] coordinates {(0.0000,0.0000) (0.0023,0.0719) (0.0045,0.1437) (0.0068,0.2151) (0.0090,0.2860) (0.0113,0.3563) (0.0135,0.4257) (0.0158,0.4942) (0.0180,0.5615) (0.0203,0.6274) (0.0225,0.6919) (0.0248,0.7547) (0.0270,0.8158) (0.0293,0.8748) (0.0316,0.9318) (0.0338,0.9864) (0.0361,1.0386) (0.0383,1.0882) (0.0406,1.1351) (0.0428,1.1790) (0.0451,1.2199) (0.0473,1.2576) (0.0496,1.2919) (0.0518,1.3227) (0.0541,1.3498) (0.0563,1.3732) (0.0586,1.3926) (0.0609,1.4079) (0.0631,1.4190) (0.0654,1.4258) (0.0676,1.4281)}; \addlegendentry{$T=0.002\,T_{c0}$}
+\addplot[cB,thick] coordinates {(0.0000,0.0000) (0.0021,0.0645) (0.0042,0.1288) (0.0063,0.1928) (0.0085,0.2563) (0.0106,0.3191) (0.0127,0.3810) (0.0148,0.4419) (0.0169,0.5015) (0.0190,0.5598) (0.0211,0.6165) (0.0233,0.6715) (0.0254,0.7245) (0.0275,0.7755) (0.0296,0.8243) (0.0317,0.8706) (0.0338,0.9144) (0.0359,0.9556) (0.0380,0.9938) (0.0402,1.0292) (0.0423,1.0615) (0.0444,1.0907) (0.0465,1.1167) (0.0486,1.1394) (0.0507,1.1589) (0.0528,1.1752) (0.0550,1.1884) (0.0571,1.1984) (0.0592,1.2054) (0.0613,1.2094) (0.0634,1.2108)}; \addlegendentry{$T=0.1\,T_{c0}$}
+\addplot[cO,very thick] coordinates {(0.0000,0.0000) (0.0022,0.0514) (0.0045,0.1026) (0.0067,0.1534) (0.0090,0.2036) (0.0112,0.2531) (0.0135,0.3016) (0.0157,0.3489) (0.0180,0.3950) (0.0202,0.4395) (0.0224,0.4825) (0.0247,0.5237) (0.0269,0.5630) (0.0292,0.6004) (0.0314,0.6356) (0.0337,0.6687) (0.0359,0.6995) (0.0382,0.7280) (0.0404,0.7542) (0.0427,0.7780) (0.0449,0.7994) (0.0471,0.8186) (0.0494,0.8354) (0.0516,0.8499) (0.0539,0.8622) (0.0561,0.8724) (0.0584,0.8805) (0.0606,0.8867) (0.0629,0.8909) (0.0651,0.8934) (0.0673,0.8942)}; \addlegendentry{$T=0.2\,T_{c0}$}
+\addplot[cS,thick,dashed] coordinates {(0.0000,0.0000) (0.0025,0.0392) (0.0050,0.0782) (0.0074,0.1168) (0.0099,0.1550) (0.0124,0.1925) (0.0149,0.2291) (0.0173,0.2648) (0.0198,0.2994) (0.0223,0.3327) (0.0248,0.3647) (0.0273,0.3953) (0.0297,0.4243) (0.0322,0.4517) (0.0347,0.4774) (0.0372,0.5014) (0.0396,0.5236) (0.0421,0.5440) (0.0446,0.5627) (0.0471,0.5796) (0.0496,0.5947) (0.0520,0.6081) (0.0545,0.6198) (0.0570,0.6299) (0.0595,0.6384) (0.0619,0.6454) (0.0644,0.6509) (0.0669,0.6551) (0.0694,0.6580) (0.0718,0.6597) (0.0743,0.6602)}; \addlegendentry{$T=0.3\,T_{c0}$}
+\end{axis}
+\end{tikzpicture}
+\caption{The CPR up to its first peak as the material and temperature change.}
+\end{figure}
+\begin{center}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+wire & $\Phi_c$ multiplied by & $I_c$ multiplied by & largest gap to the Likharev shape\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{metal, at $0.2\,T_{c0}$}}\\
+$\rho_S/\rho_N=50$ & 0.170 & 0.542 & 8.0\%\\
+$100$ & 0.112 & 0.676 & 6.8\%\\
+$200$ & 0.076 & 0.894 & 6.2\%\\
+$400$ & 0.053 & 1.222 & 6.0\%\\
+\multicolumn{4}{@{}l}{\emph{metal thickness, at $0.2\,T_{c0}$}}\\
+$d_N=0.5\,\xi_c$ & 0.098 & 1.176 & 4.1\%\\
+$1\,\xi_c$ & 0.076 & 0.894 & 6.2\%\\
+$2\,\xi_c$ & 0.066 & 0.592 & 7.7\%\\
+$4\,\xi_c$ & 0.063 & 0.359 & 8.8\%\\
+\multicolumn{4}{@{}l}{\emph{temperature}}\\
+$0.002\,T_{c0}$ & 0.074 & 1.428 & 0.3\%\\
+$0.1\,T_{c0}$ & 0.069 & 1.211 & 3.2\%\\
+$0.2\,T_{c0}$ & 0.076 & 0.894 & 6.2\%\\
+$0.3\,T_{c0}$ & 0.091 & 0.660 & 7.5\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+A better conducting metal moves the peak to a smaller phase and makes it higher. A thicker metal lowers the peak. Warm, the shape differs from Likharev; cold, it is close to it.
+
+\section{How it was checked, and what it leaves out}
+\textbf{Against Fig.~2 of the paper} ($d_S=2\xi_c$, $\rho_S/\rho_N=200$, $T=0.2\,T_{c0}$). The curves were compared with about 450 points read from the figure:
+\begin{center}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+metal thickness & $q_c\xi_c$, here & paper & peak height, here & paper\\
+\midrule
+none & 0.881 & 0.88 & 1.000 & 1.008\\
+$0.5\,\xi_c$ & 0.086 & 0.09 & 1.176 & 1.238\\
+$1\,\xi_c$ & 0.067 & 0.07 & 0.894 & 0.923\\
+$2\,\xi_c$ & 0.058 & 0.06 & 0.592 & 0.609\\
+$4\,\xi_c$ & 0.056 & 0.06 & 0.359 & 0.356\\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest difference is the peak of the thinnest metal layer, $5\%$ lower here; the others agree to about $3\%$. The reason is not known. A separate Python program (\texttt{code/Coated\_Wire\_CPR.py}) agrees with the explorer's solver to $0.05\%$ for three test wires. 252 random wires solved twice agree to 2 parts in a million of the critical current. Taking three times more frequencies lowered the peak by about $2\%$ in the case tested ($d_N=0.5\,\xi_c$ at $0.2\,T_{c0}$).
+
+\textbf{What this leaves out.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Loss in the metal.} A normal metal can absorb energy and shorten the life of a qubit. It is not calculated here.
+\item \textbf{The contact} between the layers is taken as perfect. A poor contact weakens the effect (the parameter $\gamma$ of the paper).
+\item \textbf{Dirty metals only.} The Usadel equations need electrons that scatter often.
+\item \textbf{Uniform layers.} The layers are taken to be the same everywhere. The bridges measured in the paper were much wider than our nanowires.
+\item \textbf{Finite length} is only estimated, as above.
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Source.} D.~Yu.~Vodolazov, E.~E.~Pestov, S.~N.~Vdovichev et al., \emph{Peculiarities of superconducting properties of thin superconductor--normal metal bilayer with large ratio of resistivities}, \href{https://arxiv.org/abs/1803.01169}{arXiv:1803.01169}, Appendix~A and Fig.~2.
+\end{document}

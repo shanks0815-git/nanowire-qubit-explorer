@@ -93,8 +93,6 @@ function initCw(){
   const preset=(T)=>{ S.cw=Object.assign({sc:'nbn',me:'ag',dS:13,dN:6.5,rhoN:1.5,T},{rhoS:300,Tc0:9,xi:6.5}); solveCw(); if(cwTooFar()){ setB(cwSafeB()); S.cwAutoB=S.b; } cwChanged(); };
   $('cwCold').onclick=()=>preset(0.02); $('cwFig2').onclick=()=>preset(1.8);
   $('wellNote').addEventListener('click',e=>{ if(e.target.id==='btnSafeB'){ setB(cwSafeB()); update(); } });
-  document.querySelectorAll('#segCmp button').forEach(b=>b.onclick=()=>{ CMP.by=b.dataset.k; document.querySelectorAll('#segCmp button').forEach(c=>c.classList.toggle('on',c===b)); drawCompare(); });
-  document.querySelectorAll('#segCmpT button').forEach(b=>b.onclick=()=>{ CMP.T=+b.dataset.k; document.querySelectorAll('#segCmpT button').forEach(c=>c.classList.toggle('on',c===b)); drawCompare(); });
   cwFill();
 }
 
@@ -189,7 +187,7 @@ function drawCwTable(mdl,sp,lev,w,b){
   const B=row(mb,sb,lb), A=row(mdl,sp,lev), limA=cwField(mdl.phic).lim, limB=cwField(mb.phic).lim; A.lim=limA; B.lim=limB;
   const R=[['critical phase φ<sub>c</sub>','phic',3],['critical current of one wire [µA]','ic',4],['qubit frequency E₀₁ [GHz]','f',3],['anharmonicity α [MHz]','al',3],['α with the wire length [MHz]','alL',3],['α/E₀₁ [%]','ar',4],['lower barrier [GHz]','bar',0],['field b where the first wire reaches φ<sub>c</sub>','lim',3]];
   $('cwTable').innerHTML='<tr><th>quantity</th><th>without metal</th><th>with metal</th><th>ratio</th></tr>'+R.map(([n,k,d])=>{ const p=B[k], q=A[k], z=(v)=>v==null?'—':v.toFixed(d); return `<tr><td style="font-family:var(--sans)">${n}</td><td>${z(p)}</td><td><b>${z(q)}</b></td><td>${p==null||q==null||!p?'—':(q/p).toPrecision(3)}</td></tr>`; }).join('');
-  $('cwTableNote').innerHTML=`Both columns use the same N, positions, field b = ${S.b} and vortices. “Without metal” is the same superconductor solved with d<sub>N</sub> = 0. “With the wire length” is the Ginzburg&ndash;Landau correction explained on the <a href="#coated">Coated wire</a> tab.`;
+  $('cwTableNote').innerHTML=`Both columns use the same N, positions, field b = ${S.b} and vortices. “Without metal” is the same superconductor solved with d<sub>N</sub> = 0. “With the wire length” is the Ginzburg&ndash;Landau correction worked out in the <a href="#derivation" class="cwdoc">coated wire derivation</a>.`;
 }
 function drawCwLimits(mdl,sp,w,b,u){
   const L=S.phi0/Math.sqrt(3)/b.qc, ff=CoatedWire.finiteLength(mdl.phic), li=[];
@@ -216,27 +214,4 @@ function cwSelfCheck(){
   const ok=worst<0.01&&dU<1e-5;
   $('cwChecks').innerHTML=`Self-check of the coated wire: against a separate Python solution of ${CW_REF.length} wires the largest difference is ${(100*worst).toFixed(2)}%, and dU/dφ equals I(φ) to ${dU.toExponential(1)} ${ok?'<span class="pill ok">passed</span>':'<span class="pill no">check</span>'}`;
   window.__cwcheck={worst,dU,ok};
-}
-
-// ------------------------------------------------------------------ the Coated wire tab: compare materials
-const CMP={by:'metal',T:0.2,done:false};
-function openCoatedTab(){
-  if(!CMP.done){ CMP.done=true; if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('v-coated')]).catch(()=>{}); setTimeout(drawCompare,40); }
-  else setTimeout(()=>['plotCmp','plotCmpShape'].forEach(id=>{ try{ Plotly.Plots.resize(id); }catch(e){} }),50);
-}
-function drawCompare(){
-  const base={dS:2,dN:1,r:200,T:CMP.T};
-  $('cmpTbox').style.display=CMP.by==='temp'?'none':'flex';
-  const sets={ metal:[50,100,200,400].map(r=>[`ρS/ρN = ${r}`,{r}]), thick:[0.5,1,2,4].map(dN=>[`dN = ${dN} ξc`,{dN}]), temp:[0.002,0.05,0.1,0.2,0.3].map(T=>[`T = ${T} Tc0`,{T}]) }[CMP.by];
-  const cols=['#9cc3ee','#4f94dd','#1f5a99','#0b2f5b','#eb6834'], dash=['solid','dash','solid','dashdot','solid'];
-  const tr=[], sh=[], rows=[], xs=[]; for(let k=0;k<=60;k++) xs.push(k/60);
-  let bareT=null;
-  sets.forEach(([n,c],i)=>{ const u=Object.assign({},base,c), w=CoatedWire.coatedWire(u), b=CoatedWire.coatedWire(Object.assign({},u,{dN:0,r:1})); if(!w.ok) return; bareT=b;
-    tr.push(...cprTraces(w,b,u,cols[i],n,dash[i])); sh.push({x:xs,y:xs.map(w.fun.F),mode:'lines',line:{color:cols[i],width:2.2,dash:dash[i]},name:n});
-    const f=shapeInfo(w); rows.push([n,w.ratioPhi.toFixed(3),w.ratioI.toFixed(3),pct(f.lik),f.best.toFixed(2)]); });
-  const ub=Object.assign({},base,{dN:0,r:1}); if(CMP.by!=='temp') tr.push(...cprTraces(bareT,bareT,ub,'#1b1d22','superconductor alone','longdash'));
-  sh.push({x:xs,y:xs.map(x=>pwShape(x,1)),mode:'lines',line:{color:'#1b1d22',width:1.6,dash:'dot'},name:'Likharev'});
-  let l=baseLayout('The CPR','phase per length, q ξ<sub>c</sub>','current / critical current without metal'); l.xaxis.range=[0,1.1]; l.yaxis.rangemode='tozero'; l.legend.y=-0.24; Plotly.react('plotCmp',tr,l,PL);
-  l=baseLayout('Only the shape','phase / critical phase','current / critical current'); l.xaxis.range=[0,1.02]; l.yaxis.range=[0,1.05]; l.legend.y=-0.24; Plotly.react('plotCmpShape',sh,l,PL);
-  $('cmpTable').innerHTML='<tr><th>wire</th><th>φ<sub>c</sub> multiplied by</th><th>I<sub>c</sub> multiplied by</th><th>gap to the Likharev shape</th><th>closest m in 2m+1</th></tr>'+rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
 }
