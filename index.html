@@ -29,7 +29,7 @@ nav.tabs a{color:#cfd8e6;text-decoration:none;padding:11px 16px;font-weight:500;
 nav.tabs a.on{color:#fff;border-bottom-color:#f0a35e}
 main{max-width:1440px;margin:0 auto;padding:24px 28px 60px}
 .view{display:none}.view.on{display:block}
-.layout{display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:16px 18px;margin-bottom:18px}
 .card h2{font-family:var(--serif);font-weight:600;font-size:20px;margin:0 0 10px}
@@ -55,6 +55,7 @@ input[type=text].wide{width:100%}
 .btn:hover{border-color:var(--ink3)}
 .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2>*{min-width:0}
 @media(max-width:1200px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
 .stat{border:1px solid var(--rule);border-radius:5px;padding:8px 10px;background:#fbfbf9}
@@ -265,8 +266,8 @@ details.more summary{cursor:pointer;color:var(--ink2)}
       <h2>Energy levels in the well</h2>
       <div class="small" style="margin-bottom:6px">Finite-difference solution of Ĥ = −4E<sub>C</sub>∂²<sub>φ</sub> + (ħI₀/2e)U(φ) inside the well (second-order grid with Richardson extrapolation, Dirichlet walls about 25ħω above the bottom). Energies in GHz, measured from the bottom of the well.</div>
       <div class="grid2">
-        <div><table class="t" id="levTable"></table><div id="levNote" class="small" style="margin-top:6px"></div><div id="anhNote" style="margin-top:8px"></div></div>
-        <div id="plotSweep" class="plot short"></div>
+        <div style="overflow-x:auto"><table class="t" id="levTable"></table><div id="levNote" class="small" style="margin-top:6px"></div><div id="anhNote" style="margin-top:8px"></div></div>
+        <div id="plotSweep" class="plot short" style="height:350px"></div>
       </div>
     </div>
 
@@ -728,6 +729,7 @@ function plotSweep(){
     const lay=baseLayout('Qubit frequency and relative anharmonicity vs b','b','E₀₁  [GHz]');
     lay.shapes=[{type:'line',x0:S.b,x1:S.b,yref:'paper',y0:0,y1:1,line:{color:'#7b7f88',dash:'dot',width:1}}];
     lay.yaxis2={title:'|α<sub>r</sub>|  [%]',overlaying:'y',side:'right',showgrid:false,type:'log'}; lay.margin.r=66;
+    lay.margin.b=92; lay.legend.y=-0.42;      // short plot: keep the legend clear of the axis title
     const xr=bs.length?[bs[0],bs[bs.length-1]]:[0,bmax];
     Plotly.react('plotSweep',[
       {x:bs,y:f01,mode:'lines',line:{color:C1,width:2},name:'E₀₁'},
