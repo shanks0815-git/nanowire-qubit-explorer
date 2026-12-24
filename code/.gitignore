@@ -1,2 +1,2 @@
-figures/my_*
+**/figures/my_*
 __pycache__/

@@ -277,7 +277,7 @@ for name, cw in [["warm, 0.2 Tc0", warm], ["cold, %.3g Tc0" % (T_K / Tc0), cold]
     print("  %-15s phi_c changes by %.4f, I_c changes by %.4f, largest gap to the Likharev shape %.2f percent of I_c" % (name, cw["ratio_phi"], cw["ratio_I"], 100 * gap));
 
 # %%
-# step 10 -- the N wire device:  phi_i = phi + a_i + c_i  (the same a_i and c_i as in N_Nanowire_Website_Graphs.py)
+# step 10 -- the N wire device:  phi_i = phi + a_i + c_i  (the same a_i and c_i as in nanowire.py)
 def get_offsets(x, n, b):
     N = len(x);
     sum_x = 0;

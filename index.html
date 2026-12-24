@@ -134,6 +134,15 @@ input[type=range]{height:6px}
 /* coated wire */
 select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:#fff;max-width:170px}
 #segCPR button{font-size:12.5px;padding:7px 3px}
+/* python code */
+#pyList a{display:block;padding:6px 10px;border-radius:7px;text-decoration:none;color:var(--ink2);font-size:13.5px}
+#pyList a:hover{background:#eef3fb}
+#pyList a.on{background:linear-gradient(135deg,#16325c,#2a78d6);color:#fff}
+#pyPic img{width:100%;max-width:820px;display:block;border:1px solid var(--rule);border-radius:8px}
+#pyPic{margin:10px 0}
+a.pylink{white-space:nowrap}
+#pyTitle{scroll-margin-top:70px}
+.py-c{color:#8fa3b8}.py-s{color:#a8d8a0}.py-k{color:#f0a35e}.py-d{color:#8cc8ff}
 details.more{margin:4px 0;font-size:13px}
 details.more summary{cursor:pointer;color:var(--ink2)}
 .ratios{background:#fdf6ec;border:1px solid #f1d9ad;border-radius:8px;padding:7px 10px;margin:8px 0;font-size:12.5px;line-height:1.65}
@@ -162,6 +171,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
 <nav class="tabs">
   <a href="#explore" data-v="explore" class="on">Explorer</a>
   <a href="#derivation" data-v="derivation">Derivation</a>
+  <a href="#python" data-v="python">Python code</a>
   <a href="#library" data-v="library">Document library</a>
   <a href="#about" data-v="about">Model &amp; method</a>
 </nav>
@@ -220,7 +230,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
     <div class="card" id="model">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
         <h2>Qubit model</h2>
-        <span class="small">wire phases and circulating currents at the bottom of the well</span>
+        <span class="small">wire phases and circulating currents at the bottom of the well · <a href="#python" class="pylink" data-k="graph1_qubit_model">Python code</a></span>
       </div>
       <div id="modelSvg"></div>
     </div>
@@ -232,13 +242,13 @@ details.more summary{cursor:pointer;color:var(--ink2)}
       </div>
       <div class="stats" id="cwStats" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
       <div class="grid2" style="margin-top:12px">
-        <div><div id="plotCwFull" class="plot" style="height:380px"></div><div class="small">Same axes as Fig. 2 of the paper. The qubit model uses the solid part, up to the first peak.</div></div>
-        <div><div id="plotCwShape" class="plot" style="height:380px"></div><div class="small">Every curve divided by its own peak, so only the shape is compared.</div></div>
+        <div><div id="plotCwFull" class="plot" style="height:380px"></div><div class="small">Same axes as Fig. 2 of the paper. The qubit model uses the solid part, up to the first peak. <a href="#python" class="pylink" data-k="graph5_coated_cpr">Python code</a></div></div>
+        <div><div id="plotCwShape" class="plot" style="height:380px"></div><div class="small">Every curve divided by its own peak, so only the shape is compared. <a href="#python" class="pylink" data-k="graph6_coated_shape">Python code</a></div></div>
       </div>
       <div id="cwVerdict"></div>
       <div class="grid2" style="margin-top:12px">
-        <div style="overflow-x:auto"><h3 style="margin-top:4px">This device without and with the metal</h3><table class="t" id="cwTable"></table><div class="small" id="cwTableNote" style="margin-top:6px"></div></div>
-        <div><div id="plotCwProf" class="plot" style="height:320px"></div></div>
+        <div style="overflow-x:auto"><h3 style="margin-top:4px">This device without and with the metal</h3><table class="t" id="cwTable"></table><div class="small" id="cwTableNote" style="margin-top:6px"></div><div class="small"><a href="#python" class="pylink" data-k="table2_coated_device">Python code</a></div></div>
+        <div><div id="plotCwProf" class="plot" style="height:320px"></div><div class="small"><a href="#python" class="pylink" data-k="graph7_coated_depth">Python code</a></div></div>
       </div>
       <div id="cwLimits"></div>
       <div id="cwChecks" class="small" style="margin-top:8px"></div>
@@ -247,7 +257,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
         <h2>Potential U(φ)</h2>
-        <span class="small" id="caseLabel"></span>
+        <span class="small"><span id="caseLabel"></span> · <a href="#python" class="pylink" data-k="graph2_potential">Python code</a></span>
       </div>
       <div class="keyres" id="hamBox"></div>
       <div class="stats" id="stats"></div>
@@ -258,7 +268,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
 
     <div class="card">
       <h2>Energy levels in the well</h2>
-      <div class="small" style="margin-bottom:6px">Finite-difference solution of Ĥ = −4E<sub>C</sub>∂²<sub>φ</sub> + (ħI₀/2e)U(φ) inside the well (second-order grid with Richardson extrapolation, Dirichlet walls about 25ħω above the bottom). Energies in GHz, measured from the bottom of the well.</div>
+      <div class="small" style="margin-bottom:6px">Finite-difference solution of Ĥ = −4E<sub>C</sub>∂²<sub>φ</sub> + (ħI₀/2e)U(φ) inside the well (second-order grid with Richardson extrapolation, Dirichlet walls about 25ħω above the bottom). Energies in GHz, measured from the bottom of the well. <a href="#python" class="pylink" data-k="graph3_energy_levels">Python code</a></div>
       <div class="grid2">
         <div style="overflow-x:auto"><table class="t" id="levTable"></table><div id="levNote" class="small" style="margin-top:6px"></div><div id="anhNote" style="margin-top:8px"></div></div>
         <div id="plotSweep" class="plot short" style="height:350px"></div>
@@ -267,7 +277,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
 
     <div class="card">
       <h2>Wire-by-wire numbers</h2>
-      <div class="small">φ<sub>i</sub> = φ + a<sub>i</sub> + c<sub>i</sub>, with a<sub>i</sub> = 2πb(x<sub>i</sub> − ΣX/N) and c<sub>i</sub> = 2π((1/N)Σ(N−p)n<sub>p</sub> − Σ<sub>j&lt;i</sub>n<sub>j</sub>). Currents evaluated at the bottom of the well.</div>
+      <div class="small">φ<sub>i</sub> = φ + a<sub>i</sub> + c<sub>i</sub>, with a<sub>i</sub> = 2πb(x<sub>i</sub> − ΣX/N) and c<sub>i</sub> = 2π((1/N)Σ(N−p)n<sub>p</sub> − Σ<sub>j&lt;i</sub>n<sub>j</sub>). Currents evaluated at the bottom of the well. <a href="#python" class="pylink" data-k="table1_wire_numbers">Python code</a></div>
       <div class="grid2" style="margin-top:8px">
         <div style="overflow-x:auto"><table class="t" id="wireTable"></table></div>
         <div style="overflow-x:auto"><table class="t" id="tenTable"></table></div>
@@ -278,7 +288,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
         <h2>Total current, wire by wire</h2>
-        <span class="small" id="curCase"></span>
+        <span class="small"><span id="curCase"></span> · <a href="#python" class="pylink" data-k="graph4_wire_currents">Python code</a></span>
       </div>
       <div class="small">Every wire carries its own phase φ<sub>i</sub> = φ + z<sub>i</sub> through the same CPR, so each one has its own current. The device current is the sum, I = Σ<sub>i</sub> I<sub>i</sub>. At the bottom of the well that sum is zero: the wires carry circulating current that cancels, which is what dU/dφ = 0 means.</div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 6px">
@@ -320,6 +330,27 @@ details.more summary{cursor:pointer;color:var(--ink2)}
   </div>
 </section>
 
+<!-- ======================= PYTHON CODE ======================= -->
+<section class="view" id="v-python">
+<div class="layout">
+  <aside class="card controls" id="pyList"></aside>
+  <div class="card">
+    <h2 id="pyTitle"></h2>
+    <div id="pyDesc"></div>
+    <div class="small" style="margin:4px 0 10px"><span class="mono" id="pyFileName"></span> · <a id="pyGit" target="_blank" rel="noopener">open on GitHub</a> · needs Python 3 with numpy, scipy and matplotlib</div>
+    <div class="viewer"><div class="bar">
+      <div class="seg" id="segPy" style="margin:0"><button data-m="mine" class="on" style="padding:7px 10px">Device set in the Explorer</button><button data-m="file" style="padding:7px 10px">Starting values</button></div>
+      <button class="btn" id="pyCopy">Copy this file</button>
+      <button class="btn" id="pyCell">Copy as one notebook cell</button>
+      <button class="btn" id="pyDown">Download</button>
+    </div></div>
+    <div class="note info">A graph file needs <span class="mono">nanowire.py</span> and <span class="mono">coated_wire.py</span> in the same folder. “Copy as one notebook cell” writes both of them into the code, so it runs on its own.</div>
+    <div id="pyPic"></div>
+    <pre class="src" id="pyCode" style="max-height:none;white-space:pre;overflow-x:auto"></pre>
+  </div>
+</div>
+</section>
+
 <!-- ======================= LIBRARY ======================= -->
 <section class="view" id="v-library">
   <div class="card">
@@ -344,7 +375,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
     <p>For the 2m+1 CPR, \(I_i/I_0=\varphi_i/\varphi_0-a(\varphi_i/\varphi_0)^{2m+1}\), the explorer evaluates the summed CPR and its integral wire by wire (this is exact; it equals the binomial expansion in the notes term by term).</p>
     <p>For the coated wire, \(I_i/I_0\) has no closed formula. The page solves the Usadel equations of the superconductor and metal layers for the chosen material and sums the result wire by wire. The <a href="#derivation" class="cwdoc">typed derivation</a> gives every step, the assumptions and the checks.</p>
     <p><b>Hamiltonian.</b> \(\hat H=-4E_C\,\partial_\varphi^2+\frac{\hbar I_0}{2e}U(\varphi)\), with \(U=\tfrac12A\varphi^2-\tfrac14D\varphi^4-R\varphi\) for the Likharev CPR.</p>
-    <p><b>Numerics.</b> The page runs the same steps as <span class="mono">N_Nanowire_Potential_Plots.py</span> (a<sub>i</sub>, c<sub>i</sub>, the ten sums, A, D, R, stationary points of U). Energy levels: second-order finite differences on grids of 1500 and 3000 points spanning the well up to about 25ħω above the bottom (or up to the barrier tops if they are lower), eigenvalues by Sturm-sequence bisection, then Richardson extrapolation to remove the O(dx²) grid error. For the symmetric case the anharmonicity agrees with first-order perturbation theory, α ≈ −6DE<sub>C</sub>/A. On load, the page checks itself against the closed forms for N = 2 and N = 3 (see “Wire-by-wire numbers”).</p>
+    <p><b>Numerics.</b> The page runs the same steps as the files under <a href="#python">Python code</a> (a<sub>i</sub>, c<sub>i</sub>, the ten sums, A, D, R, stationary points of U). Energy levels: second-order finite differences on grids of 1500 and 3000 points spanning the well up to about 25ħω above the bottom (or up to the barrier tops if they are lower), eigenvalues by Sturm-sequence bisection, then Richardson extrapolation to remove the O(dx²) grid error. For the symmetric case the anharmonicity agrees with first-order perturbation theory, α ≈ −6DE<sub>C</sub>/A. On load, the page checks itself against the closed forms for N = 2 and N = 3 (see “Wire-by-wire numbers”).</p>
     <p class="small">References: C. Sun and A. Bezryadin, Dayem loop qubit, arXiv:2603.17214; C. Sun et al., Nano Express 6, 035014 (2025); D. Yu. Vodolazov et al., superconductor&ndash;normal metal bilayer, <a href="https://arxiv.org/abs/1803.01169">arXiv:1803.01169</a> (coated wire CPR).</p>
   </div>
 </section>
@@ -354,6 +385,7 @@ details.more summary{cursor:pointer;color:var(--ink2)}
 <div class="toast" id="toast"></div>
 
 <script src="js/coated_wire.js?v=1"></script>
+<script src="js/python_code.js?v=1"></script>
 <script src="js/coated_wire_page.js?v=2"></script>
 <script>
 const DOCS={"n3_sym": {"title": "3-Nanowire Qubit Hamiltonian (symmetric, x₂ = 0)", "file": "3 Nanowire Qubit Hamiltonian 6.pdf", "desc": "Geometry, Meissner phases, characteristic phase, Likharev CPR summed over three equally spaced wires, Hamiltonian.", "key": "Wires at \\(x=-\\tfrac12,0,\\tfrac12\\): \\(\\varphi_1=\\varphi-\\pi b,\\ \\varphi_2=\\varphi,\\ \\varphi_3=\\varphi+\\pi b\\)\\[A=\\frac{3\\varphi_0^2-6\\pi^2b^2}{\\varphi_0^3},\\qquad D=\\frac{3}{\\varphi_0^3},\\qquad R=0\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 6, "tex_pages": 3}, "n3_asym": {"title": "3-Nanowire Hamiltonian, asymmetric (x₂ ≠ 0)", "file": "3 Nanowire Qubit Hamiltonian Asymmetrical 5.pdf", "desc": "Middle wire moved off centre, breaking parity; a new tilt term R(x₂) appears.", "key": "\\[A=\\frac{3\\varphi_0^2-8\\pi^2b^2x_2^2-6\\pi^2b^2}{\\varphi_0^3},\\qquad D=\\frac{3}{\\varphi_0^3},\\qquad R=\\frac{4\\pi^3b^3x_2\\,(4x_2^2-9)}{9\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "n3_sym_pl": {"title": "New Hamiltonian using the realistic 2m+1 CPR (3 wires, symmetric)", "file": "New Hamiltonian Using The NEW CPR.pdf", "desc": "Replaces the Likharev cubic by the power-law CPR I/I₀ = φ/φ₀ − a(φ/φ₀)^{2m+1}, binomial expansion for three symmetric wires.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{3}\\Big[\\frac{\\varphi_i}{\\varphi_0}-a\\Big(\\frac{\\varphi_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad \\varphi_{1,3}=\\varphi\\mp\\pi b,\\ \\varphi_2=\\varphi\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 5, "tex_pages": 3}, "n3_asym_pl": {"title": "New Hamiltonian for the asymmetric case (2m+1 CPR, 3 wires)", "file": "New Hamiltonian For Asymmetrical Case.pdf", "desc": "2m+1 CPR with the middle wire at x₂ ≠ 0; power sums of the three phase offsets via Newton’s identities.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{3}\\Big[\\frac{\\varphi+z_i}{\\varphi_0}-a\\Big(\\frac{\\varphi+z_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad M_k=\\sum_i z_i^k,\\ \\ M_k=-e_2M_{k-2}+e_3M_{k-3}\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 11, "tex_pages": 4}, "n3_sym_vort": {"title": "Vortices: 3 nanowires, symmetric", "file": "Vortices 3 Nanowire Symmetrical.pdf", "desc": "One vorticity per loop (n₁₂, n₂₃) in the symmetric three-wire device, Likharev CPR.", "key": "\\[A=\\frac{3\\varphi_0^2-6\\pi^2b^2+12\\pi^2b(n_{12}+n_{23})-8\\pi^2(n_{12}^2+n_{12}n_{23}+n_{23}^2)}{\\varphi_0^3},\\quad D=\\frac{3}{\\varphi_0^3}\\]\\[R=\\frac{2\\pi^3}{\\varphi_0^3}(n_{12}-n_{23})\\Big[b^2-2b(n_{12}+n_{23})+\\tfrac49(2n_{12}^2+5n_{12}n_{23}+2n_{23}^2)\\Big]\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 6, "tex_pages": 4}, "n3_asym_vort": {"title": "Vortices: 3 nanowires, asymmetric", "file": "Vortices 3 Nanowire Asymmetrical 3.pdf", "desc": "Vortices plus a displaced middle wire x₂; tilt R factorises into three linear factors.", "key": "\\[R=\\frac{2\\pi^3}{9\\varphi_0^3}(2bx_2-n_{12}+n_{23})(2bx_2-3b+2n_{12}+4n_{23})(2bx_2+3b-4n_{12}-2n_{23})\\]\\[A=\\frac{3\\varphi_0^2-3\\pi^2\\big(2b^2+\\frac83b^2x_2^2-4b(n_{12}+n_{23})-\\frac83bx_2(n_{12}-n_{23})+\\frac83(n_{12}^2+n_{12}n_{23}+n_{23}^2)\\big)}{\\varphi_0^3},\\quad D=\\frac{3}{\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_sym": {"title": "Generalizing to N nanowires (symmetric)", "file": "N Nanowire.pdf", "desc": "Uniform spacing d = 1/(N−1); φ₁ = φ − πb for every N; Σxᵢ² = N(N+1)/(12(N−1)).", "key": "\\[x_i=\\frac{2i-N-1}{2(N-1)},\\qquad \\varphi_i=\\varphi+2\\pi b\\,x_i,\\qquad \\sum_i x_i^2=\\frac{N(N+1)}{12(N-1)}\\]\\[A=\\frac{N}{\\varphi_0^3}\\Big[\\varphi_0^2-\\frac{(N+1)\\pi^2b^2}{N-1}\\Big],\\qquad D=\\frac{N}{\\varphi_0^3},\\qquad R=0\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_asym": {"title": "N nanowires, asymmetric", "file": "N Nanowire Asymmetrical.pdf", "desc": "Arbitrary interior positions, carried as explicit sums Σxᵢ, Σxᵢ², Σxᵢ³.", "key": "\\[\\varphi_i=\\varphi+2\\pi b\\Big(x_i-\\frac1N\\sum_k x_k\\Big)\\]\\[A=\\frac{1}{\\varphi_0^3}\\Big\\{N\\varphi_0^2-12\\pi^2b^2\\Big[\\sum_i x_i^2-\\frac1N\\Big(\\sum_k x_k\\Big)^2\\Big]\\Big\\},\\quad D=\\frac{N}{\\varphi_0^3}\\]\\[R=\\frac{8\\pi^3b^3}{\\varphi_0^3}\\Big[\\sum_i x_i^3-\\frac3N\\Big(\\sum_k x_k\\Big)\\Big(\\sum_i x_i^2\\Big)+\\frac{2}{N^2}\\Big(\\sum_k x_k\\Big)^3\\Big]\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg", "p-7.jpg", "p-8.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"], "hw_pages": 8, "tex_pages": 4}, "nN_asym_pl": {"title": "N nanowires, asymmetric, 2m+1 CPR", "file": "N Nanowire Asymmetrical New CPR 3.pdf", "desc": "General positions with the power-law CPR; binomial expansion of (φ + aᵢ)^{2m+1} summed over the wires.", "key": "\\[\\frac{I}{I_0}=\\sum_{i=1}^{N}\\Big[\\frac{\\varphi+a_i}{\\varphi_0}-a\\Big(\\frac{\\varphi+a_i}{\\varphi_0}\\Big)^{2m+1}\\Big],\\qquad a_i=2\\pi b\\Big(x_i-\\frac1N\\sum_kx_k\\Big)\\]", "hw_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg"], "hw_pages": 5, "tex_pages": 3}, "nN_sym_vort": {"title": "N nanowires with vortices, symmetric", "file": "N Nanowire Symmetrical Vortices.pdf", "desc": "Uniform spacing with one vorticity nⱼ per loop; A, D, R as explicit sums over the loops.", "key": "\\[A=\\frac{1}{\\varphi_0^3}\\Big[N\\varphi_0^2-\\frac{\\pi^2N(N+1)b^2}{N-1}+\\frac{12\\pi^2b}{N-1}\\sum_j j(N-j)n_j-\\frac{12\\pi^2}{N}\\sum_{j,k}\\min(j,k)\\big(N-\\max(j,k)\\big)n_jn_k\\Big]\\]\\[D=\\frac{N}{\\varphi_0^3},\\qquad R=\\frac{1}{\\varphi_0^3}\\sum_i z_i^3,\\quad z_i=2\\pi(bx_i+T_i)\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg"], "tex_files": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"], "hw_pages": 15, "tex_pages": 6}, "nN_asym_vort": {"title": "N nanowires with vortices, asymmetric", "file": "N Nanowire Asymmetrical Vortices 2.pdf", "desc": "Fully general positions and vortex numbers; the ten term-by-term sums of the cubic expansion.", "key": "\\[\\varphi_i=\\varphi+a_i+c_i,\\quad a_i=2\\pi b\\Big(x_i-\\frac1N\\sum_kx_k\\Big),\\quad c_i=2\\pi\\Big(\\frac1N\\sum_{p=1}^{N-1}(N-p)n_p-\\sum_{j=1}^{i-1}n_j\\Big)\\]\\[A=\\frac{N\\varphi_0^2-3\\sum_i(a_i+c_i)^2}{\\varphi_0^3},\\qquad D=\\frac{N}{\\varphi_0^3},\\qquad R=\\frac{\\sum_i(a_i+c_i)^3}{\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]", "hw_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "tex_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg", "p-17.jpg", "p-18.jpg", "p-19.jpg", "p-20.jpg", "p-21.jpg", "p-22.jpg", "p-23.jpg", "p-24.jpg", "p-25.jpg"], "hw_pages": 11, "tex_pages": 25}, "cw_cpr": {"title": "Coated wire: the CPR from the two materials", "file": "cw_cpr.tex", "desc": "Superconductor with a normal metal layer: from the Usadel equations to the CPR, then into the N-wire Hamiltonian. All steps, figures, assumptions and checks.", "key": "Phase per length \\(q=\\Phi/L\\), then solve for \\(\\Theta(y)\\) and \\(\\Delta\\), and add up the current: \\[J(q)=\\frac{2\\pi k_BT}{e}\\,q\\int_0^{d_S+d_N}\\frac{1}{\\rho(y)}\\sum_{n\\ge0}\\sin^2\\Theta_n(y)\\,dy\\] \\[\\Phi_c=\\frac{\\varphi_0}{\\sqrt3}\\,\\frac{q_c}{q_{c,S}},\\qquad I_c=\\frac{2I_0}{3\\sqrt3}\\,\\frac{J_c}{J_{c,S}},\\qquad \\frac{I}{I_0}=\\sum_{i=1}^{N}\\frac{I_c}{I_0}\\,F\\Big(\\frac{\\varphi+a_i+c_i}{\\Phi_c}\\Big)\\]", "hw_files": [], "tex_files": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"], "hw_pages": 0, "tex_pages": 11}};
@@ -940,6 +972,7 @@ const srcCache={};
 async function getSrc(k){ if(srcCache[k]) return srcCache[k]; try{ const r=await fetch(`tex/${k}.tex.txt`); srcCache[k]=await r.text(); }catch(e){ srcCache[k]='Could not load the source.'; } return srcCache[k]; }
 function showView(v){ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v)); document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   if(v==='explore') setTimeout(()=>{['plotU','plotSweep','plotI','plotCwFull','plotCwShape','plotCwProf'].forEach(id=>{try{Plotly.Plots.resize(id)}catch(e){}})},50);
+  if(v==='python') openPy();
   if(v==='about'&&window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('aboutBody')]).catch(()=>{}); }
 
 // ------------------------------------------------------------------ wiring
@@ -973,9 +1006,9 @@ function init(){
   document.querySelectorAll('nav.tabs a').forEach(a=>a.addEventListener('click',()=>showView(a.dataset.v)));
   // links to the coated wire derivation; #coated was the address of its old tab
   document.addEventListener('click',e=>{ const a=e.target.closest('a.cwdoc'); if(a){ e.preventDefault(); openDoc('cw_cpr'); } });
-  const go=()=>{ const v=location.hash.slice(1); if(v==='coated') openDoc('cw_cpr'); else if(['explore','derivation','library','about'].includes(v)) showView(v); };
+  const go=()=>{ const v=location.hash.slice(1); if(v==='coated') openDoc('cw_cpr'); else if(['explore','derivation','python','library','about'].includes(v)) showView(v); };
   window.addEventListener('hashchange',go);
-  initCw();
+  initCw(); initPy();
   buildX(); buildN(); selfChecks(); update();
   go();
 }
