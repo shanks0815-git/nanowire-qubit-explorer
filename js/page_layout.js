@@ -28,7 +28,7 @@ function get_controls_html() {
       <label>Superconductor <select id="sc_box"></select></label>
       <label>Metal layer <select id="metal_box"></select></label>
       <label><span>Thickness d<sub>S</sub> [nm]</span> <input type="number" id="dS_box" min="11" max="19" step="0.5"></label>
-      <label><span>Metal thickness d<sub>N</sub> [nm]</span> <input type="number" id="dN_box" min="0" step="0.5"></label>
+      <label><span>Metal d<sub>N</sub> [nm]</span> <input type="number" id="dN_box" min="0" step="0.5"></label>
       <input type="range" id="dN_slider" min="0" max="30" step="0.5" aria-label="Metal thickness">
       <label><span>Temperature [K]</span> <input type="number" id="T_box" min="0" step="0.1"></label>
       <div class="button-row"><button class="button" id="cold_button" type="button">Cold, for a qubit</button><button class="button" id="fig2_button" type="button">Fig. 2 of the paper</button></div>

@@ -3,10 +3,14 @@
 "use strict";
 
 function draw_qubit(device, well, settings) {
-  const width = 980;
+  let width = 980;
+  let left = 110;                    // where x = -0.5 is
+  if (window.innerWidth <= 640) {
+    width = 520;                     // a phone
+    left = 62;
+  }
   const height = 306;
-  const left = 110;                  // where x = -0.5 is
-  const right = width - 110;         // where x = +0.5 is
+  const right = width - 100;         // where x = +0.5 is
   const top = 74;
   const bottom = 224;
   const thick = 20;                  // thickness of the electrodes

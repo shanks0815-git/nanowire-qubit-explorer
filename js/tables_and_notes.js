@@ -89,7 +89,7 @@ function write_potential_facts(device, well) {
   }
   if (well !== null) {
     const U_min = get_U(well.min, device);
-    html = html + get_fact("φ at the bottom", show_signed(well.min, 3));
+    html = html + get_fact("φ at the bottom", show_signed(clean(well.min), 3));
     html = html + get_fact("left barrier ΔU", show(get_U(well.left, device) - U_min, 4));
     html = html + get_fact("right barrier ΔU", show(get_U(well.right, device) - U_min, 4));
   }

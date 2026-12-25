@@ -203,6 +203,10 @@ function open_from_link() {
 }
 window.addEventListener("hashchange", function () {
   open_from_link();
-  window.scrollTo(0, 0);
+  if (window.innerWidth <= 900) {
+    get("document_title").scrollIntoView();         // on a phone the list is above the open one
+  } else {
+    window.scrollTo(0, 0);
+  }
 });
 open_from_link();

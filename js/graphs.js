@@ -20,12 +20,16 @@ function get_layout(x_title, y_title) {
   const ink = get_color("ink-2");
   const grid = get_color("grid");
   const zero = get_color("line");
+  let space_below = 100;             // room for the name of the axis and the legend
+  if (window.innerWidth <= 640) {
+    space_below = 150;               // on a phone the legend needs more rows
+  }
   return {
-    margin: { l: 66, r: 16, t: 12, b: 88 },
+    margin: { l: 66, r: 16, t: 12, b: space_below },
     paper_bgcolor: "rgba(0,0,0,0)",
     plot_bgcolor: "rgba(0,0,0,0)",
     font: { family: "Plex Sans, Plex Greek, sans-serif", size: 13, color: ink },
-    xaxis: { title: { text: x_title, standoff: 14 }, gridcolor: grid, zerolinecolor: zero, linecolor: zero },
+    xaxis: { title: { text: x_title }, gridcolor: grid, zerolinecolor: zero, linecolor: zero },
     yaxis: { title: { text: y_title }, gridcolor: grid, zerolinecolor: zero, linecolor: zero },
     legend: { orientation: "h", x: 0, yref: "container", y: 0, yanchor: "bottom" },
     hoverlabel: { bgcolor: get_color("panel-2"), bordercolor: get_color("line"), font: { color: get_color("ink") } },
@@ -76,7 +80,7 @@ function draw_potential(device, well, levels, symmetric_device, E0) {
   const accent = get_color("accent");
   const ink = get_color("ink");
   const grey = get_color("ink-3");
-  const layout = get_layout("φ", "energy above the bottom of the well [GHz]");
+  const layout = get_layout("φ", "energy above the bottom [GHz]");
   const traces = [];
 
   if (well === null) {
@@ -168,7 +172,7 @@ function draw_potential(device, well, levels, symmetric_device, E0) {
       hovertemplate: "E" + subscript(k) + " = " + E_list[k].toFixed(4) + " GHz<extra></extra>"
     });
     if (label_all || k === 0 || k === E_list.length - 1) {
-      layout.annotations.push({ x: phi_2, y: E_list[k], text: String(k), showarrow: false, xanchor: "left", xshift: 5, yshift: 8, font: { size: 13, color: ink } });
+      layout.annotations.push({ x: phi_2, y: E_list[k], text: String(k), showarrow: false, xanchor: "left", xshift: 12, font: { size: 13, color: ink } });
     }
   }
   layout.xaxis.range = [view.phi_a, view.phi_b];

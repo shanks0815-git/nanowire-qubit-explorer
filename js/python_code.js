@@ -276,6 +276,10 @@ get("download_button").addEventListener("click", function () {
 });
 window.addEventListener("hashchange", function () {
   open_from_link();
-  window.scrollTo(0, 0);
+  if (window.innerWidth <= 900) {
+    get("file_title").scrollIntoView();         // on a phone the list is above the open one
+  } else {
+    window.scrollTo(0, 0);
+  }
 });
 open_from_link();
