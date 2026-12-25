@@ -1,83 +1,281 @@
-/* The "Python code" tab: one Python file for every graph and table of the Explorer, read from the folder code/.
-   The files are shown as they are, or with the device that is set in the Explorer written into their "step 1".
-   The device state S, the helper $, toast, showView and isSym are in index.html. */
-'use strict';
-const PY_GROUPS=[
-  ['Graphs of the device',[
-    ['graph1_qubit_model','Graph 1: qubit model','The drawing at the top of the Explorer: the wires, the vortices and the current of every wire at the bottom of the well.'],
-    ['graph2_potential','Graph 2: potential U(φ) with its energy levels','The full potential, the pure parabola, the barrier tops and the levels, in GHz above the bottom of the well.'],
-    ['graph3_energy_levels','Graph 3: energy levels vs b','The table of levels for one field, then E₀₁ and the relative anharmonicity as b changes.'],
-    ['graph4_wire_currents','Graph 4: total current, wire by wire','The current of every wire and their sum, and the critical current of the whole device.']]],
-  ['Graphs of the coated wire',[
-    ['graph5_coated_cpr','Graph 5: CPR of the coated wire','The current-phase relation with and without the metal, on the axes of Fig. 2 of the paper.'],
-    ['graph6_coated_shape','Graph 6: shape against our two formulas','The coated wire, the Likharev and the 2m+1 CPR, each divided by its own peak.'],
-    ['graph7_coated_depth','Graph 7: where the current flows','The current at every depth of the wire, in the superconductor and in the metal.']]],
-  ['Tables',[
-    ['table1_wire_numbers','Table 1: wire-by-wire numbers','a, c and the current of every wire, and the ten sums that make A, D and R.'],
-    ['table2_coated_device','Table 2: without and with the metal','The same device made of plain and of coated wires.']]],
-  ['Steps that every graph uses',[
-    ['nanowire','nanowire.py','The phases of the wires, A, D, R, the three CPRs, U(φ), the well and the energy levels. Every graph file imports it.'],
-    ['coated_wire','coated_wire.py','Solves the equations of the coated wire. Every graph file imports it, in case the wires are coated.'],
-    ['checks','checks.py','Seven short checks, against the handwritten derivations, perturbation theory and a second solution of the coated wire.']]]
+/* python_code.js -- the page with the Python code: one file for every graph and table, read from the folder code/
+   A file is shown as it is, or with the device you set on a CPR page written into its "# step 1 --". */
+"use strict";
+
+const code_on_github = "https://github.com/shanks0815-git/nanowire-qubit-explorer/blob/main/code/";
+const python_files = [
+  { group: "Graphs of the device", file: "graph1_qubit_model", title: "Graph 1: qubit model", about: "The drawing at the top of every CPR page: the wires, the vortices and the current of every wire at the bottom of the well." },
+  { group: "Graphs of the device", file: "graph2_potential", title: "Graph 2: potential U(φ) with its energy levels", about: "The full potential, the pure parabola, the barrier tops and the levels, in GHz above the bottom of the well." },
+  { group: "Graphs of the device", file: "graph3_energy_levels", title: "Graph 3: energy levels vs b", about: "The table of levels for one field, then E₀₁ and the relative anharmonicity as b changes." },
+  { group: "Graphs of the device", file: "graph4_wire_currents", title: "Graph 4: total current, wire by wire", about: "The current of every wire and their sum, and the critical current of the whole device." },
+  { group: "Graphs of the coated wire", file: "graph5_coated_cpr", title: "Graph 5: CPR of the coated wire", about: "The current-phase relation with and without the metal, on the axes of Fig. 2 of the paper." },
+  { group: "Graphs of the coated wire", file: "graph6_coated_shape", title: "Graph 6: shape against our two formulas", about: "The coated wire, the Likharev and the 2m+1 CPR, each divided by its own peak." },
+  { group: "Graphs of the coated wire", file: "graph7_coated_depth", title: "Graph 7: where the current flows", about: "The current at every depth of the wire, in the superconductor and in the metal." },
+  { group: "Tables", file: "table1_wire_numbers", title: "Table 1: wire-by-wire numbers", about: "a, c and the current of every wire, and the ten sums that make A, D and R." },
+  { group: "Tables", file: "table2_coated_device", title: "Table 2: without and with the metal", about: "The same device made of plain and of coated wires." },
+  { group: "Steps that every graph uses", file: "nanowire", title: "nanowire.py", about: "The phases of the wires, A, D, R, the three CPRs, U(φ), the well and the energy levels. Every graph file imports it." },
+  { group: "Steps that every graph uses", file: "coated_wire", title: "coated_wire.py", about: "Solves the equations of the coated wire. Every graph file imports it, in case the wires are coated." },
+  { group: "Steps that every graph uses", file: "checks", title: "checks.py", about: "Seven short checks, against the handwritten derivations, perturbation theory and a second solution of the coated wire." }
 ];
-const PY_ALL=PY_GROUPS.flatMap(g=>g[1]), PY_REPO='https://github.com/shanks0815-git/nanowire-qubit-explorer/blob/main/code/';
-let pyNow='graph2_potential', pyMine=true, pyShown='';
-const pyCache={};
-async function pyFile(k){ if(!pyCache[k]){ const r=await fetch(`code/${k}.py?v=1`); if(!r.ok) throw new Error(r.status); pyCache[k]=await r.text(); } return pyCache[k]; }
-const pyHasPicture=(k)=>k.startsWith('graph'), pyHasDevice=(k)=>pyHasPicture(k)||k.startsWith('table');
 
-// ------------------------------------------------------------------ the device of the Explorer, as Python values
-function pyDevice(){
-  const list=(v)=>`[${v.map(t=>+t.toFixed(4)).join(', ')}]`, c=S.cw, phi0=Math.abs(S.phi0-10*Math.PI)<1e-3?'10 * pi':String(S.phi0);
-  const coated=`coated_wire(phi0, rho_S=${c.rhoS}, rho_N=${c.rhoN}, d_S=${c.dS}, d_N=${c.dN}, T=${c.T}, Tc0=${c.Tc0}, xi_c=${c.xi})`;
-  return {x:isSym()?`uniform(${S.N})`:list(S.x), n:list(S.n), b:String(S.b), phi0, Ec:String(S.EC), E0:String(S.E0),
-    wire:S.cpr==='lik'?'likharev_wire(phi0)':S.cpr==='pl'?`power_wire(phi0, m=${S.m}, a=${S.a})`:coated,
-    phi_eval:S.phiAuto?'None':String(+S.phiEval.toFixed(6)),
-    rho_S:String(c.rhoS), rho_N:String(c.rhoN), d_S:String(c.dS), d_N:String(c.dN), T:String(c.T), Tc0:String(c.Tc0), xi_c:String(c.xi), m:String(S.m===1?2:S.m)};
-}
-// write these values into the lines "name = value;" of step 1, and leave everything else alone
-function pyFill(text){
-  const from=text.indexOf('# step 1 --'); let to=text.indexOf('\n# %%',from); if(from<0) return text; if(to<0) to=text.length;
-  const v=pyDevice(), ownMaterial=/^rho_S = /m.test(text.slice(from,to));
-  const lines=text.slice(from,to).split('\n').map(l=>{
-    const m=/^(\w+) = ([^;]*);( *)(#.*)?$/.exec(l); if(!m||!(m[1] in v)||(m[1]==='wire'&&ownMaterial)||(m[1]==='b'&&ownMaterial&&S.cpr!=='cw')) return l;      // a coated wire needs a small b, so keep it unless the Explorer shows coated wires
-    const code=`${m[1]} = ${v[m[1]]};`; return m[4]?code.padEnd(28)+' '+m[4]:code; });
-  lines[0]=lines[0].replace(/ {2,}\(these are.*$/,'      (this is the device that is set in the Explorer)');
-  return text.slice(0,from)+lines.join('\n')+text.slice(to);
-}
-async function pyText(k){ const t=await pyFile(k); return pyMine&&pyHasDevice(k)?pyFill(t):t; }
-// the two shared files written out in place of the import lines, so that one notebook cell is enough
-async function pyOneCell(k){
-  let t=await pyText(k);
-  for(const f of ['nanowire','coated_wire']){ const s=await pyFile(f); t=t.replace(`from ${f} import *\n`,()=>`\n# ---------------- ${f}.py ----------------\n${s.trim()}\n# ---------------- end of ${f}.py ----------------\n\n`); }
-  return t;
+const device = load_device();        // the device set on a CPR page, or null
+let open_file = python_files[1];
+let use_device = device !== null;    // write the device into step 1?
+let shown_text = "";
+const loaded = {};                   // files that were already read
+
+
+async function read_file(name) {
+  if (!loaded[name]) {
+    const answer = await fetch(ROOT + "code/" + name + ".py");
+    if (!answer.ok) {
+      throw new Error("not found");
+    }
+    loaded[name] = await answer.text();
+  }
+  return loaded[name];
 }
 
-// ------------------------------------------------------------------ the page
-const pyEsc=(t)=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function pyColor(t){          // comments, strings, numbers and Python words
-  const re=/(#.*)|((?:\b[rf]{1,2})?"[^"\n]*")|\b(import|from|as|def|return|for|in|if|elif|else|while|break|continue|and|or|not|is|raise|lambda|None|True|False)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
-  let out='', at=0, m; while((m=re.exec(t))){ out+=pyEsc(t.slice(at,m.index)); const c=m[1]?'c':m[2]?'s':m[3]?'k':'d'; out+=`<span class="py-${c}">${pyEsc(m[0])}</span>`; at=re.lastIndex; }
-  return out+pyEsc(t.slice(at));
+function is_graph(name) {
+  return name.startsWith("graph");
 }
-async function openPy(k){
-  if(k) pyNow=k; const [,title,desc]=PY_ALL.find(f=>f[0]===pyNow), key=pyNow;
-  document.querySelectorAll('#pyList a').forEach(a=>a.classList.toggle('on',a.dataset.k===key));
-  $('pyTitle').textContent=title; $('pyDesc').textContent=desc; $('pyFileName').textContent=`code/${key}.py`; $('pyGit').href=PY_REPO+key+'.py';
-  const dev=pyHasDevice(key); $('segPy').style.display=dev?'flex':'none'; $('pyCell').style.display=dev?'':'none';
-  document.querySelectorAll('#segPy button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='mine')===pyMine));
-  $('pyPic').innerHTML=pyHasPicture(key)?`<img src="code/figures/${key}.png?v=1" alt="${title}" loading="lazy"><div class="small">What this file draws for the starting values.</div>`:'';
-  try{ const t=await pyText(key); if(key!==pyNow) return; pyShown=t; $('pyCode').innerHTML=pyColor(t); }
-  catch(e){ if(key===pyNow){ pyShown=''; $('pyCode').textContent='Could not load the file. It is in the folder code/ of the repository.'; } }
+function has_device(name) {
+  return is_graph(name) || name.startsWith("table");
 }
-async function pyCopy(text){ try{ await navigator.clipboard.writeText(text); toast('Python code copied'); }catch(e){ toast('Copy blocked: select the code instead'); } }
-function initPy(){
-  $('pyList').innerHTML=PY_GROUPS.map(([g,fs])=>`<h3>${g}</h3>`+fs.map(([k,t])=>`<a href="#python" data-k="${k}">${t}</a>`).join('')).join('');
-  document.querySelectorAll('#pyList a').forEach(a=>a.onclick=(e)=>{ e.preventDefault(); openPy(a.dataset.k); if(window.innerWidth<=1000) $('pyTitle').scrollIntoView({behavior:'smooth'}); });
-  document.querySelectorAll('#segPy button').forEach(b=>b.onclick=()=>{ pyMine=b.dataset.m==='mine'; openPy(); });
-  $('pyCopy').onclick=()=>pyCopy(pyShown);
-  $('pyCell').onclick=async()=>{ try{ await pyCopy(await pyOneCell(pyNow)); }catch(e){ toast('Could not load the file'); } };
-  $('pyDown').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([pyShown],{type:'text/x-python'})); a.download=pyNow+'.py'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
-  // the "Python code" links next to the graphs of the Explorer
-  document.addEventListener('click',e=>{ const a=e.target.closest('a.pylink'); if(!a) return; e.preventDefault(); pyMine=true; pyNow=a.dataset.k; if(location.hash==='#python') showView('python'); else location.hash='python'; window.scrollTo(0,0); });
+
+
+// ---------------------------------------------------------------------------
+// the device as Python values
+function get_python_list(values) {
+  const words = [];
+  for (let i = 0; i < values.length; i++) {
+    words.push(String(Number(values[i].toFixed(4))));
+  }
+  return "[" + words.join(", ") + "]";
 }
+
+function get_python_values() {
+  const coat = device.coat;
+  const sc = superconductors[coat.sc];
+  const metal = metals[coat.metal];
+  const values = {};
+
+  values.x = get_python_list(device.x);
+  if (device.positions === "symmetric") {
+    values.x = "uniform(" + device.N + ")";
+  }
+  values.n = get_python_list(device.n);
+  values.b = String(device.b);
+  values.phi0 = String(device.phi0);
+  if (Math.abs(device.phi0 - 10 * pi) < 1e-3) {
+    values.phi0 = "10 * pi";
+  }
+  values.Ec = String(device.Ec);
+  values.E0 = String(device.E0);
+
+  values.wire = "likharev_wire(phi0)";
+  if (device.cpr === "power") {
+    values.wire = "power_wire(phi0, m=" + device.m + ", a=" + device.a + ")";
+  }
+  if (device.cpr === "coated") {
+    values.wire = "coated_wire(phi0, rho_S=" + sc.rho_S + ", rho_N=" + metal.rho_N + ", d_S=" + coat.d_S + ", d_N=" + coat.d_N + ", T=" + coat.T + ", Tc0=" + sc.Tc0 + ", xi_c=" + sc.xi_c + ")";
+  }
+
+  values.phi_eval = String(Number(device.phi_eval.toFixed(6)));
+  if (device.phi_at_bottom) {
+    values.phi_eval = "None";
+  }
+  values.rho_S = String(sc.rho_S);
+  values.rho_N = String(metal.rho_N);
+  values.d_S = String(coat.d_S);
+  values.d_N = String(coat.d_N);
+  values.T = String(coat.T);
+  values.Tc0 = String(sc.Tc0);
+  values.xi_c = String(sc.xi_c);
+  values.m = String(device.m);
+  if (device.m === 1) {
+    values.m = "2";                  // m = 1 would be the Likharev curve again
+  }
+  return values;
+}
+
+// write the values into the lines "name = value;" of step 1, and leave everything else alone
+function fill_step_1(text) {
+  const start = text.indexOf("# step 1 --");
+  if (start < 0) {
+    return text;
+  }
+  let end = text.indexOf("\n# %%", start);
+  if (end < 0) {
+    end = text.length;
+  }
+  const values = get_python_values();
+  const lines = text.slice(start, end).split("\n");
+
+  // graphs 5 to 7 and table 2 write out the material themselves
+  let own_material = false;
+  for (let k = 0; k < lines.length; k++) {
+    if (lines[k].startsWith("rho_S = ")) {
+      own_material = true;
+    }
+  }
+
+  for (let k = 0; k < lines.length; k++) {
+    const found = /^(\w+) = ([^;]*);( *)(#.*)?$/.exec(lines[k]);
+    if (!found) {
+      continue;
+    }
+    const name = found[1];
+    const comment = found[4];
+    if (!(name in values)) {
+      continue;
+    }
+    if (name === "wire" && own_material) {
+      continue;
+    }
+    if (name === "b" && own_material && device.cpr !== "coated") {
+      continue;                      // a coated wire needs a small b, so keep the one in the file
+    }
+    lines[k] = name + " = " + values[name] + ";";
+    if (comment) {
+      lines[k] = lines[k].padEnd(28) + " " + comment;
+    }
+  }
+  lines[0] = lines[0].replace(/ {2,}\(these are.*$/, "      (this is the device that is set on the website)");
+  return text.slice(0, start) + lines.join("\n") + text.slice(end);
+}
+
+async function get_text(name) {
+  const text = await read_file(name);
+  if (use_device && has_device(name)) {
+    return fill_step_1(text);
+  }
+  return text;
+}
+
+// the two shared files written into the code, so that one notebook cell is enough
+async function get_one_cell(name) {
+  let text = await get_text(name);
+  const shared = ["nanowire", "coated_wire"];
+  for (let k = 0; k < shared.length; k++) {
+    const other = await read_file(shared[k]);
+    const line = "from " + shared[k] + " import *\n";
+    const block = "\n# ---------------- " + shared[k] + ".py ----------------\n" + other.trim() + "\n# ---------------- end of " + shared[k] + ".py ----------------\n\n";
+    text = text.replace(line, function () { return block; });
+  }
+  return text;
+}
+
+
+// ---------------------------------------------------------------------------
+// colors for comments, strings, Python words and numbers
+function color_code(text) {
+  const pieces = /(#.*)|((?:\b[rf]{1,2})?"[^"\n]*")|\b(import|from|as|def|return|for|in|if|elif|else|while|break|continue|and|or|not|is|raise|lambda|None|True|False)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b/g;
+  let html = "";
+  let at = 0;
+  let found = pieces.exec(text);
+  while (found !== null) {
+    let kind = "number";
+    if (found[1]) {
+      kind = "comment";
+    } else if (found[2]) {
+      kind = "string";
+    } else if (found[3]) {
+      kind = "word";
+    }
+    html = html + safe_text(text.slice(at, found.index)) + '<span class="py-' + kind + '">' + safe_text(found[0]) + "</span>";
+    at = pieces.lastIndex;
+    found = pieces.exec(text);
+  }
+  return html + safe_text(text.slice(at));
+}
+
+
+// ---------------------------------------------------------------------------
+// the page
+function build_list() {
+  let html = "";
+  let group = "";
+  for (let k = 0; k < python_files.length; k++) {
+    const f = python_files[k];
+    if (f.group !== group) {
+      group = f.group;
+      html = html + "<h2>" + group + "</h2>";
+    }
+    html = html + '<a href="#' + f.file + '" data-file="' + f.file + '">' + f.title + "</a>";
+  }
+  get("file_list").innerHTML = html;
+}
+
+async function show_file() {
+  const name = open_file.file;
+  const links = document.querySelectorAll("#file_list a");
+  for (let k = 0; k < links.length; k++) {
+    links[k].classList.toggle("on", links[k].dataset.file === name);
+  }
+  get("file_title").textContent = open_file.title;
+  get("file_about").textContent = open_file.about;
+  get("file_name").textContent = "code/" + name + ".py";
+  get("file_github").href = code_on_github + name + ".py";
+
+  get("device_choice").hidden = !has_device(name) || device === null;
+  get("cell_button").hidden = !has_device(name);
+  const buttons = document.querySelectorAll("#device_choice button");
+  for (let k = 0; k < buttons.length; k++) {
+    const chosen = (buttons[k].dataset.choice === "device") === use_device;
+    buttons[k].classList.toggle("on", chosen);
+    buttons[k].setAttribute("aria-pressed", chosen);
+  }
+
+  get("file_picture").hidden = !is_graph(name);
+  if (is_graph(name)) {
+    get("file_picture").innerHTML = '<img src="' + ROOT + "code/figures/" + name + '.png" alt="' + open_file.title + '">';
+  }
+  try {
+    const text = await get_text(name);
+    if (name === open_file.file) {
+      shown_text = text;
+      get("file_code").innerHTML = color_code(text);
+    }
+  } catch (error) {
+    get("file_code").textContent = "The file could not be loaded. It is in the folder code/ on GitHub.";
+  }
+}
+
+function open_from_link() {
+  const name = location.hash.slice(1);
+  for (let k = 0; k < python_files.length; k++) {
+    if (python_files[k].file === name) {
+      open_file = python_files[k];
+    }
+  }
+  show_file();
+}
+
+build_list();
+const choice_buttons = document.querySelectorAll("#device_choice button");
+for (let k = 0; k < choice_buttons.length; k++) {
+  choice_buttons[k].addEventListener("click", function () {
+    use_device = choice_buttons[k].dataset.choice === "device";
+    show_file();
+  });
+}
+get("copy_button").addEventListener("click", function () { copy_text(shown_text, "Python code copied"); });
+get("cell_button").addEventListener("click", async function () {
+  try {
+    copy_text(await get_one_cell(open_file.file), "Copied as one notebook cell");
+  } catch (error) {
+    show_message("The file could not be loaded.");
+  }
+});
+get("download_button").addEventListener("click", function () {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([shown_text], { type: "text/x-python" }));
+  link.download = open_file.file + ".py";
+  link.click();
+});
+window.addEventListener("hashchange", function () {
+  open_from_link();
+  window.scrollTo(0, 0);
+});
+open_from_link();

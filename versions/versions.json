@@ -1,0 +1,164 @@
+[
+  {
+    "name": "v01",
+    "date": "2026-11-16",
+    "title": "The first website",
+    "changes": [
+      "Explorer with N wires, positions, field and vortices, for the Likharev and 2m+1 CPR",
+      "Energy levels and the vortex-sector grid",
+      "All 11 derivations, handwritten and typed"
+    ],
+    "big_step": true,
+    "commit": "9bc712d"
+  },
+  {
+    "name": "v02",
+    "date": "2026-12-01",
+    "title": "Energy levels on the potential",
+    "changes": [
+      "The levels are drawn inside the well",
+      "Relative anharmonicity of the device",
+      "New section: total current, wire by wire"
+    ],
+    "big_step": true,
+    "commit": "0c27d6f"
+  },
+  {
+    "name": "v03",
+    "date": "2026-12-02",
+    "title": "Clearer current graph",
+    "changes": [
+      "The marker for the evaluated phase has its own color"
+    ],
+    "big_step": false,
+    "commit": "ddd0bb9"
+  },
+  {
+    "name": "v04",
+    "date": "2026-12-02",
+    "title": "Potential in GHz",
+    "changes": [
+      "The left potential graph is in GHz",
+      "The zoomed region is marked with a box"
+    ],
+    "big_step": false,
+    "commit": "c8ca9d7"
+  },
+  {
+    "name": "v05",
+    "date": "2026-12-03",
+    "title": "One potential graph",
+    "changes": [
+      "The full potential and its energy levels are in one graph instead of two"
+    ],
+    "big_step": false,
+    "commit": "003048b"
+  },
+  {
+    "name": "v06",
+    "date": "2026-12-03",
+    "title": "Ordinary axes and a shallower well",
+    "changes": [
+      "Dashed energy levels on ordinary axes",
+      "The site opens at b = 6.95, where the levels and the barrier fit in one graph"
+    ],
+    "big_step": false,
+    "commit": "3ed8da3"
+  },
+  {
+    "name": "v07",
+    "date": "2026-12-03",
+    "title": "Without the vortex-sector grid",
+    "changes": [
+      "The grid of small potential graphs was removed"
+    ],
+    "big_step": false,
+    "commit": "f442c77"
+  },
+  {
+    "name": "v08",
+    "date": "2026-12-03",
+    "title": "Levels above the barrier",
+    "changes": [
+      "The note under the potential explains levels that are not bound",
+      "Asymmetric lowers b to 5.7, so the well survives moving a wire"
+    ],
+    "big_step": false,
+    "commit": "15d96ef"
+  },
+  {
+    "name": "v09",
+    "date": "2026-12-03",
+    "title": "Anharmonicity target of 1%",
+    "changes": [
+      "The working target changed from 3% to 1%"
+    ],
+    "big_step": false,
+    "commit": "3c68e3f"
+  },
+  {
+    "name": "v10",
+    "date": "2026-12-23",
+    "title": "The coated wire",
+    "changes": [
+      "Third CPR: a superconducting wire with a metal layer, solved from the Usadel equations",
+      "Its own tab that explains the calculation"
+    ],
+    "big_step": true,
+    "commit": "a231587"
+  },
+  {
+    "name": "v11",
+    "date": "2026-12-24",
+    "title": "Coated wire derivation in LaTeX",
+    "changes": [
+      "The coated wire tab became a typed derivation, next to the others"
+    ],
+    "big_step": false,
+    "commit": "3627c33"
+  },
+  {
+    "name": "v12",
+    "date": "2026-12-24",
+    "title": "Charts stay in their cards",
+    "changes": [
+      "Fixed graphs that were wider than their card"
+    ],
+    "big_step": false,
+    "commit": "b17f0f2"
+  },
+  {
+    "name": "v13",
+    "date": "2026-12-24",
+    "title": "Only the materials of the paper",
+    "changes": [
+      "NbN/Al, NbN/Ag and MoN/Ag, with the resistivities and thicknesses of the paper"
+    ],
+    "big_step": false,
+    "commit": "5bced47"
+  },
+  {
+    "name": "v14",
+    "date": "2026-12-24",
+    "title": "Python code for every graph",
+    "changes": [
+      "New tab with one Python file for each graph and table",
+      "The files can be filled in with the device you set"
+    ],
+    "big_step": true,
+    "commit": "2a27f36"
+  },
+  {
+    "name": "v15",
+    "date": "",
+    "title": "One page for each CPR",
+    "changes": [
+      "Every CPR has its own page and link",
+      "New look, in dark and light",
+      "Every earlier version can be opened"
+    ],
+    "big_step": true,
+    "commit": "",
+    "current": true
+  }
+]

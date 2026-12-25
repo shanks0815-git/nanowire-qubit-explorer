@@ -1,19 +1,19 @@
 # Python code for the graphs on the website
 
-One file for every graph and every table of the Explorer. The same files are shown on the website under **Python code**, where they can also be
-filled in with the device that is set in the Explorer.
+One file for every graph and every table of the simulations. The same files are shown on the website under **Python code**, where they can also be
+filled in with the device that you set on a CPR page.
 
 | file | what it makes | where it is on the website |
 |---|---|---|
-| `graph1_qubit_model.py` | the drawing of the device with its vortices and currents | Qubit model |
-| `graph2_potential.py` | the potential U(phi), the pure parabola and the energy levels | Potential U(φ) |
-| `graph3_energy_levels.py` | the table of levels, then E01 and \|alpha_r\| vs b | Energy levels in the well |
-| `graph4_wire_currents.py` | the current of every wire and their sum | Total current, wire by wire |
-| `graph5_coated_cpr.py` | the CPR with and without the metal | Current-phase relation of the coated wire, left |
-| `graph6_coated_shape.py` | the shape of the CPR against Likharev and 2m+1 | Current-phase relation of the coated wire, right |
-| `graph7_coated_depth.py` | where the current flows inside the coated wire | Current-phase relation of the coated wire, bottom |
-| `table1_wire_numbers.py` | a_i, c_i, the wire currents and the ten sums | Wire-by-wire numbers |
-| `table2_coated_device.py` | the same device without and with the metal | This device without and with the metal |
+| `graph1_qubit_model.py` | the drawing of the device with its vortices and currents | top of every CPR page |
+| `graph2_potential.py` | the potential U(phi), the pure parabola and the energy levels | every CPR page, Potential |
+| `graph3_energy_levels.py` | the table of levels, then E01 and \|alpha_r\| vs b | every CPR page, Energy levels |
+| `graph4_wire_currents.py` | the current of every wire and their sum | every CPR page, Wire currents |
+| `graph5_coated_cpr.py` | the CPR with and without the metal | Coated wire, CPR and material |
+| `graph6_coated_shape.py` | the shape of the CPR against Likharev and 2m+1 | Coated wire, CPR and material |
+| `graph7_coated_depth.py` | where the current flows inside the coated wire | Coated wire, CPR and material |
+| `table1_wire_numbers.py` | a_i, c_i, the wire currents and the ten sums | every CPR page, Wire numbers |
+| `table2_coated_device.py` | the same device without and with the metal | Coated wire, CPR and material |
 
 The steps that they all share are in two files:
 

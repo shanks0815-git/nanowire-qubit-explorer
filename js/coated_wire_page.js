@@ -1,221 +1,567 @@
-/* Coated wire: controls, graphs and tables. The physics is in coated_wire.js; the device state S, the helpers $, fmt, sfmt, baseLayout, PL,
-   makeModel, stationary, levels and get_a_c are in index.html. */
-'use strict';
-const METAL='#e3b04b';
+/* coated_wire_page.js -- what only the coated wire page has: the material controls and the section "CPR and material"
+   The physics is in coated_wire.js and cpr_coated_wire.js.
+   Python versions: code/graph5_coated_cpr.py, graph6_coated_shape.py, graph7_coated_depth.py, table2_coated_device.py */
+"use strict";
 
-// ------------------------------------------------------------------ materials
-// Only what Vodolazov et al., arXiv:1803.01169, used: the bilayers NbN/Al, NbN/Ag and MoN/Ag, their resistivities (in microohm cm)
-// and their range of thicknesses (in nm; Section III and Appendix B).
-const CW_SC={
-  nbn:{name:'NbN', rhoS:300, Tc0:9,   xi:6.5, note:'ρ<sub>S</sub> = 300 µΩ·cm (films: 260 to 380 at 10 K), T<sub>c0</sub> = 9 K, ξ<sub>c</sub> = 6.5 nm'},
-  mon:{name:'MoN', rhoS:200, Tc0:7.5, xi:6.4, note:'ρ<sub>S</sub> = 200 µΩ·cm at 10 K, T<sub>c0</sub> = 7.5 K, ξ<sub>c</sub> = 6.4 nm'}
-};
-const CW_ME={
-  ag:{name:'silver',    rhoN:1.5, dMax:30, note:'ρ<sub>N</sub> = 1.5 µΩ·cm (90 nm film, room temperature), 2 to 30 nm thick'},
-  al:{name:'aluminium', rhoN:2.9, dMax:25, note:'ρ<sub>N</sub> = 2.9 µΩ·cm (70 nm film, room temperature), 2 to 25 nm thick'}
-};
-const CW_DS=[11,19];                                        // superconductor thickness, nm
-const cwCap=(s)=>s.charAt(0).toUpperCase()+s.slice(1);
-const cwName=()=>`${CW_SC[S.cw.sc].name} + ${S.cw.dN>0?CW_ME[S.cw.me].name:'no metal'}, ρS/ρN = ${+(S.cw.rhoS/S.cw.rhoN).toPrecision(3)}`;
+let solved_bare = null;              // the same superconductor without the metal
+let drawn_cpr = "";                  // the wire that the three CPR graphs show now, so that they are not drawn again for nothing
 
-// the material values follow from the two names; the paper made no MoN/Al bilayer
-function cwPick(){
-  const c=S.cw; if(c.sc==='mon') c.me='ag';
-  const s=CW_SC[c.sc], m=CW_ME[c.me];
-  Object.assign(c,{rhoS:s.rhoS, Tc0:s.Tc0, xi:s.xi, rhoN:m.rhoN, dS:Math.min(CW_DS[1],Math.max(CW_DS[0],c.dS)), dN:Math.min(m.dMax,Math.max(0,c.dN))});
-}
 
-// the four numbers the equations need
-function cwRatios(){
-  const c=S.cw, lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const raw={dS:c.dS/c.xi, dN:c.dN/c.xi, r:c.rhoS/c.rhoN, T:c.T/c.Tc0};
-  const use={dS:lim(raw.dS,0.5,8), dN:lim(raw.dN,0,8), r:lim(raw.r,1,1000), T:lim(raw.T,0.002,0.95)};
-  if(use.dN>0 && use.dN<0.05) use.dN=0.05;
-  return {raw,use};
-}
-function solveCw(){ S.cwr=CoatedWire.coatedWire(cwRatios().use); S.cwBare=CoatedWire.coatedWire(Object.assign({},cwRatios().use,{dN:0,r:1})); }
-
-// ------------------------------------------------------------------ field limits
-// The largest wire phase at field b is G(b) = max |2 pi b (x_i - mean x) + c_i|. It is lowest at b0 (b0 = 0 without vortices) and it grows on both sides.
-// lim is the field above b0 where G reaches the critical phase; ok is false when no field b >= 0 keeps every wire below it.
-function cwField(phic){
-  if(phic==null) phic=S.phi0/Math.sqrt(3)*(S.cwr&&S.cwr.ok?S.cwr.ratioPhi:1);
-  const N=S.N, m=S.x.reduce((p,v)=>p+v,0)/N, X=S.x.map(v=>2*Math.PI*(v-m)), c=get_a_c(N,S.x,0,S.n).c.slice(1);
-  const big=Math.max(...X.map(Math.abs)), cBig=Math.max(...c.map(Math.abs)), G=(b)=>Math.max(...X.map((v,i)=>Math.abs(b*v+c[i])));
-  const vortices=S.n.some(v=>v!==0); let b0=0;
-  if(vortices){ let p=-2*cBig/big, q=-p; for(let k=0;k<90;k++){ const u=p+0.382*(q-p), v=p+0.618*(q-p); if(G(u)<G(v)) q=v; else p=u; } b0=(p+q)/2; }
-  let lim=null; if(G(b0)<phic){ let p=b0, q=(phic+cBig)/big+1e-9; for(let k=0;k<60;k++){ const u=(p+q)/2; if(G(u)<phic) p=u; else q=u; } lim=(p+q)/2; }
-  const ok=lim!=null&&lim>0;
-  return {b0,lim:ok?lim:null,ok,reversed:lim!=null&&!ok,phic,G,vortices,db:phic/big};
-}
-const cwBmax=()=>{ const f=cwField(); return Math.max(0.05, Math.max(0,f.b0)+1.3*f.db); };
-function setB(b){ S.b=+b.toFixed(3); $('inB').value=S.b; $('rgB').value=S.b; }
-function cwSafeB(){ const f=cwField(); return f.vortices?Math.max(0,f.b0):0.5*f.db; }      // half the limit, or the field that balances the vortices best
-const cwTooFar=()=>{ const f=cwField(); return f.ok&&f.G(S.b)>f.phic; };
-function cwFieldSlider(){
-  const r=$('rgB');
-  if(S.cpr==='cw'){ const m=cwBmax(); r.step=m<2?0.001:0.01; r.max=m.toFixed(2); $('inB').step=m<2?0.01:0.05; } else { r.max=8; r.step=0.01; $('inB').step=0.05; }
-  r.value=S.b;
-}
-
-// ------------------------------------------------------------------ switching the CPR
-function setCpr(c){
-  const was=S.cpr; S.cpr=c;
-  document.querySelectorAll('#segCPR button').forEach(e=>e.classList.toggle('on',e.dataset.c===c));
-  $('plbox').style.display=c==='pl'?'block':'none'; $('cwbox').style.display=c==='cw'?'block':'none'; $('cwConst').style.display=c==='cw'?'block':'none';
-  if(c==='cw' && was!=='cw'){
-    solveCw(); S.cwOldB=S.b;
-    if(S.cwr.ok && cwTooFar()){ const b=cwSafeB(); S.cwAutoB=+b.toFixed(3); setB(b); toast(`b set to ${S.cwAutoB}: the coated wire has a smaller critical phase, so it needs a smaller field`); }
-  } else if(c!=='cw' && was==='cw'){
-    if(S.cwAutoB!=null && S.b===S.cwAutoB) setB(S.cwOldB);
-    S.cwAutoB=null;
+// ---------------------------------------------------------------------------
+// the material controls
+function start_coated_page() {
+  let html = "";
+  for (const key in superconductors) {
+    html = html + '<option value="' + key + '">' + superconductors[key].name + "</option>";
   }
-  cwFieldSlider(); update();
-}
-
-// ------------------------------------------------------------------ controls
-let cwTimer=null;
-function cwChanged(){ clearTimeout(cwTimer); cwTimer=setTimeout(()=>{ cwFill(); solveCw(); cwFieldSlider(); update(); },60); }
-function cwFill(){
-  const c=S.cw, {raw,use}=cwRatios();
-  $('cwSC').value=c.sc; $('cwME').value=c.me;
-  for(const [id,k] of [['cwDS','dS'],['cwDN','dN'],['cwT','T']]) if(document.activeElement!==$(id)||+$(id).value!==c[k]) $(id).value=c[k];
-  $('cwME').querySelector('[value=al]').disabled=c.sc==='mon';
-  $('cwDNr').max=$('cwDN').max=CW_ME[c.me].dMax; $('cwDNr').value=c.dN;
-  const f=(v)=>+v.toPrecision(3);
-  $('cwRatios').innerHTML=`<b>What the equations use</b><br>ρ<sub>S</sub>/ρ<sub>N</sub> = <span class="mono">${f(use.r)}</span> &nbsp; T/T<sub>c0</sub> = <span class="mono">${f(use.T)}</span><br>d<sub>S</sub>/ξ<sub>c</sub> = <span class="mono">${f(use.dS)}</span> &nbsp; d<sub>N</sub>/ξ<sub>c</sub> = <span class="mono">${f(use.dN)}</span>`;
-  const out=[]; for(const [k,n] of [['r','ρ<sub>S</sub>/ρ<sub>N</sub>'],['dS','d<sub>S</sub>/ξ<sub>c</sub>'],['dN','d<sub>N</sub>/ξ<sub>c</sub>'],['T','T/T<sub>c0</sub>']]) if(Math.abs(raw[k]-use[k])>1e-9 && !(k==='T'&&raw.T<0.002)) out.push(`${n} = ${f(raw[k])} is outside the range of this page, so ${f(use[k])} is used.`);
-  $('cwMsg').innerHTML=[`<b>${CW_SC[c.sc].name}</b>: ${CW_SC[c.sc].note}.`, c.dN>0?`<b>${cwCap(CW_ME[c.me].name)}</b>: ${CW_ME[c.me].note}.`:'', c.sc==='mon'?'The paper made no MoN and aluminium bilayer, so MoN comes with silver only.':'', ...out].filter(Boolean).join('<br>');
-}
-function initCw(){
-  $('cwSC').innerHTML=Object.entries(CW_SC).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
-  $('cwME').innerHTML=Object.entries(CW_ME).map(([k,v])=>`<option value="${k}">${cwCap(v.name)}</option>`).join('');
-  $('cwSC').onchange=()=>{ S.cw.sc=$('cwSC').value; cwPick(); cwChanged(); };
-  $('cwME').onchange=()=>{ S.cw.me=$('cwME').value; cwPick(); cwChanged(); };
-  const num=(id,k)=>{ $(id).onchange=()=>{ const v=parseFloat($(id).value); if(isFinite(v)) S.cw[k]=Math.max(0,v); cwPick(); $(id).value=S.cw[k]; cwChanged(); }; };
-  num('cwDS','dS'); num('cwDN','dN'); num('cwT','T');
-  $('cwDNr').oninput=()=>{ S.cw.dN=+$('cwDNr').value; $('cwDN').value=S.cw.dN; cwChanged(); };
-  const preset=(T)=>{ S.cw={sc:'nbn',me:'ag',dS:13,dN:6.5,T}; cwPick(); solveCw(); if(cwTooFar()){ setB(cwSafeB()); S.cwAutoB=S.b; } cwChanged(); };
-  $('cwCold').onclick=()=>preset(0.02); $('cwFig2').onclick=()=>preset(1.8);
-  $('wellNote').addEventListener('click',e=>{ if(e.target.id==='btnSafeB'){ setB(cwSafeB()); update(); } });
-  cwFill();
-}
-
-// ------------------------------------------------------------------ the shape against our two formulas
-const pwShape=(x,m)=>((2*m+1)*x-Math.pow(x,2*m+1))/(2*m);       // 2m+1 CPR divided by its own peak; the constant a drops out; m = 1 is Likharev
-function shapeInfo(w){
-  if(w.info) return w.info;
-  const f=(w.fun||(w.fun=CoatedWire.makeF(w.seg))).F, xs=[]; for(let k=1;k<=100;k++) xs.push(k/100); const ys=xs.map(f);
-  const miss=(m)=>{ let e=0; xs.forEach((x,i)=>{ e=Math.max(e,Math.abs(ys[i]-pwShape(x,m))); }); return e; };
-  let best=1, be=miss(1); for(let m=0.05;m<=8.001;m+=0.05){ const e=miss(m); if(e<be){ be=e; best=m; } }
-  let a=Math.max(0.01,best-0.05), b=best+0.05; for(let it=0;it<30;it++){ const c=a+0.382*(b-a), d=a+0.618*(b-a); if(miss(c)<miss(d)) b=d; else a=c; } best=(a+b)/2;
-  return w.info={lik:miss(1), m2:miss(2), best, bestMiss:miss(best)};
-}
-const pct=(v)=>v<0.0005?'less than 0.05%':(100*v).toFixed(v<0.01?2:1)+'%';
-const I0uA=()=>S.E0*1e9*4*Math.PI*1.602176634e-19*1e6;
-const texNum=(v)=>{ if(v>=1e-3&&v<1e4) return String(+v.toPrecision(4)); const e=Math.floor(Math.log10(v)); return `${(v/10**e).toFixed(3)}\\times10^{${e}}`; };
-
-// ------------------------------------------------------------------ notes under the potential
-function cwWellNote(mdl,sp){
-  if(mdl.dead) return `<div class="note"><b>No superconductivity.</b> With this much metal the wire is no longer superconducting at this temperature. Use less metal, a thicker superconductor or a lower temperature.</div>`;
-  const f=cwField(), pc=mdl.phic.toFixed(2), none=f.reversed?`These vortices need a field in the opposite direction, around b = ${f.b0.toFixed(2)}. Reverse the signs of the vortices to use a positive field.`:`With these vortices no field keeps every wire below its critical phase, ${pc}. Change the vortex numbers, or use a longer wire (larger φ₀).`;
-  if(!sp.ok) return `<div class="note"><b>No well at this field.</b> ${f.ok?`The critical phase of one coated wire is ${pc}, and the first wire reaches it at b = ${f.lim.toFixed(3)}. <button class="btn" id="btnSafeB">${f.vortices?`Set b to ${cwSafeB().toFixed(3)}, where the vortices are best balanced`:'Set b to half of that'}</button>`:none}</div>`;
-  let big=0; mdl.s.forEach(s=>{ big=Math.max(big,Math.abs(sp.min+s)/mdl.phic); });
-  if(big>1) return `<div class="note"><b>Past the critical phase.</b> At the bottom of the well one wire has ${big.toFixed(2)} times its critical phase. A real wire would have switched, so do not use this setting. ${f.ok?`Keep b below ${f.lim.toFixed(3)}.`:none}</div>`;
-  return `<div class="note info">At the bottom of the well every wire is below its critical phase: the largest wire phase is ${(100*big).toFixed(0)}% of φ<sub>c</sub>.${f.ok?` The first wire reaches φ<sub>c</sub> at b = ${f.lim.toFixed(3)}.`:''}</div>`;
-}
-
-// ------------------------------------------------------------------ the CPR card in the explorer
-let cwKey='';
-function renderCw(mdl,sp,lev){
-  const card=$('cwCard'); if(S.cpr!=='cw'){ card.style.display='none'; return; }
-  const first=card.style.display==='none'; card.style.display='block';
-  const w=S.cwr, u=cwRatios().use, b=S.cwBare;
-  $('cwCase').textContent=cwName();
-  const dead=!w.ok; ['cwStats','cwVerdict','cwLimits','cwTable','cwTableNote','cwChecks'].forEach(id=>{ if(dead) $(id).innerHTML=''; });
-  ['plotCwFull','plotCwShape','plotCwProf'].forEach(id=>$(id).parentElement.style.visibility=dead?'hidden':'visible');
-  if(dead){ $('cwVerdict').innerHTML=cwWellNote(mdl,sp); cwKey=''; return; }
-  const key=JSON.stringify([u,S.phi0,S.E0,S.m,S.cw.xi]);
-  if(key!==cwKey||first){ cwKey=key; drawCwCpr(mdl,w,b,u); }
-  drawCwTable(mdl,sp,lev,w,b);
-  drawCwLimits(mdl,sp,w,b,u);
-}
-function cprTraces(w,b,u,color,name,dash){
-  const f=w.fun||(w.fun=CoatedWire.makeF(w.seg)), x=[], y=[]; for(let k=0;k<=80;k++){ x.push(w.qc*k/80); y.push(w.ratioI*f.F(k/80)); }
-  const c=w.whole||(w.whole=CoatedWire.wholeCurve(Object.assign({},u,{JcS:b.JcS}))), x2=[w.qc], y2=[w.ratioI]; c.q.forEach((q,i)=>{ if(q>w.qc){ x2.push(q); y2.push(c.y[i]); } });
-  return [{x,y,mode:'lines',line:{color,width:3,dash:dash||'solid'},name,legendgroup:name},{x:x2,y:y2,mode:'lines',line:{color,width:1.6,dash:'dot'},name:'past the peak',legendgroup:name,showlegend:false}];
-}
-function drawCwCpr(mdl,w,b,u){
-  const inf=shapeInfo(w), tiles=[
-    ['critical phase φ<sub>c</sub>',`${mdl.phic.toFixed(2)}`,`${(S.phi0/Math.sqrt(3)).toFixed(2)} without metal`],
-    ['critical current of one wire',`${(mdl.kI*I0uA()).toFixed(3)} µA`,`${(I0uA()*2/(3*Math.sqrt(3))).toFixed(3)} µA without metal`],
-    ['difference from Likharev shape',pct(inf.lik),'largest gap, in units of the peak'],
-    ['closest 2m+1 shape',`m = ${inf.best.toFixed(2)}`,`largest gap ${pct(inf.bestMiss)}`]];
-  $('cwStats').innerHTML=tiles.map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="k">${s}</div></div>`).join('');
-  // the CPR on the axes of Fig. 2
-  const tr=[], bareTr=cprTraces(b,b,Object.assign({},u,{dN:0,r:1}),'#16325c','superconductor alone');
-  const own=cprTraces(w,b,u,C2,'coated wire'); if(u.dN>0) tr.push(...own);
-  tr.push(...bareTr, {x:[w.qc],y:[w.ratioI],mode:'markers',marker:{size:10,color:'#fff',line:{color:u.dN>0?C2:'#16325c',width:2.5}},name:'first peak: φ<sub>c</sub>, I<sub>c</sub>'});
-  let l=baseLayout('The CPR of one wire','phase per length, q ξ<sub>c</sub>','current / critical current without metal'); l.xaxis.range=[0,1.1]; l.yaxis.rangemode='tozero'; l.legend.y=-0.24;
-  Plotly.react('plotCwFull',tr,l,PL);
-  // the shape
-  const m=S.m===1?2:S.m, xs=[]; for(let k=0;k<=100;k++) xs.push(k/100);
-  const mk=xs.filter((_,i)=>i%5===0);
-  l=baseLayout('The shape against our two formulas','phase / critical phase','current / critical current'); l.xaxis.range=[0,1.03]; l.yaxis.range=[0,1.06]; l.legend.y=-0.24;
-  Plotly.react('plotCwShape',[
-    {x:xs,y:xs.map(x=>pwShape(x,1)),mode:'lines',line:{color:'#1b1d22',width:2},name:'Likharev (m = 1)'},
-    {x:xs,y:xs.map(x=>pwShape(x,m)),mode:'lines',line:{color:C3,width:2,dash:'dash'},name:`2m+1, m = ${m}`},
-    {x:mk,y:mk.map(w.fun.F),mode:'markers',marker:{size:8,color:C2,line:{color:'#fff',width:1}},name:u.dN>0?'coated wire':'superconductor alone'}],l,PL);
-  // what it means, in words
-  const eff=mdl.phi0, E0e=S.E0*w.ratioI, c=w.whole, i2=c.q.reduce((p,q,i)=>q>w.qc*1.3&&c.y[i]>p?c.y[i]:p,0);
-  let h=u.dN>0?`The metal changes the critical phase by a factor of <b>${w.ratioPhi.toFixed(3)}</b> and the critical current by a factor of <b>${w.ratioI.toFixed(3)}</b>. `:'There is no metal on the wire, so this is the CPR of the superconductor alone. ';
-  if(inf.lik<0.02) h+=`The shape is the Likharev shape to within ${pct(inf.lik)}. So this wire behaves like a Likharev wire with new constants: choosing <b>Likharev cubic</b> with φ₀ = ${eff.toFixed(3)} and ħI₀/2e = ${E0e.toFixed(1)} GHz gives nearly the same device.`;
-  else h+=`The shape is <b>not</b> the Likharev shape: the gap reaches ${pct(inf.lik)} of the critical current. ${inf.best<0.95?'The current rises faster at small phase and then bends over earlier.':'The current stays closer to a straight line and bends over later.'} The closest 2m+1 curve has m = ${inf.best.toFixed(2)} and still misses by ${pct(inf.bestMiss)}.`;
-  if(u.dN>0 && i2>w.ratioI*1.001) h+=` After the first peak the superconductor alone carries up to ${i2.toFixed(2)}, more than the peak itself, so the largest current of this wire is not the φ<sub>c</sub> used here.`;
-  $('cwVerdict').innerHTML=`<div class="note info" style="margin-top:12px">${h}</div>`;
-  // where the current flows
-  const xi=S.cw.xi, p0=CoatedWire.profile(u,0.02*w.qc), p1=CoatedWire.profile(u,w.qc), pb=CoatedWire.profile(Object.assign({},u,{dN:0,r:1}),0.01), n0=pb.cur[0];
-  w.shareN=p0.shareN; w.shareNc=p1.shareN;
-  l=baseLayout('Where the current flows inside the wire','depth [nm]','current per phase (no metal = 1)'); l.legend.y=-0.27;
-  const dSn=u.dS*xi, tot=(u.dS+u.dN)*xi;
-  l.xaxis.range=[0,tot]; l.yaxis.rangemode='tozero';
-  l.shapes=[{type:'rect',xref:'x',yref:'paper',x0:0,x1:dSn,y0:0,y1:1,fillcolor:'#16325c',opacity:0.08,line:{width:0}},{type:'rect',xref:'x',yref:'paper',x0:dSn,x1:tot,y0:0,y1:1,fillcolor:METAL,opacity:0.22,line:{width:0}}];
-  l.annotations=[{x:dSn/2,y:0.97,yref:'paper',text:'superconductor',showarrow:false,font:{size:12,color:'#16325c'}}]; if(u.dN>0) l.annotations.push({x:dSn+u.dN*xi/2,y:0.97,yref:'paper',text:'metal',showarrow:false,font:{size:12,color:'#7a5514'}});
-  const mx=Math.max(...p0.cur)/n0; l.yaxis.range=[0,1.22*mx];
-  Plotly.react('plotCwProf',[
-    {x:p0.x.map(v=>v*xi),y:p0.cur.map(v=>v/n0),mode:'lines',line:{color:C1,width:2.6},name:`small phase: ${(100*p0.shareN).toFixed(0)}% in the metal`},
-    {x:p1.x.map(v=>v*xi),y:p1.cur.map(v=>v/n0),mode:'lines',line:{color:C2,width:2.6,dash:'dash'},name:`at the peak: ${(100*p1.shareN).toFixed(0)}% in the metal`}],l,PL);
-}
-function drawCwTable(mdl,sp,lev,w,b){
-  const row=(m,s,l)=>{ const o={phic:m.phic, ic:m.kI*I0uA()}; if(s.ok&&l&&l.E.length>=2){ o.f=l.E[1]-l.E[0]; o.bar=l.hBar; } if(o.f&&l.E.length>=3&&l.E[2]<l.hBar){ o.al=((l.E[2]-l.E[1])-o.f)*1e3; o.alL=o.al*CoatedWire.finiteLength(m.phic); o.ar=o.al/o.f/10; } return o; };
-  const mb=makeModel(Object.assign({},S,{cwr:b}),S.x,S.n,S.b), sb=stationary(mb), lb=sb.ok?levels(mb,S,sb,5):null;
-  const B=row(mb,sb,lb), A=row(mdl,sp,lev), limA=cwField(mdl.phic).lim, limB=cwField(mb.phic).lim; A.lim=limA; B.lim=limB;
-  const R=[['critical phase φ<sub>c</sub>','phic',3],['critical current of one wire [µA]','ic',4],['qubit frequency E₀₁ [GHz]','f',3],['anharmonicity α [MHz]','al',3],['α with the wire length [MHz]','alL',3],['α/E₀₁ [%]','ar',4],['lower barrier [GHz]','bar',0],['field b where the first wire reaches φ<sub>c</sub>','lim',3]];
-  $('cwTable').innerHTML='<tr><th>quantity</th><th>without metal</th><th>with metal</th><th>ratio</th></tr>'+R.map(([n,k,d])=>{ const p=B[k], q=A[k], z=(v)=>v==null?'—':v.toFixed(d); return `<tr><td style="font-family:var(--sans)">${n}</td><td>${z(p)}</td><td><b>${z(q)}</b></td><td>${p==null||q==null||!p?'—':(q/p).toPrecision(3)}</td></tr>`; }).join('');
-  $('cwTableNote').innerHTML=`Both columns use the same N, positions, field b = ${S.b} and vortices. “Without metal” is the same superconductor solved with d<sub>N</sub> = 0. “With the wire length” is the Ginzburg&ndash;Landau correction worked out in the <a href="#derivation" class="cwdoc">coated wire derivation</a>.`;
-}
-function drawCwLimits(mdl,sp,w,b,u){
-  const L=S.phi0/Math.sqrt(3)/b.qc, ff=CoatedWire.finiteLength(mdl.phic), li=[];
-  li.push(`<b>Wire length.</b> φ₀ = ${+S.phi0.toFixed(3)} means a wire ${L.toFixed(1)} ξ<sub>c</sub> = ${(L*S.cw.xi).toFixed(0)} nm long. The formula φ = qL is exact only when φ<sub>c</sub> is much larger than 1, and here φ<sub>c</sub> = ${mdl.phic.toFixed(2)}. ${ff<0.8?`That is short: expect the real anharmonicity to be about ${(100*ff).toFixed(0)}% of the computed one. A longer wire (larger φ₀) makes the model better.`:`That changes the anharmonicity by about ${(100*(1-ff)).toFixed(0)}%.`}`);
-  if(u.dN>0){
-    li.push('<b>Loss in the metal.</b> Energy lost in the normal metal is not in this model. It can shorten the life of a qubit, so it has to be estimated separately.');
-    if(S.cw.me==='al' && S.cw.T<1.2) li.push('<b>Aluminium</b> is itself a superconductor below about 1.2 K. The equations treat the layer as a normal metal, so this combination is outside the model at this temperature.');
+  get("sc_box").innerHTML = html;
+  html = "";
+  for (const key in metals) {
+    const name = metals[key].name;
+    html = html + '<option value="' + key + '">' + name[0].toUpperCase() + name.slice(1) + "</option>";
   }
-  $('cwLimits').innerHTML=`<div class="note" style="margin-top:12px">${li.map(t=>`<div style="margin:3px 0">${t}</div>`).join('')}</div>`;
-  if(!S.cwChecked){ S.cwChecked=true; setTimeout(cwSelfCheck,30); }
+  get("metal_box").innerHTML = html;
+
+  get("sc_box").addEventListener("change", function () { settings.coat.sc = get("sc_box").value; material_changed(); });
+  get("metal_box").addEventListener("change", function () { settings.coat.metal = get("metal_box").value; material_changed(); });
+  const boxes = [["dS_box", "d_S"], ["dN_box", "d_N"], ["T_box", "T"]];
+  for (let k = 0; k < boxes.length; k++) {
+    const box = get(boxes[k][0]);
+    const name = boxes[k][1];
+    box.addEventListener("change", function () {
+      const value = parseFloat(box.value);
+      if (isFinite(value)) {
+        settings.coat[name] = value;
+      }
+      material_changed();
+    });
+  }
+  let timer = null;
+  get("dN_slider").addEventListener("input", function () {
+    settings.coat.d_N = Number(get("dN_slider").value);
+    get("dN_box").value = settings.coat.d_N;
+    clearTimeout(timer);
+    timer = setTimeout(material_changed, 60);          // the equations take a moment, so wait until the slider rests
+  });
+  get("cold_button").addEventListener("click", function () { set_material(0.02); });
+  get("fig2_button").addEventListener("click", function () { set_material(1.8); });
+
+  // coming from another CPR, or with no b in the link: a coated wire needs a smaller field
+  const link = new URLSearchParams(location.search);
+  const wire = make_wire();
+  if (!wire.dead) {
+    const field = get_field_limit(settings.x, settings.n, wire.crip);
+    if (!link.has("b")) {
+      settings.b_before = settings.b;
+      settings.b = Number(field.b_safe.toFixed(3));
+      settings.b_lowered_to = settings.b;
+    } else if (link.has("from") && field.limit !== null && field.get_biggest(settings.b) > wire.crip) {
+      settings.b_before = settings.b;
+      settings.b = Number(field.b_safe.toFixed(3));
+      settings.b_lowered_to = settings.b;
+      show_message("b is now " + settings.b + ". The coated wire has a smaller critical phase, so it needs a smaller field.");
+    }
+  }
+  fill_material_controls();
 }
-// three wires solved by the separate Python program code/Coated_Wire_CPR.py: q_c, I_c/I_c(bare), starting slope k1, cubic coefficient k3
-const CW_REF=[
-  [2,1,200,0.2, 0.06735,0.89376,1.7256,-0.9923],
-  [2,1,100,0.02, 0.09474,1.04676,1.4912,-0.4961],
-  [2,2,50,0.1, 0.10625,0.51883,1.7592,-1.0499]
+
+function material_changed() {
+  check_material(settings.coat);
+  fill_material_controls();
+  update();
+}
+
+// the two buttons: NbN with silver, cold or at the temperature of Fig. 2
+function set_material(T) {
+  settings.coat = { sc: "nbn", metal: "ag", d_S: 13, d_N: 6.5, T: T };
+  const wire = make_wire();
+  const field = get_field_limit(settings.x, settings.n, wire.crip);
+  if (field.limit !== null && field.get_biggest(settings.b) > wire.crip) {
+    set_b(field.b_safe);
+  }
+  material_changed();
+}
+
+function fill_material_controls() {
+  const coat = settings.coat;
+  const sc = superconductors[coat.sc];
+  const metal = metals[coat.metal];
+  get("sc_box").value = coat.sc;
+  get("metal_box").value = coat.metal;
+  get("metal_box").querySelector("[value=al]").disabled = coat.sc === "mon";
+  get("dS_box").value = coat.d_S;
+  get("dN_box").value = coat.d_N;
+  get("dN_box").max = metal.thickest;
+  get("dN_slider").max = metal.thickest;
+  get("dN_slider").value = coat.d_N;
+  get("T_box").value = coat.T;
+
+  // the slider of b only goes a little past the largest field that makes sense
+  const field = get_field_limit(settings.x, settings.n, make_wire().crip);
+  if (field.b_max < 2) {
+    get("b_slider").step = 0.001;
+    get("b_box").step = 0.01;
+  } else {
+    get("b_slider").step = 0.01;
+    get("b_box").step = 0.05;
+  }
+  get("b_slider").max = field.b_max.toFixed(2);
+  show_b();
+
+  // the four numbers of the equations
+  const numbers = get_four_numbers(coat);
+  const raw = numbers.raw;
+  const use = numbers.use;
+  function short(value) {
+    return Number(value.toPrecision(3));
+  }
+  let html = "<p>ρ<sub>S</sub>/ρ<sub>N</sub> = " + short(use.r) + "<br>T/T<sub>c0</sub> = " + short(use.T) + "<br>d<sub>S</sub>/ξ<sub>c</sub> = " + short(use.dS) + "<br>d<sub>N</sub>/ξ<sub>c</sub> = " + short(use.dN) + "</p>";
+  html = html + "<p>" + sc.name + ": " + sc.note + ".</p>";
+  if (coat.d_N > 0) {
+    html = html + "<p>" + metal.name[0].toUpperCase() + metal.name.slice(1) + ": " + metal.note + ".</p>";
+  }
+  html = html + "<p>Only the materials of the paper are offered (Vodolazov et al., <a href=\"https://arxiv.org/abs/1803.01169\">arXiv:1803.01169</a>).</p>";
+  get("material_note").innerHTML = html;
+
+  let warning = "";
+  if (coat.sc === "mon") {
+    warning = warning + "The paper made no MoN and aluminium bilayer, so MoN comes with silver only. ";
+  }
+  const names = [["r", "ρ<sub>S</sub>/ρ<sub>N</sub>"], ["dS", "d<sub>S</sub>/ξ<sub>c</sub>"], ["dN", "d<sub>N</sub>/ξ<sub>c</sub>"], ["T", "T/T<sub>c0</sub>"]];
+  for (let k = 0; k < names.length; k++) {
+    const key = names[k][0];
+    if (key === "T" && raw.T < 0.002) {
+      continue;                      // that cold, nothing changes any more
+    }
+    if (Math.abs(raw[key] - use[key]) > 1e-9) {
+      warning = warning + names[k][1] + " = " + short(raw[key]) + " is outside the range of this page, so " + short(use[key]) + " is used. ";
+    }
+  }
+  get("material_warning").innerHTML = warning;
+}
+
+function get_material_name() {
+  const coat = settings.coat;
+  let metal = metals[coat.metal].name;
+  if (!(coat.d_N > 0)) {
+    metal = "no metal";
+  }
+  const ratio = superconductors[coat.sc].rho_S / metals[coat.metal].rho_N;
+  return superconductors[coat.sc].name + " + " + metal + ", ρ<sub>S</sub>/ρ<sub>N</sub> = " + Number(ratio.toPrecision(3));
+}
+
+
+// ---------------------------------------------------------------------------
+// is this field allowed for a coated wire?
+function write_coated_well_note(id) {
+  const wire = now.wire;
+  const well = now.well;
+  let html = "";
+
+  if (wire.dead) {
+    html = '<div class="note warn"><b>No superconductivity.</b> With this much metal the wire is no longer superconducting at this temperature. Use less metal, a thicker superconductor or a lower temperature.</div>';
+    get(id).innerHTML = html;
+    return;
+  }
+
+  const field = get_field_limit(settings.x, settings.n, wire.crip);
+  let no_field = "With these vortices no field keeps every wire below its critical phase, " + wire.crip.toFixed(2) + ". Change the vortex numbers, or use a longer wire (larger φ₀).";
+  if (field.reversed) {
+    no_field = "These vortices need a field in the opposite direction, around b = " + field.b_best.toFixed(2) + ". Reverse the signs of the vortices to use a positive field.";
+  }
+
+  if (well === null) {
+    html = '<div class="note warn"><b>No well at this field.</b> ';
+    if (field.limit !== null) {
+      let button_text = "Set b to half of that";
+      if (field.has_vortices) {
+        button_text = "Set b to " + field.b_safe.toFixed(3) + ", where the vortices are best balanced";
+      }
+      html = html + "The critical phase of one coated wire is " + wire.crip.toFixed(2) + ", and the first wire reaches it at b = " + field.limit.toFixed(3) + '. <button class="button" type="button">' + button_text + "</button>";
+    } else {
+      html = html + no_field;
+    }
+    get(id).innerHTML = html + "</div>";
+    const button = get(id).querySelector("button");
+    if (button !== null) {
+      button.addEventListener("click", function () { set_b(field.b_safe); update(); });
+    }
+    return;
+  }
+
+  // the largest phase of a wire at the bottom of the well, compared to the critical phase
+  let biggest = 0;
+  for (let i = 1; i <= now.device.N; i++) {
+    biggest = Math.max(biggest, Math.abs(well.min + now.device.z[i]) / wire.crip);
+  }
+  if (biggest > 1) {
+    html = '<div class="note warn"><b>Past the critical phase.</b> At the bottom of the well one wire has ' + biggest.toFixed(2) + " times its critical phase. A real wire would have switched, so do not use this setting. ";
+    if (field.limit !== null) {
+      html = html + "Keep b below " + field.limit.toFixed(3) + ".</div>";
+    } else {
+      html = html + no_field + "</div>";
+    }
+  } else {
+    html = '<div class="note">At the bottom of the well every wire is below its critical phase: the largest wire phase is ' + (100 * biggest).toFixed(0) + "% of φ<sub>c</sub>.";
+    if (field.limit !== null) {
+      html = html + " The first wire reaches φ<sub>c</sub> at b = " + field.limit.toFixed(3) + ".";
+    }
+    html = html + "</div>";
+  }
+  get(id).innerHTML = html;
+}
+
+
+// ---------------------------------------------------------------------------
+// section "CPR and material"
+function forget_cpr_graphs() {
+  drawn_cpr = "";
+}
+
+function draw_cpr_section() {
+  get("material_name").innerHTML = get_material_name();
+  write_coated_well_note("dead_note");
+  get("cpr_results").hidden = now.wire.dead;
+  if (now.wire.dead) {
+    drawn_cpr = "";
+    return;
+  }
+
+  const use = get_four_numbers(settings.coat).use;
+  solved_bare = solve_coated_wire(use.dS, 0, 1, use.T);
+  const key = [use.dS, use.dN, use.r, use.T, settings.phi0, settings.E0, settings.m].join(" ");
+  if (key !== drawn_cpr) {
+    drawn_cpr = key;
+    draw_cpr_graph(use);
+    draw_shape_graph(use);
+    draw_depth_graph(use);
+    write_cpr_facts(use);
+  }
+  write_metal_table();
+  write_cpr_limits(use);
+  if (get("cpr_check").innerHTML === "") {
+    get("cpr_check").textContent = "Checking the solver…";
+    setTimeout(write_cpr_check, 30);
+  }
+}
+
+// I0 in microamp, from  E0 = hbar I0 / 2e  in GHz
+function get_I0_microamp() {
+  return settings.E0 * 1e9 * 4 * pi * 1.602176634e-19 * 1e6;
+}
+
+// the 2m+1 CPR divided by its own peak. The constant a drops out, and m = 1 is Likharev
+function get_power_shape(X, m) {
+  return ((2 * m + 1) * X - X ** (2 * m + 1)) / (2 * m);
+}
+
+// largest gap between the shape of this wire and the 2m+1 shape
+function get_shape_gap(solved, m) {
+  let gap = 0;
+  for (let k = 1; k <= 100; k++) {
+    gap = Math.max(gap, Math.abs(solved.curve.F(k / 100) - get_power_shape(k / 100, m)));
+  }
+  return gap;
+}
+
+// compare the shape with Likharev, and find the m of the closest 2m+1 curve
+function get_shape(solved) {
+  if (solved.shape) {
+    return solved.shape;
+  }
+  let best_m = 1;
+  let best_gap = get_shape_gap(solved, 1);
+  for (let m = 0.05; m <= 8.001; m = m + 0.05) {
+    const gap = get_shape_gap(solved, m);
+    if (gap < best_gap) {
+      best_gap = gap;
+      best_m = m;
+    }
+  }
+  // look closer around the best one
+  let low = Math.max(0.01, best_m - 0.05);
+  let high = best_m + 0.05;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const m1 = low + 0.382 * (high - low);
+    const m2 = low + 0.618 * (high - low);
+    if (get_shape_gap(solved, m1) < get_shape_gap(solved, m2)) {
+      high = m2;
+    } else {
+      low = m1;
+    }
+  }
+  best_m = (low + high) / 2;
+  solved.shape = { likharev_gap: get_shape_gap(solved, 1), best_m: best_m, best_gap: get_shape_gap(solved, best_m) };
+  return solved.shape;
+}
+
+function show_gap(gap) {
+  if (gap < 0.0005) {
+    return "less than 0.05%";
+  }
+  if (gap < 0.01) {
+    return (100 * gap).toFixed(2) + "%";
+  }
+  return (100 * gap).toFixed(1) + "%";
+}
+
+
+// graph 5 -- the CPR on the axes of Fig. 2:  solid up to the first peak, dotted after it
+function get_cpr_traces(solved, dS, dN, r, T, color, name) {
+  const q_list = [];
+  const J_list = [];
+  for (let k = 0; k <= 80; k++) {
+    q_list.push(solved.qc * k / 80);
+    J_list.push(solved.ratio_I * solved.curve.F(k / 80));
+  }
+  if (!solved.whole_curve) {
+    solved.whole_curve = get_whole_curve(dS, dN, r, T, solved.Jc_bare);
+  }
+  const q_after = [solved.qc];
+  const J_after = [solved.ratio_I];
+  for (let k = 0; k < solved.whole_curve.q_list.length; k++) {
+    if (solved.whole_curve.q_list[k] > solved.qc) {
+      q_after.push(solved.whole_curve.q_list[k]);
+      J_after.push(solved.whole_curve.J_list[k]);
+    }
+  }
+  return [
+    { x: q_list, y: J_list, mode: "lines", line: { color: color, width: 3.4 }, name: name, legendgroup: name },
+    { x: q_after, y: J_after, mode: "lines", line: { color: color, width: 2, dash: "dot" }, name: "past the peak", legendgroup: name, showlegend: false }
+  ];
+}
+
+function draw_cpr_graph(use) {
+  const solved = now.wire.solved;
+  const accent = get_color("accent");
+  const silver = get_color("silver");
+  let traces = get_cpr_traces(solved_bare, use.dS, 0, 1, use.T, silver, "superconductor alone");
+  let color = silver;
+  if (use.dN > 0) {
+    traces = traces.concat(get_cpr_traces(solved, use.dS, use.dN, use.r, use.T, accent, "coated wire"));
+    color = accent;
+  }
+  traces.push({ x: [solved.qc], y: [solved.ratio_I], mode: "markers", marker: { size: 11, color: get_color("panel"), line: { color: color, width: 2.8 } }, name: "first peak" });
+  const layout = get_layout("phase per length, q ξ<sub>c</sub>", "current (peak without metal = 1)");
+  layout.xaxis.range = [0, 1.1];
+  layout.yaxis.rangemode = "tozero";
+  Plotly.react("plot_cpr", traces, layout, plot_options);
+}
+
+// graph 6 -- the shape against our two formulas
+function draw_shape_graph(use) {
+  let m = settings.m;
+  if (m === 1) {
+    m = 2;                           // m = 1 would be the Likharev curve again
+  }
+  const X_list = [];
+  const likharev_list = [];
+  const power_list = [];
+  const X_points = [];
+  const F_points = [];
+  for (let k = 0; k <= 100; k++) {
+    X_list.push(k / 100);
+    likharev_list.push(get_power_shape(k / 100, 1));
+    power_list.push(get_power_shape(k / 100, m));
+    if (k % 5 === 0) {
+      X_points.push(k / 100);
+      F_points.push(now.wire.solved.curve.F(k / 100));
+    }
+  }
+  let name = "coated wire";
+  if (!(use.dN > 0)) {
+    name = "superconductor alone";
+  }
+  const layout = get_layout("phase / critical phase", "current / critical current");
+  layout.xaxis.range = [0, 1.03];
+  layout.yaxis.range = [0, 1.06];
+  Plotly.react("plot_shape", [
+    { x: X_list, y: likharev_list, mode: "lines", line: { color: get_color("blue"), width: 2.6 }, name: "Likharev (m = 1)" },
+    { x: X_list, y: power_list, mode: "lines", line: { color: get_color("violet"), width: 2.6, dash: "dash" }, name: "2m+1, m = " + m },
+    { x: X_points, y: F_points, mode: "markers", marker: { size: 9, color: get_color("accent") }, name: name }
+  ], layout, plot_options);
+}
+
+// graph 7 -- where the current flows inside the wire
+function draw_depth_graph(use) {
+  const solved = now.wire.solved;
+  const xi_c = superconductors[settings.coat.sc].xi_c;
+  const small = get_depth_profile(use.dS, use.dN, use.r, use.T, 0.02 * solved.qc);
+  const peak = get_depth_profile(use.dS, use.dN, use.r, use.T, solved.qc);
+  const bare = get_depth_profile(use.dS, 0, 1, use.T, 0.01).strength_list[0];
+
+  const small_x = [];
+  const small_y = [];
+  const peak_y = [];
+  let highest = 0;
+  for (let k = 0; k < small.depth_list.length; k++) {
+    small_x.push(small.depth_list[k] * xi_c);
+    small_y.push(small.strength_list[k] / bare);
+    peak_y.push(peak.strength_list[k] / bare);
+    highest = Math.max(highest, small.strength_list[k] / bare);
+  }
+
+  const dS = use.dS * xi_c;
+  const total = (use.dS + use.dN) * xi_c;
+  const layout = get_layout("depth [nm]", "current per phase (no metal = 1)");
+  layout.xaxis.range = [0, total];
+  layout.yaxis.range = [0, 1.22 * highest];
+  layout.shapes = [
+    { type: "rect", x0: 0, x1: dS, yref: "paper", y0: 0, y1: 1, fillcolor: get_color("silver"), opacity: 0.12, line: { width: 0 }, layer: "below" },
+    { type: "rect", x0: dS, x1: total, yref: "paper", y0: 0, y1: 1, fillcolor: get_color("gold"), opacity: 0.2, line: { width: 0 }, layer: "below" }
+  ];
+  layout.annotations = [{ x: dS / 2, y: 0.97, yref: "paper", text: "superconductor", showarrow: false, font: { size: 13 } }];
+  if (use.dN > 0) {
+    layout.annotations.push({ x: (dS + total) / 2, y: 0.97, yref: "paper", text: "metal", showarrow: false, font: { size: 13 } });
+  }
+  Plotly.react("plot_depth", [
+    { x: small_x, y: small_y, mode: "lines", line: { color: get_color("up"), width: 3 }, name: "small phase: " + (100 * small.share_in_metal).toFixed(0) + "% in the metal" },
+    { x: small_x, y: peak_y, mode: "lines", line: { color: get_color("down"), width: 3, dash: "dash" }, name: "at the peak: " + (100 * peak.share_in_metal).toFixed(0) + "% in the metal" }
+  ], layout, plot_options);
+}
+
+
+// the four facts at the top, and what they mean in words
+function write_cpr_facts(use) {
+  const wire = now.wire;
+  const solved = wire.solved;
+  const shape = get_shape(solved);
+  const I0 = get_I0_microamp();
+  get("cpr_facts").innerHTML =
+    "<div><span>critical phase φ<sub>c</sub></span><b>" + wire.crip.toFixed(2) + "</b><small>" + (settings.phi0 / Math.sqrt(3)).toFixed(2) + " without metal</small></div>" +
+    "<div><span>critical current of one wire</span><b>" + (wire.cric * I0).toFixed(3) + " µA</b><small>" + (2 / (3 * Math.sqrt(3)) * I0).toFixed(3) + " µA without metal</small></div>" +
+    "<div><span>difference from Likharev shape</span><b>" + show_gap(shape.likharev_gap) + "</b><small>largest gap, in units of the peak</small></div>" +
+    "<div><span>closest 2m+1 shape</span><b>m = " + shape.best_m.toFixed(2) + "</b><small>largest gap " + show_gap(shape.best_gap) + "</small></div>";
+
+  let words = "";
+  if (use.dN > 0) {
+    words = "The metal changes the critical phase by a factor of <b>" + solved.ratio_phi.toFixed(3) + "</b> and the critical current by a factor of <b>" + solved.ratio_I.toFixed(3) + "</b>. ";
+  } else {
+    words = "There is no metal on the wire, so this is the CPR of the superconductor alone. ";
+  }
+  if (shape.likharev_gap < 0.02) {
+    words = words + "The shape is the Likharev shape to within " + show_gap(shape.likharev_gap) + ". So this wire behaves like a Likharev wire with new constants: the Likharev page with φ₀ = " + wire.phi_scale.toFixed(3) + " and ħI₀/2e = " + (settings.E0 * solved.ratio_I).toFixed(1) + " GHz gives nearly the same device.";
+  } else {
+    words = words + "The shape is <b>not</b> the Likharev shape: the gap reaches " + show_gap(shape.likharev_gap) + " of the critical current. ";
+    if (shape.best_m < 0.95) {
+      words = words + "The current rises faster at small phase and then bends over earlier. ";
+    } else {
+      words = words + "The current stays closer to a straight line and bends over later. ";
+    }
+    words = words + "The closest 2m+1 curve has m = " + shape.best_m.toFixed(2) + " and still misses by " + show_gap(shape.best_gap) + ".";
+  }
+
+  // is there a second, higher peak after the first one?
+  let second_peak = 0;
+  for (let k = 0; k < solved.whole_curve.q_list.length; k++) {
+    if (solved.whole_curve.q_list[k] > solved.qc * 1.3) {
+      second_peak = Math.max(second_peak, solved.whole_curve.J_list[k]);
+    }
+  }
+  if (use.dN > 0 && second_peak > solved.ratio_I * 1.001) {
+    words = words + " After the first peak the superconductor alone carries up to " + second_peak.toFixed(2) + ", more than the peak itself, so the largest current of this wire is not the φ<sub>c</sub> used here.";
+  }
+  get("cpr_words").innerHTML = '<div class="note">' + words + ' <a href="' + ROOT + 'derivations/#cw_cpr">How it is derived</a></div>';
+}
+
+
+// table 2 -- the same device without and with the metal
+function get_metal_column(wire) {
+  const device = make_device(settings.x, settings.n, settings.b, wire);
+  const well = get_well(device);
+  const levels = get_levels(device, well, settings.Ec, settings.E0, 5);
+  const column = { crip: wire.crip, cric: wire.cric * get_I0_microamp(), limit: get_field_limit(settings.x, settings.n, wire.crip).limit };
+  if (levels !== null && levels.E.length >= 2) {
+    column.E01 = levels.E01;
+    column.barrier = levels.barrier;
+  }
+  if (levels !== null && levels.valid && levels.E[2] < levels.barrier) {
+    column.alpha = levels.alpha * 1e3;
+    column.alpha_length = column.alpha * get_finite_length_factor(wire.crip);
+    column.alpha_r = levels.alpha_r;
+  }
+  return column;
+}
+
+function write_metal_table() {
+  const use = get_four_numbers(settings.coat).use;
+  const without = get_metal_column(coated_wire(settings.phi0, use.dS, 0, 1, use.T));
+  const with_metal = get_metal_column(now.wire);
+  const rows = [
+    ["critical phase φ<sub>c</sub>", "crip", 3],
+    ["critical current of one wire [µA]", "cric", 4],
+    ["qubit frequency E₀₁ [GHz]", "E01", 3],
+    ["anharmonicity α [MHz]", "alpha", 3],
+    ["α with the wire length [MHz]", "alpha_length", 3],
+    ["α/E₀₁ [%]", "alpha_r", 4],
+    ["lower barrier [GHz]", "barrier", 0],
+    ["b where the first wire reaches φ<sub>c</sub>", "limit", 3]
+  ];
+  let html = "<tr><th>quantity</th><th>without</th><th>with</th><th>ratio</th></tr>";
+  for (let k = 0; k < rows.length; k++) {
+    const p = without[rows[k][1]];
+    const q = with_metal[rows[k][1]];
+    const has_p = p !== undefined && p !== null;
+    const has_q = q !== undefined && q !== null;
+    let ratio = "—";
+    if (has_p && has_q && p !== 0) {
+      ratio = (q / p).toPrecision(3);
+    }
+    html = html + '<tr><td class="words">' + rows[k][0] + "</td><td>" + (has_p ? p.toFixed(rows[k][2]) : "—") + "</td><td>" + (has_q ? q.toFixed(rows[k][2]) : "—") + "</td><td>" + ratio + "</td></tr>";
+  }
+  get("metal_table").innerHTML = html;
+  get("metal_table_note").innerHTML = "Both columns use the same N, positions, field b = " + settings.b + " and vortices. “Without” is the same superconductor solved with d<sub>N</sub> = 0. “With the wire length” is the Ginzburg–Landau correction worked out in the <a href=\"" + ROOT + "derivations/#cw_cpr\">coated wire derivation</a>.";
+}
+
+
+// what this model leaves out
+function write_cpr_limits(use) {
+  const crip = now.wire.crip;
+  const length = settings.phi0 / Math.sqrt(3) / solved_bare.qc;          // length of the wire in xi_c
+  const factor = get_finite_length_factor(crip);
+  let html = "<p><b>Wire length.</b> φ₀ = " + Number(settings.phi0.toFixed(3)) + " means a wire " + length.toFixed(1) + " ξ<sub>c</sub> = " + (length * superconductors[settings.coat.sc].xi_c).toFixed(0) + " nm long. The formula φ = qL is exact only when φ<sub>c</sub> is much larger than 1, and here φ<sub>c</sub> = " + crip.toFixed(2) + ". ";
+  if (factor < 0.8) {
+    html = html + "That is short: expect the real anharmonicity to be about " + (100 * factor).toFixed(0) + "% of the computed one. A longer wire (larger φ₀) makes the model better.</p>";
+  } else {
+    html = html + "That changes the anharmonicity by about " + (100 * (1 - factor)).toFixed(0) + "%.</p>";
+  }
+  if (use.dN > 0) {
+    html = html + "<p><b>Loss in the metal.</b> Energy lost in the normal metal is not in this model. It can shorten the life of a qubit, so it has to be estimated separately.</p>";
+    if (settings.coat.metal === "al" && settings.coat.T < 1.2) {
+      html = html + "<p><b>Aluminium</b> is itself a superconductor below about 1.2 K. The equations treat the layer as a normal metal, so this combination is outside the model at this temperature.</p>";
+    }
+  }
+  get("cpr_limits").innerHTML = '<div class="note warn"><b>What this model leaves out</b>' + html + "</div>";
+}
+
+
+// three wires solved by the separate Python program code/Coated_Wire_CPR.py:   dS, dN, ratio, T, then qc, Ic/Ic without metal, k1, k3
+const python_wires = [
+  [2, 1, 200, 0.2, 0.06735, 0.89376, 1.7256, -0.9923],
+  [2, 1, 100, 0.02, 0.09474, 1.04676, 1.4912, -0.4961],
+  [2, 2, 50, 0.1, 0.10625, 0.51883, 1.7592, -1.0499]
 ];
-function cwSelfCheck(){
-  let worst=0;
-  for(const [dS,dN,r,T,qc,ic,k1,k3] of CW_REF){ const o=CoatedWire.coatedWire({dS,dN,r,T}); worst=Math.max(worst,Math.abs(o.qc/qc-1),Math.abs(o.ratioI/ic-1),Math.abs(o.k1/k1-1),Math.abs(o.k3/k3-1)); }
-  // U must be the integral of I
-  const m=LAST.mdl; let dU=0; if(m&&m.kind==='cw'&&!m.dead) for(const t of [-1.3,-0.6,0.2,0.9,1.5]){ const p=t*m.phic, h=1e-4*m.phic; dU=Math.max(dU,Math.abs((m.U(p+h)-m.U(p-h))/(2*h)-m.I(p))/m.kI); }
-  const ok=worst<0.01&&dU<1e-5;
-  $('cwChecks').innerHTML=`Self-check of the coated wire: against a separate Python solution of ${CW_REF.length} wires the largest difference is ${(100*worst).toFixed(2)}%, and dU/dφ equals I(φ) to ${dU.toExponential(1)} ${ok?'<span class="pill ok">passed</span>':'<span class="pill no">check</span>'}`;
-  window.__cwcheck={worst,dU,ok};
+function write_cpr_check() {
+  let worst = 0;
+  for (let k = 0; k < python_wires.length; k++) {
+    const p = python_wires[k];
+    const solved = solve_coated_wire(p[0], p[1], p[2], p[3]);
+    const numbers = [solved.qc, solved.ratio_I, solved.k1, solved.k3];
+    for (let j = 0; j < 4; j++) {
+      worst = Math.max(worst, Math.abs(numbers[j] / p[4 + j] - 1));
+    }
+  }
+
+  // the slope of U has to be I
+  let slope_gap = 0;
+  if (!now.wire.dead) {
+    const X_list = [-1.3, -0.6, 0.2, 0.9, 1.5];
+    const h = 1e-4 * now.wire.crip;
+    for (let k = 0; k < X_list.length; k++) {
+      const phi = X_list[k] * now.wire.crip;
+      const slope = (get_U(phi + h, now.device) - get_U(phi - h, now.device)) / (2 * h);
+      slope_gap = Math.max(slope_gap, Math.abs(slope - get_I(phi, now.device)) / now.wire.cric);
+    }
+  }
+  get("cpr_check").innerHTML = "This page checks its solver: against a separate Python solution of " + python_wires.length + " wires the largest difference is " + (100 * worst).toFixed(2) + "%, and dU/dφ equals I(φ) to " + slope_gap.toExponential(1) + " " + get_check_tag(worst < 0.01 && slope_gap < 1e-5);
 }
