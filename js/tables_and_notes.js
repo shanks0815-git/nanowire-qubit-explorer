@@ -103,7 +103,7 @@ function write_well_note(device, well) {
     html = '<div class="note warn"><b>No well.</b> The current I(φ) has only one zero, so U(φ) has no local minimum. ' +
       "For the Likharev CPR a well needs A &gt; 0 and |R| &lt; (2A/3)√(A/3D). A smaller b usually brings the well back.</div>";
   } else if (device.wire.cpr === "likharev" && Math.abs(device.R) < 1e-12) {
-    html = '<div class="note"><b>R = 0.</b> The well is centred at φ = 0 and the two barriers are equal. This happens for mirror-symmetric positions with a mirror-symmetric vortex pattern, n<sub>k</sub> = n<sub>N−k</sub>.</div>';
+    html = '<div class="note"><b>R = 0:</b> the well is centred and both barriers are equal.<details class="more"><summary>When does this happen?</summary><p>For mirror-symmetric positions with a mirror-symmetric vortex pattern, n<sub>k</sub> = n<sub>N−k</sub>.</p></details></div>';
   }
   get("well_note").innerHTML = html;
 }
@@ -226,10 +226,10 @@ function write_alpha_note(device, well, levels, Ec) {
   if (unbound) {
     verdict = "Level 2 is above the barrier, so this gap is a resonance and not a bound level. Read α with care.";
   } else if (Math.abs(levels.alpha_r) >= alpha_target) {
-    verdict = "At or past the " + alpha_target + "% working target.";
+    verdict = "Reaches the " + alpha_target + "% target";
     kind = "good";
   } else {
-    verdict = "Below the " + alpha_target + "% target. The ladder is almost evenly spaced, so a pulse on 0→1 would also drive 1→2.";
+    verdict = "Below the " + alpha_target + "% target";
   }
   get("alpha_verdict").innerHTML = '<div class="note"><b>α<sub>r</sub> = α/E₀₁ = ' + show_signed(levels.alpha_r, 4) + '%</b> &nbsp;<span class="tag ' + kind + '">' + verdict + "</span></div>";
 
@@ -264,7 +264,7 @@ function write_alpha_note(device, well, levels, Ec) {
   const old = document.querySelector("#alpha_note details");
   const open = old !== null && old.open ? " open" : "";
   get("alpha_note").innerHTML = shallow + '<details class="more"' + open + "><summary>What α<sub>r</sub> means, and where it comes from</summary>" +
-    "<p>α = E₁₂ − E₀₁ = " + show_signed(alpha, 3) + " MHz. α<sub>r</sub> decides whether the two lowest levels can be addressed on their own: it is the fraction by which the second rung of the ladder differs from the first. The project notes take about " + alpha_target + "% as the working target for driving 0→1 without leaking into level 2.</p>" + estimate + "</details>";
+    "<p>α = E₁₂ − E₀₁ = " + show_signed(alpha, 3) + " MHz. α<sub>r</sub> decides whether the two lowest levels can be addressed on their own: it is the fraction by which the second rung of the ladder differs from the first. The project notes take about " + alpha_target + "% as the working target for driving 0→1 without leaking into level 2. Below that the ladder is almost evenly spaced, so a pulse on 0→1 would also drive 1→2.</p>" + estimate + "</details>";
 }
 
 
@@ -301,7 +301,7 @@ function write_current_table(device, well, phi_eval) {
     if (I < 0) {
       color = "down";
     }
-    html = html + "<tr><td>" + i + "</td><td>" + device.x[i - 1].toFixed(3) + "</td><td>" + show_signed(device.z[i], 4) + "</td><td>" + show_signed(phi_i, 4) + "</td><td>" + show_signed(parts.q, 5) + "</td><td>" + show_signed(parts.linear, 5) + "</td><td>" + show_signed(parts.rest, 5) + '</td><td class="' + color + '">' + show_signed(I, 6) + "</td></tr>";
+    html = html + "<tr><td>" + i + "</td><td>" + device.x[i - 1].toFixed(3) + "</td><td>" + show_signed(clean(device.z[i]), 4) + "</td><td>" + show_signed(clean(phi_i), 4) + "</td><td>" + show_signed(clean(parts.q), 5) + "</td><td>" + show_signed(clean(parts.linear), 5) + "</td><td>" + show_signed(clean(parts.rest), 5) + '</td><td class="' + color + '">' + show_signed(clean(I), 6) + "</td></tr>";
   }
   html = html + '<tr class="sum"><td>sum</td><td></td><td>' + show_signed(clean(sum_z), 4) + "</td><td></td><td></td><td>" + show_signed(clean(sum_linear), 5) + "</td><td>" + show_signed(clean(sum_rest), 5) + "</td><td>" + show_signed(clean(sum_I), 6) + "</td></tr>";
   get("current_table").innerHTML = html;
@@ -310,14 +310,14 @@ function write_current_table(device, well, phi_eval) {
   let words = "";
   if (well !== null) {
     if (Math.abs(phi_eval - well.min) < 1e-9) {
-      words = "<p><b>φ is at the bottom of the well,</b> so the total is zero: the wires carry equal and opposite circulating current and no net current flows through the device.</p>";
+      words = "<p><b>φ is at the bottom of the well,</b> so the total current is zero.</p>";
     } else {
       words = "<p><b>φ is " + show_signed(phi_eval - well.min, 4) + " away from the bottom of the well,</b> so a net current of " + show_signed(sum_I, 5) + " I₀ flows.</p>";
     }
     const critical = get_device_critical_current(device, well);
-    words = words + "<p>Critical current of the whole device at this field: I<sub>c</sub><sup>+</sup>/I₀ = " + critical.cric_plus.toFixed(5) + " at φ = " + show_signed(critical.phi_plus, 3) + " and I<sub>c</sub><sup>−</sup>/I₀ = " + critical.cric_minus.toFixed(5) + " at φ = " + show_signed(critical.phi_minus, 3) + ".";
+    words = words + "<p>Critical current of the device: I<sub>c</sub><sup>+</sup>/I₀ = " + critical.cric_plus.toFixed(5) + " at φ = " + show_signed(critical.phi_plus, 3) + " and I<sub>c</sub><sup>−</sup>/I₀ = " + critical.cric_minus.toFixed(5) + " at φ = " + show_signed(critical.phi_minus, 3) + ".";
     if (Math.abs(critical.cric_plus - critical.cric_minus) > 1e-6 * Math.max(1, critical.cric_plus)) {
-      words = words + " They differ because the well is tilted, so the device carries more current one way than the other.";
+      words = words + " They differ because the well is tilted.";
     }
     words = words + "</p>";
     get("current_note").innerHTML = '<div class="note">' + words + "</div>";
@@ -444,5 +444,6 @@ function write_self_check() {
     worst = Math.max(worst, Math.abs(get_U(phi_list[k], device_1) - get_U(phi_list[k], device_2)));
   }
 
-  get("self_check").innerHTML = "This page checks its formulas against the closed forms: N = 2 Dayem result, N = 3 asymmetric with and without vortices, direct wire sums for N = 4 to 8, and 2m+1 at m = 1 against Likharev. Largest difference " + worst.toExponential(1) + " " + get_check_tag(worst < 1e-9);
+  get("self_check").innerHTML = "Formula check " + get_check_tag(worst < 1e-9) +
+    '<details class="more"><summary>What is checked</summary><p>The closed forms: N = 2 Dayem result, N = 3 asymmetric with and without vortices, direct wire sums for N = 4 to 8, and 2m+1 at m = 1 against Likharev. Largest difference ' + worst.toExponential(1) + ".</p></details>";
 }

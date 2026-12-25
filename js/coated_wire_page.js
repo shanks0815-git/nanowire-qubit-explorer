@@ -202,7 +202,7 @@ function write_coated_well_note(id) {
       html = html + no_field + "</div>";
     }
   } else {
-    html = '<div class="note">At the bottom of the well every wire is below its critical phase: the largest wire phase is ' + (100 * biggest).toFixed(0) + "% of φ<sub>c</sub>.";
+    html = '<div class="note">Every wire is below its critical phase: the largest is at ' + (100 * biggest).toFixed(0) + "% of φ<sub>c</sub>.";
     if (field.limit !== null) {
       html = html + " The first wire reaches φ<sub>c</sub> at b = " + field.limit.toFixed(3) + ".";
     }
@@ -433,6 +433,10 @@ function write_cpr_facts(use) {
     "<div><span>difference from Likharev shape</span><b>" + show_gap(shape.likharev_gap) + "</b><small>largest gap, in units of the peak</small></div>" +
     "<div><span>closest 2m+1 shape</span><b>m = " + shape.best_m.toFixed(2) + "</b><small>largest gap " + show_gap(shape.best_gap) + "</small></div>";
 
+  let short = "No metal on this wire.";
+  if (use.dN > 0) {
+    short = "The metal multiplies the critical phase by <b>" + solved.ratio_phi.toFixed(3) + "</b> and the critical current by <b>" + solved.ratio_I.toFixed(3) + "</b>.";
+  }
   let words = "";
   if (use.dN > 0) {
     words = "The metal changes the critical phase by a factor of <b>" + solved.ratio_phi.toFixed(3) + "</b> and the critical current by a factor of <b>" + solved.ratio_I.toFixed(3) + "</b>. ";
@@ -461,7 +465,7 @@ function write_cpr_facts(use) {
   if (use.dN > 0 && second_peak > solved.ratio_I * 1.001) {
     words = words + " After the first peak the superconductor alone carries up to " + second_peak.toFixed(2) + ", more than the peak itself, so the largest current of this wire is not the φ<sub>c</sub> used here.";
   }
-  get("cpr_words").innerHTML = '<div class="note">' + words + ' <a href="' + ROOT + 'derivations/#cw_cpr">How it is derived</a></div>';
+  get("cpr_words").innerHTML = '<div class="note">' + short + ' <a href="' + ROOT + 'derivations/#cw_cpr">Derivation</a><details class="more"><summary>Read more</summary><p>' + words + '</p></details></div>';
 }
 
 
@@ -531,7 +535,18 @@ function write_cpr_limits(use) {
       html = html + "<p><b>Aluminium</b> is itself a superconductor below about 1.2 K. The equations treat the layer as a normal metal, so this combination is outside the model at this temperature.</p>";
     }
   }
-  get("cpr_limits").innerHTML = '<div class="note warn"><b>What this model leaves out</b>' + html + "</div>";
+  // the short version is always visible, the rest opens with a click
+  let short = "<b>Not in this model:</b> loss in the metal";
+  if (!(use.dN > 0)) {
+    short = "<b>Wire length:</b> the formula φ = qL is for long wires";
+  }
+  if (factor < 0.8) {
+    short = short + ". This wire is short, so expect only about " + (100 * factor).toFixed(0) + "% of the computed α";
+  }
+  if (use.dN > 0 && settings.coat.metal === "al" && settings.coat.T < 1.2) {
+    short = short + ". Aluminium is itself a superconductor this cold, which is outside the model";
+  }
+  get("cpr_limits").innerHTML = '<div class="note warn">' + short + '.<details class="more"><summary>Read more</summary>' + html + "</details></div>";
 }
 
 
@@ -563,5 +578,6 @@ function write_cpr_check() {
       slope_gap = Math.max(slope_gap, Math.abs(slope - get_I(phi, now.device)) / now.wire.cric);
     }
   }
-  get("cpr_check").innerHTML = "This page checks its solver: against a separate Python solution of " + python_wires.length + " wires the largest difference is " + (100 * worst).toFixed(2) + "%, and dU/dφ equals I(φ) to " + slope_gap.toExponential(1) + " " + get_check_tag(worst < 0.01 && slope_gap < 1e-5);
+  get("cpr_check").innerHTML = "Solver check " + get_check_tag(worst < 0.01 && slope_gap < 1e-5) +
+    '<details class="more"><summary>What is checked</summary><p>Against a separate Python solution of ' + python_wires.length + " wires the largest difference is " + (100 * worst).toFixed(2) + "%, and dU/dφ equals I(φ) to " + slope_gap.toExponential(1) + ".</p></details>";
 }

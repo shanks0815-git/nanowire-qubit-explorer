@@ -92,8 +92,8 @@ function get_cpr_section_html() {
     <div id="cpr_results">
       <div class="block"><div class="facts" id="cpr_facts"></div></div>
       <div class="two">
-        <div class="block"><h3>The CPR of one wire</h3><div class="plot short" id="plot_cpr"></div><div class="small">Same axes as Fig. 2 of the paper. The qubit uses the solid part, up to the first peak. ${get_python_link("graph5_coated_cpr")}</div></div>
-        <div class="block"><h3>The shape against our two formulas</h3><div class="plot short" id="plot_shape"></div><div class="small">Every curve is divided by its own peak, so only the shape is compared. ${get_python_link("graph6_coated_shape")}</div></div>
+        <div class="block"><h3>The CPR of one wire</h3><div class="plot short" id="plot_cpr"></div><div class="small">Axes of Fig. 2 of the paper. The qubit uses the solid part. ${get_python_link("graph5_coated_cpr")}</div></div>
+        <div class="block"><h3>The shape against our two formulas</h3><div class="plot short" id="plot_shape"></div><div class="small">Each curve is divided by its own peak. ${get_python_link("graph6_coated_shape")}</div></div>
       </div>
       <div id="cpr_words"></div>
       <div class="two">
@@ -101,7 +101,7 @@ function get_cpr_section_html() {
         <div class="block"><h3>Where the current flows inside the wire</h3><div class="plot short" id="plot_depth"></div><div class="small">${get_python_link("graph7_coated_depth")}</div></div>
       </div>
       <div id="cpr_limits"></div>
-      <p class="small" id="cpr_check"></p>
+      <div class="small" id="cpr_check"></div>
     </div>
   </section>`;
 }
@@ -152,11 +152,11 @@ function get_numbers_section_html() {
   <section class="section" id="section_numbers">
     <div class="section-head"><h2>Wire-by-wire numbers</h2><span class="small">${get_python_link("table1_wire_numbers")}</span></div>
     <div class="two">
-      <div class="block"><h3>Phase and current of every wire</h3><div class="table-box"><table id="wire_table"></table></div><p class="small">Currents are taken at the bottom of the well.</p></div>
+      <div class="block"><h3>Phase and current of every wire</h3><div class="table-box"><table id="wire_table"></table></div><p class="small">At the bottom of the well.</p></div>
       ${ten_sums}
     </div>
     <details class="more"><summary>What a<sub>i</sub> and c<sub>i</sub> are</summary><p>φ<sub>i</sub> = φ + a<sub>i</sub> + c<sub>i</sub>, with a<sub>i</sub> = 2πb(x<sub>i</sub> − ΣX/N) and c<sub>i</sub> = 2π((1/N)Σ(N−p)n<sub>p</sub> − Σ<sub>j&lt;i</sub>n<sub>j</sub>).</p></details>
-    <p class="small" id="self_check"></p>
+    <div class="small" id="self_check" style="margin-top:12px"></div>
   </section>`;
 }
 

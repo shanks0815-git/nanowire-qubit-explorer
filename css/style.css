@@ -208,6 +208,7 @@ details.more { margin: 12px 0 0; font-size: 14.5px; color: var(--ink-2); }
 details.more > summary { cursor: pointer; color: var(--accent); font-weight: 500; }
 details.more > :not(summary) { max-width: 85ch; }
 details.more > .table-box { max-width: none; }
+.note details.more { margin-top: 6px; }
 details.more[open] > summary { margin-bottom: 8px; }
 .phase-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 .phase-row input[type=range] { flex: 1; min-width: 160px; }
