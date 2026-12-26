@@ -1,6 +1,5 @@
 /* derivations.js -- the page with the derivations: the list on the left, the open one on the right
-   The derivations that belong to the device you set on a CPR page are marked in the list.
-   The hybrid website has one derivation, cw_cpr, so it has no list. */
+   The derivations that belong to the device you set on a CPR page are marked in the list. */
 "use strict";
 
 let open_name = "";                  // the derivation that is open
@@ -65,9 +64,6 @@ function build_list(fitting) {
   let html = "";
   let group = "";
   for (const name in documents) {
-    if (documents[name].group === "Hybrid nanowire") {
-      continue;                      // this one is on the hybrid website
-    }
     if (documents[name].group !== group) {
       group = documents[name].group;
       html = html + "<h2>" + group + "</h2>";
@@ -166,23 +162,17 @@ async function show_pages(kind) {
 // start
 const device = load_device();
 let fitting = [];
-if (SITE === "many" && location.hash === "#cw_cpr") {
-  location.replace(ROOT + "hybrid/derivation/");          // old link
+if (location.hash === "#cw_cpr") {
+  location.replace("https://shanks0815-git.github.io/hybrid-nanowire-qubit/derivation/");          // old link
 }
-if (SITE === "hybrid") {
-  get("device_about").hidden = true;
-  get("document_list").hidden = true;
-  fitting = ["cw_cpr"];
-} else if (device !== null) {
+if (device !== null) {
   const answer = get_fitting(device);
   fitting = answer.list;
   get("device_about").innerHTML = answer.about;
 } else {
   get("device_about").hidden = true;
 }
-if (SITE === "many") {
-  build_list(fitting);
-}
+build_list(fitting);
 
 const view_buttons = document.querySelectorAll("#view_choice button");
 for (let k = 0; k < view_buttons.length; k++) {
@@ -202,7 +192,7 @@ get("copy_button").addEventListener("click", async function () {
 // the name of the derivation is at the end of the link, so every derivation has its own link
 function open_from_link() {
   const name = location.hash.slice(1);
-  if (SITE === "many" && documents[name]) {
+  if (documents[name]) {
     open_document(name);
   } else if (fitting.length > 0) {
     open_document(fitting[0]);

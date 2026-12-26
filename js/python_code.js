@@ -3,35 +3,19 @@
 "use strict";
 
 const code_on_github = "https://github.com/shanks0815-git/nanowire-qubit-explorer/blob/main/code/";
-const all_files = [
+const python_files = [
   { group: "Graphs of the device", file: "graph1_qubit_model", title: "Graph 1: qubit model", about: "The drawing at the top of every CPR page: the wires, the vortices and the current of every wire at the bottom of the well." },
   { group: "Graphs of the device", file: "graph2_potential", title: "Graph 2: potential U(φ) with its energy levels", about: "The full potential, the pure parabola, the barrier tops and the levels, in GHz above the bottom of the well." },
   { group: "Graphs of the device", file: "graph3_energy_levels", title: "Graph 3: energy levels vs b", about: "The table of levels for one field, then E₀₁ and the relative anharmonicity as b changes." },
   { group: "Graphs of the device", file: "graph4_wire_currents", title: "Graph 4: total current, wire by wire", about: "The current of every wire and their sum, and the critical current of the whole device." },
-  { group: "Graphs of the hybrid wire", file: "graph5_coated_cpr", title: "Graph 5: CPR of the hybrid wire", about: "The current-phase relation with and without the metal, on the axes of Fig. 2 of the paper." },
-  { group: "Graphs of the hybrid wire", file: "graph6_coated_shape", title: "Graph 6: shape against our two formulas", about: "The hybrid wire, the Likharev and the 2m+1 CPR, each divided by its own peak." },
-  { group: "Graphs of the hybrid wire", file: "graph7_coated_depth", title: "Graph 7: where the current flows", about: "The current at every depth of the wire, in the superconductor and in the metal." },
   { group: "Tables", file: "table1_wire_numbers", title: "Table 1: wire-by-wire numbers", about: "a, c and the current of every wire, and the ten sums that make A, D and R." },
-  { group: "Tables", file: "table2_coated_device", title: "Table 2: without and with the metal", about: "The same device made of plain and of hybrid wires." },
   { group: "Steps that every graph uses", file: "nanowire", title: "nanowire.py", about: "The phases of the wires, A, D, R, the three CPRs, U(φ), the well and the energy levels. Every graph file imports it." },
   { group: "Steps that every graph uses", file: "coated_wire", title: "coated_wire.py", about: "Solves the equations of the hybrid wire. Every graph file imports it." },
   { group: "Steps that every graph uses", file: "checks", title: "checks.py", about: "Seven short checks, against the handwritten derivations, perturbation theory and a second solution of the hybrid wire." }
 ];
 
-// the files about the metal are only on the hybrid website
-const python_files = [];
-for (let k = 0; k < all_files.length; k++) {
-  const about_metal = all_files[k].group === "Graphs of the hybrid wire" || all_files[k].file === "table2_coated_device";
-  if (SITE === "hybrid" || !about_metal) {
-    python_files.push(all_files[k]);
-  }
-}
-
 const device = load_device();        // the device set on a CPR page, or null
 let open_file = python_files[1];
-if (SITE === "hybrid") {
-  open_file = python_files[4];       // the CPR of the hybrid wire
-}
 let use_device = device !== null;    // write the device into step 1?
 let shown_text = "";
 const loaded = {};                   // files that were already read
@@ -239,10 +223,6 @@ async function show_file() {
   get("file_picture").hidden = !is_graph(name);
   if (is_graph(name)) {
     get("file_picture").innerHTML = '<img src="' + ROOT + "code/figures/" + name + '.png" alt="' + open_file.title + '">';
-    // on the hybrid website, the pictures of graphs 1 to 4 are still the ones of plain wires
-    if (SITE === "hybrid" && open_file.group === "Graphs of the device") {
-      get("file_picture").innerHTML += '<p class="small">Picture: three wires without metal. Run the code to draw your device.</p>';
-    }
   }
   try {
     const text = await get_text(name);

@@ -3,11 +3,7 @@
 "use strict";
 
 function get_python_link(file) {
-  let python_page = ROOT + "python/";
-  if (SITE === "hybrid") {
-    python_page = ROOT + "hybrid/python/";
-  }
-  return '<a href="' + python_page + '#' + file + '">Python code</a>';
+  return '<a href="' + ROOT + 'python/#' + file + '">Python code</a>';
 }
 
 // ---------------------------------------------------------------------------

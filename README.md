@@ -1,6 +1,6 @@
 # nanowire-qubit-explorer
 
-Two websites with simulations of the Dayem loop qubit made of nanowires. They share the code in `js/` and the look in `css/`.
+Simulations of the Dayem loop qubit with many nanowires. The hybrid nanowire has its own [website](https://shanks0815-git.github.io/hybrid-nanowire-qubit/) and [repository](https://github.com/shanks0815-git/hybrid-nanowire-qubit).
 
 **Many-Nanowire Qubit:** https://shanks0815-git.github.io/nanowire-qubit-explorer/
 
@@ -13,16 +13,7 @@ Two websites with simulations of the Dayem loop qubit made of nanowires. They sh
 | [`method/`](https://shanks0815-git.github.io/nanowire-qubit-explorer/method/) | the model and how it is solved |
 | [`versions/`](https://shanks0815-git.github.io/nanowire-qubit-explorer/versions/) | every version of the website, each with its own link |
 
-**Hybrid Nanowire Qubit:** https://shanks0815-git.github.io/nanowire-qubit-explorer/hybrid/
-
-| page | what is there |
-|---|---|
-| [`hybrid/`](https://shanks0815-git.github.io/nanowire-qubit-explorer/hybrid/) | the simulation: a superconductor with a metal layer, solved from the Usadel equations ([arXiv:1803.01169](https://arxiv.org/abs/1803.01169)) |
-| [`hybrid/derivation/`](https://shanks0815-git.github.io/nanowire-qubit-explorer/hybrid/derivation/) | its current-phase relation (CPR), step by step |
-| [`hybrid/python/`](https://shanks0815-git.github.io/nanowire-qubit-explorer/hybrid/python/) | the Python files, with the ones for the metal layer |
-| [`hybrid/method/`](https://shanks0815-git.github.io/nanowire-qubit-explorer/hybrid/method/) | the model and how it is solved |
-
-In the code the hybrid wire is called `coated_wire`. The old link `coated-wire/` opens the hybrid website.
+The old links `hybrid/` and `coated-wire/` open the hybrid website.
 
 ## Where is what in the code
 
@@ -38,7 +29,6 @@ The website is plain HTML, CSS and JavaScript. There is nothing to install or bu
 | `js/controls.js` | the settings, the controls on the left, the settings in the link |
 | `js/simulation.js` | runs a CPR page: settings, device, well, levels, then the open section |
 | `js/qubit_drawing.js`, `js/graphs.js`, `js/tables_and_notes.js` | the drawing, the graphs, the tables and explanations |
-| `js/coated_wire_page.js` | what only the hybrid page has |
 | `js/site.js` | what every page shares: the menu of each website, theme, small helpers |
 | `js/home.js`, `js/derivations.js`, `js/python_code.js`, `js/versions.js` | the other pages. The list of derivations is in `js/documents.js` |
 | `css/style.css` | the look. All colors are at the top |

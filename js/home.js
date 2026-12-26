@@ -4,7 +4,7 @@
 // links to the old one-page website had these names at the end. Send them to the new pages
 const old_links = {
   "#explore": "likharev/",
-  "#coated": "hybrid/",
+  "#coated": "https://shanks0815-git.github.io/hybrid-nanowire-qubit/",
   "#derivation": "derivations/",
   "#library": "derivations/",
   "#python": "python/",

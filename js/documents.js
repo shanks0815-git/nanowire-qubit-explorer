@@ -1,4 +1,4 @@
-/* documents.js -- the list of all derivations, in the order they were done. The last one is shown on the hybrid website
+/* documents.js -- the list of all derivations, in the order they were done
 
    title, file, about      what it is
    key                     the most important formulas (LaTeX)
@@ -107,14 +107,5 @@ const documents = {
     key: "\\[\\varphi_i=\\varphi+a_i+c_i,\\quad a_i=2\\pi b\\Big(x_i-\\frac1N\\sum_kx_k\\Big),\\quad c_i=2\\pi\\Big(\\frac1N\\sum_{p=1}^{N-1}(N-p)n_p-\\sum_{j=1}^{i-1}n_j\\Big)\\]\\[A=\\frac{N\\varphi_0^2-3\\sum_i(a_i+c_i)^2}{\\varphi_0^3},\\qquad D=\\frac{N}{\\varphi_0^3},\\qquad R=\\frac{\\sum_i(a_i+c_i)^3}{\\varphi_0^3}\\]\\[\\hat H=-4E_C\\,\\partial_\\varphi^2+\\frac{\\hbar I_0}{2e}\\Big(\\tfrac12A\\varphi^2-\\tfrac14D\\varphi^4-R\\varphi\\Big)\\]",
     handwritten: ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"],
     typed: ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg", "p-17.jpg", "p-18.jpg", "p-19.jpg", "p-20.jpg", "p-21.jpg", "p-22.jpg", "p-23.jpg", "p-24.jpg", "p-25.jpg"]
-  },
-  cw_cpr: {
-    group: "Hybrid nanowire",
-    title: "Hybrid nanowire: the CPR from the two materials",
-    file: "cw_cpr.tex",
-    about: "Superconductor with a normal metal layer: from the Usadel equations to the CPR, then into the N-wire Hamiltonian. All steps, figures, assumptions and checks.",
-    key: "Phase per length \\(q=\\Phi/L\\), then solve for \\(\\Theta(y)\\) and \\(\\Delta\\), and add up the current: \\[J(q)=\\frac{2\\pi k_BT}{e}\\,q\\int_0^{d_S+d_N}\\frac{1}{\\rho(y)}\\sum_{n\\ge0}\\sin^2\\Theta_n(y)\\,dy\\] \\[\\Phi_c=\\frac{\\varphi_0}{\\sqrt3}\\,\\frac{q_c}{q_{c,S}},\\qquad I_c=\\frac{2I_0}{3\\sqrt3}\\,\\frac{J_c}{J_{c,S}},\\qquad \\frac{I}{I_0}=\\sum_{i=1}^{N}\\frac{I_c}{I_0}\\,F\\Big(\\frac{\\varphi+a_i+c_i}{\\Phi_c}\\Big)\\]",
-    handwritten: [],
-    typed: ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg"]
   }
 };

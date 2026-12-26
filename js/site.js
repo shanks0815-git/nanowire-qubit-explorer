@@ -1,12 +1,9 @@
 /* site.js -- what every page shares: the top bar, the dark and light theme, the device that is remembered, small helpers
 
-   There are two websites in this repository. They share the code in js/ and the look in css/:
-     "many"    many nanowires, with the Likharev and the 2m+1 CPR       (the main folder)
-     "hybrid"  hybrid nanowires: a superconductor with a metal layer    (the folder hybrid/)
+   The hybrid nanowire has its own website: https://github.com/shanks0815-git/hybrid-nanowire-qubit
 
-   Every page sets these three before it loads this file:
+   Every page sets these two before it loads this file:
      ROOT = how to get to the main folder of the repository, for example "../"
-     SITE = "many" or "hybrid"
      PAGE = the name of the page, for example "likharev" */
 "use strict";
 
@@ -92,14 +89,14 @@ function draw_math(element) {
 // and so that switching to another CPR keeps the same wires. The two websites remember their own device
 function save_device(device) {
   try {
-    localStorage.setItem(SITE + "_device", JSON.stringify(device));
+    localStorage.setItem("many_device", JSON.stringify(device));
   } catch (error) {
     // private windows may not allow this. Then the pages just start with the first device
   }
 }
 function load_device() {
   try {
-    return JSON.parse(localStorage.getItem(SITE + "_device"));
+    return JSON.parse(localStorage.getItem("many_device"));
   } catch (error) {
     return null;
   }
@@ -142,10 +139,10 @@ function get_device_link(device) {
 
 // ---------------------------------------------------------------------------
 // top bar and bottom
-let site_name = "Many-Nanowire Qubit";
-let home = ROOT || "./";
-let other_site = '<a href="' + ROOT + 'hybrid/">Hybrid Nanowire Qubit</a>';
-let page_list = [
+const site_name = "Many-Nanowire Qubit";
+const home = ROOT || "./";
+const other_site = '<a href="https://shanks0815-git.github.io/hybrid-nanowire-qubit/">Hybrid Nanowire Qubit</a>';
+const page_list = [
   { page: "likharev", name: "Likharev", folder: "likharev/", kind: "cpr likharev" },
   { page: "power", name: "2m+1", folder: "power-law/", kind: "cpr power" },
   { page: "", name: "", folder: "", kind: "gap" },
@@ -155,22 +152,7 @@ let page_list = [
   { page: "versions", name: "Versions", folder: "versions/", kind: "" }
 ];
 // the drawing next to the name: three wires
-let logo_wires = '<path d="M7 7V23" stroke="var(--blue)" stroke-width="2.4"/><path d="M15 7V23" stroke="var(--violet)" stroke-width="2.4"/><path d="M23 7V23" stroke="var(--blue)" stroke-width="2.4"/>';
-
-if (SITE === "hybrid") {
-  site_name = "Hybrid Nanowire Qubit";
-  home = ROOT + "hybrid/";
-  other_site = '<a href="' + (ROOT || "./") + '">Many-Nanowire Qubit</a>';
-  page_list = [
-    { page: "coated", name: "Simulation", folder: "hybrid/", kind: "cpr coated" },
-    { page: "", name: "", folder: "", kind: "gap" },
-    { page: "derivations", name: "Derivation", folder: "hybrid/derivation/", kind: "" },
-    { page: "python", name: "Python code", folder: "hybrid/python/", kind: "" },
-    { page: "method", name: "Method", folder: "hybrid/method/", kind: "" }
-  ];
-  // two wires, each with a layer of metal
-  logo_wires = '<path d="M9 7V23M21 7V23" stroke="var(--silver)" stroke-width="2.6"/><path d="M12 7V23M24 7V23" stroke="var(--gold)" stroke-width="2.6"/>';
-}
+const logo_wires = '<path d="M7 7V23" stroke="var(--blue)" stroke-width="2.4"/><path d="M15 7V23" stroke="var(--violet)" stroke-width="2.4"/><path d="M23 7V23" stroke="var(--blue)" stroke-width="2.4"/>';
 
 const logo = '<svg viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke-linecap="round">' +
   '<path d="M3 6H27M3 24H27" stroke="var(--ink-3)" stroke-width="3.4"/>' + logo_wires + '</g></svg>';
@@ -213,7 +195,7 @@ function build_top() {
 // the links to the Likharev and 2m+1 pages take the device along
 function update_cpr_links() {
   const device = load_device();
-  if (device === null || PAGE === "home" || PAGE === "versions" || SITE === "hybrid") {
+  if (device === null || PAGE === "home" || PAGE === "versions") {
     return;
   }
   const links = document.querySelectorAll(".links .cpr");

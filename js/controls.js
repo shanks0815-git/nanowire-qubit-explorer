@@ -19,11 +19,6 @@ const settings = {
   phi_eval: 0,                       // the phase in the section "Wire currents"
   phi_at_bottom: true                // true: phi_eval follows the bottom of the well
 };
-if (SITE === "hybrid") {
-  settings.N = 2;                    // the hybrid website starts with two wires, like the Dayem loop qubit
-  settings.x = uniform(2);
-  settings.n = [0];
-}
 const asymmetric_b = 5.7;            // choosing Asymmetric from a larger b lowers b to this, where the well survives moving a wire
 
 
