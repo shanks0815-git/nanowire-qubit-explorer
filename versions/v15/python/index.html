@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python code · Nanowire Qubit</title>
+<meta name="description" content="The Python code of every graph on this website.">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/start_theme.js"></script>
+</head>
+<body>
+<header id="top"></header>
+
+<main>
+  <div class="title-row">
+    <div>
+      <h1>Python code</h1>
+    </div>
+  </div>
+  <div class="reader">
+    <nav class="list" id="file_list" aria-label="Python files"></nav>
+    <div>
+      <h2 id="file_title"></h2>
+      <p id="file_about"></p>
+      <p class="small"><span class="mono" id="file_name"></span> · <a id="file_github">open on GitHub</a></p>
+      <div class="tools">
+        <div class="choice" id="device_choice">
+          <button type="button" data-choice="device">Your device</button>
+          <button type="button" data-choice="start">Starting values</button>
+        </div>
+        <button class="button" id="copy_button" type="button">Copy this file</button>
+        <button class="button" id="cell_button" type="button">Copy as one notebook cell</button>
+        <button class="button" id="download_button" type="button">Download</button>
+      </div>
+      <details class="more"><summary>How to run it</summary>
+        <p>You need Python 3 with numpy, scipy and matplotlib. A graph file needs <span class="mono">nanowire.py</span> and <span class="mono">coated_wire.py</span> in the same folder. “Copy as one notebook cell” writes both of them into the code, so it runs on its own.</p>
+        <p>“Your device” writes the device that you set on a CPR page into step 1 of the file. The picture shows what the file draws for the starting values.</p>
+      </details>
+      <div class="python-picture" id="file_picture"></div>
+      <pre id="file_code" tabindex="0"></pre>
+    </div>
+  </div>
+</main>
+
+<footer id="bottom"></footer>
+
+<script>
+  const ROOT = "../";
+  const PAGE = "python";
+</script>
+<script src="../js/site.js"></script>
+<script src="../js/nanowire_model.js"></script>
+<script src="../js/coated_wire.js"></script>
+<script src="../js/cpr_coated_wire.js"></script>
+<script src="../js/python_code.js"></script>
+</body>
+</html>

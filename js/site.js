@@ -1,7 +1,12 @@
 /* site.js -- what every page shares: the top bar, the dark and light theme, the device that is remembered, small helpers
 
-   Every page sets these two before it loads this file:
-     ROOT = how to get to the main folder of this website, for example "../"
+   There are two websites in this repository. They share the code in js/ and the look in css/:
+     "many"    many nanowires, with the Likharev and the 2m+1 CPR       (the main folder)
+     "hybrid"  hybrid nanowires: a superconductor with a metal layer    (the folder hybrid/)
+
+   Every page sets these three before it loads this file:
+     ROOT = how to get to the main folder of the repository, for example "../"
+     SITE = "many" or "hybrid"
      PAGE = the name of the page, for example "likharev" */
 "use strict";
 
@@ -84,17 +89,17 @@ function draw_math(element) {
 
 // ---------------------------------------------------------------------------
 // the device is remembered, so that the Python code page and the derivations page know what you set,
-// and so that switching to another CPR keeps the same wires
+// and so that switching to another CPR keeps the same wires. The two websites remember their own device
 function save_device(device) {
   try {
-    localStorage.setItem("nanowire_device", JSON.stringify(device));
+    localStorage.setItem(SITE + "_device", JSON.stringify(device));
   } catch (error) {
     // private windows may not allow this. Then the pages just start with the first device
   }
 }
 function load_device() {
   try {
-    return JSON.parse(localStorage.getItem("nanowire_device"));
+    return JSON.parse(localStorage.getItem(SITE + "_device"));
   } catch (error) {
     return null;
   }
@@ -137,24 +142,41 @@ function get_device_link(device) {
 
 // ---------------------------------------------------------------------------
 // top bar and bottom
-const page_list = [
+let site_name = "Many-Nanowire Qubit";
+let home = ROOT || "./";
+let other_site = '<a href="' + ROOT + 'hybrid/">Hybrid Nanowire Qubit</a>';
+let page_list = [
   { page: "likharev", name: "Likharev", folder: "likharev/", kind: "cpr likharev" },
   { page: "power", name: "2m+1", folder: "power-law/", kind: "cpr power" },
-  { page: "coated", name: "Coated wire", folder: "coated-wire/", kind: "cpr coated" },
   { page: "", name: "", folder: "", kind: "gap" },
   { page: "derivations", name: "Derivations", folder: "derivations/", kind: "" },
   { page: "python", name: "Python code", folder: "python/", kind: "" },
   { page: "method", name: "Method", folder: "method/", kind: "" },
   { page: "versions", name: "Versions", folder: "versions/", kind: "" }
 ];
+// the drawing next to the name: three wires
+let logo_wires = '<path d="M7 7V23" stroke="var(--blue)" stroke-width="2.4"/><path d="M15 7V23" stroke="var(--violet)" stroke-width="2.4"/><path d="M23 7V23" stroke="var(--blue)" stroke-width="2.4"/>';
+
+if (SITE === "hybrid") {
+  site_name = "Hybrid Nanowire Qubit";
+  home = ROOT + "hybrid/";
+  other_site = '<a href="' + (ROOT || "./") + '">Many-Nanowire Qubit</a>';
+  page_list = [
+    { page: "coated", name: "Simulation", folder: "hybrid/", kind: "cpr coated" },
+    { page: "", name: "", folder: "", kind: "gap" },
+    { page: "derivations", name: "Derivation", folder: "hybrid/derivation/", kind: "" },
+    { page: "python", name: "Python code", folder: "hybrid/python/", kind: "" },
+    { page: "method", name: "Method", folder: "hybrid/method/", kind: "" }
+  ];
+  // two wires, each with a layer of metal
+  logo_wires = '<path d="M9 7V23M21 7V23" stroke="var(--silver)" stroke-width="2.6"/><path d="M12 7V23M24 7V23" stroke="var(--gold)" stroke-width="2.6"/>';
+}
 
 const logo = '<svg viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke-linecap="round">' +
-  '<path d="M3 6H27M3 24H27" stroke="var(--ink-3)" stroke-width="3.4"/>' +
-  '<path d="M7 7V23" stroke="var(--blue)" stroke-width="2.4"/><path d="M15 7V23" stroke="var(--violet)" stroke-width="2.4"/>' +
-  '<path d="M23 7V23" stroke="var(--gold)" stroke-width="2.4"/></g></svg>';
+  '<path d="M3 6H27M3 24H27" stroke="var(--ink-3)" stroke-width="3.4"/>' + logo_wires + '</g></svg>';
 
 function build_top() {
-  let html = '<div class="bar"><a class="brand" href="' + (ROOT || "./") + '" aria-label="Home">' + logo + '<span>Nanowire Qubit</span></a><nav class="links">';
+  let html = '<div class="bar"><a class="brand" href="' + home + '" aria-label="' + site_name + '">' + logo + '<span>' + site_name + '</span></a><nav class="links">';
   for (let k = 0; k < page_list.length; k++) {
     const p = page_list[k];
     if (p.kind === "gap") {
@@ -174,7 +196,7 @@ function build_top() {
   html = html + '</nav><button class="button" id="theme_button" type="button"></button></div>';
   get("top").innerHTML = html;
 
-  get("bottom").innerHTML = "<div>N-nanowire qubit project · Shashank Satish, with Cliff Sun and Prof. Alexey Bezryadin · Department of Physics, University of Illinois Urbana-Champaign</div>";
+  get("bottom").innerHTML = "<div><span>© 2026 Shashank Satish</span>" + other_site + "</div>";
   const message = document.createElement("div");
   message.id = "message";
   message.setAttribute("role", "status");
@@ -188,32 +210,19 @@ function build_top() {
   }
 }
 
-// the links to the three CPR pages take the device along
+// the links to the Likharev and 2m+1 pages take the device along
 function update_cpr_links() {
   const device = load_device();
-  if (device === null || PAGE === "home" || PAGE === "versions") {
+  if (device === null || PAGE === "home" || PAGE === "versions" || SITE === "hybrid") {
     return;
   }
   const links = document.querySelectorAll(".links .cpr");
   for (let k = 0; k < links.length; k++) {
-    const page = links[k].dataset.page;
-    const copy = Object.assign({}, device);
-    // the coated wire page may have lowered b by itself. The other two pages get the old b back
-    if (page !== "coated" && device.cpr === "coated" && device.b === device.b_lowered_to) {
-      copy.b = device.b_before;
-    }
     let extra = "";
-    if (page !== device.cpr) {
-      extra = "&from=" + device.cpr;
+    if (links[k].dataset.page === "power") {
+      extra = "&m=" + device.m + "&a=" + device.a;
     }
-    if (page === "power") {
-      extra = extra + "&m=" + device.m + "&a=" + device.a;
-    }
-    if (page === "coated") {
-      const c = device.coat;
-      extra = extra + "&sc=" + c.sc + "&metal=" + c.metal + "&dS=" + c.d_S + "&dN=" + c.d_N + "&T=" + c.T;
-    }
-    links[k].href = links[k].href.split("?")[0] + "?" + get_device_link(copy) + extra;
+    links[k].href = links[k].href.split("?")[0] + "?" + get_device_link(device) + extra;
   }
 }
 

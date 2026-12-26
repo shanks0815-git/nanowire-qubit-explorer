@@ -1,10 +1,10 @@
-/* home.js -- the first page: the drawing with three wires, one for each CPR, and a small CPR curve on every card */
+/* home.js -- the first page: the drawing with many wires, and a small CPR curve on every card */
 "use strict";
 
 // links to the old one-page website had these names at the end. Send them to the new pages
 const old_links = {
   "#explore": "likharev/",
-  "#coated": "coated-wire/",
+  "#coated": "hybrid/",
   "#derivation": "derivations/",
   "#library": "derivations/",
   "#python": "python/",
@@ -15,40 +15,56 @@ if (old_links[location.hash]) {
 }
 
 
-// two electrodes and three glowing wires. Click a wire to open its CPR
-function draw_hero() {
-  const wires = [
-    { x: 130, color: "var(--blue)", name: "Likharev", link: "likharev/" },
-    { x: 310, color: "var(--violet)", name: "2m+1", link: "power-law/" },
-    { x: 490, color: "var(--gold)", name: "Coated wire", link: "coated-wire/" }
-  ];
-  const top = 70;
-  const bottom = 340;
-  let svg = '<svg viewBox="0 0 620 440" role="group" aria-label="Three nanowires between two electrodes, one for each CPR" font-family="var(--display)">';
-  svg = svg + '<defs><filter id="glow" x="-900%" y="-10%" width="1900%" height="120%"><feGaussianBlur stdDeviation="13"/></filter></defs>';
+// two electrodes and seven glowing wires, with the current going up on the right and down on the left
+function draw_home() {
+  let width = 1360;
+  let height = 330;
+  let how_many = 7;
+  if (window.innerWidth <= 640) {
+    width = 560;                     // a phone
+    height = 270;
+    how_many = 5;
+  }
+  const left = 90;
+  const right = width - 90;
+  const top = 66;
+  const bottom = height - 66;
+  const step = (right - left) / (how_many - 1);
 
-  // the field: dots in the two loops
-  for (let x = 160; x <= 460; x = x + 25) {
-    for (let y = top + 22; y < bottom; y = y + 25) {
-      if (Math.abs(x - 310) > 14) {
-        svg = svg + '<circle cx="' + x + '" cy="' + y + '" r="1.7" fill="var(--ink-3)" opacity=".45"/>';
+  let svg = '<svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="Many nanowires between two electrodes">';
+  svg = svg + '<defs><filter id="glow" x="-900%" y="-10%" width="1900%" height="120%"><feGaussianBlur stdDeviation="10"/></filter></defs>';
+
+  // the field: dots in the loops
+  for (let x = left + 24; x < right; x = x + 24) {
+    for (let y = top + 18; y < bottom; y = y + 24) {
+      const wire = Math.round((x - left) / step);
+      if (Math.abs(x - left - wire * step) > 12) {
+        svg = svg + '<circle cx="' + x + '" cy="' + y + '" r="1.6" fill="var(--ink-3)" opacity=".4"/>';
       }
     }
   }
-  svg = svg + '<rect x="50" y="' + (top - 34) + '" width="520" height="34" rx="6" fill="var(--electrode)"/>';
-  svg = svg + '<rect x="50" y="' + bottom + '" width="520" height="34" rx="6" fill="var(--electrode)"/>';
+  svg = svg + '<rect x="' + (left - 48) + '" y="' + (top - 28) + '" width="' + (right - left + 96) + '" height="28" rx="5" fill="var(--electrode)"/>';
+  svg = svg + '<rect x="' + (left - 48) + '" y="' + bottom + '" width="' + (right - left + 96) + '" height="28" rx="5" fill="var(--electrode)"/>';
 
-  for (let i = 0; i < wires.length; i++) {
-    const w = wires[i];
-    const line = 'x1="' + w.x + '" x2="' + w.x + '" y1="' + bottom + '" y2="' + top + '"';
-    svg = svg + '<a href="' + w.link + '" aria-label="' + w.name + '">';
-    svg = svg + '<rect x="' + (w.x - 40) + '" y="' + top + '" width="80" height="' + (bottom - top + 80) + '" fill="transparent"/>';
-    svg = svg + '<rect x="' + (w.x - 7) + '" y="' + top + '" width="14" height="' + (bottom - top) + '" fill="' + w.color + '" opacity=".75" filter="url(#glow)"/>';
-    svg = svg + "<line " + line + ' stroke="' + w.color + '" stroke-width="9"/>';
-    svg = svg + "<line " + line + ' stroke="var(--wire)" stroke-width="3.5" stroke-dasharray="14 10" style="animation: flow-up ' + (0.9 + 0.35 * i) + 's linear infinite"/>';
-    svg = svg + '<text x="' + w.x + '" y="' + (bottom + 66) + '" text-anchor="middle" font-size="20" font-weight="600" fill="' + w.color + '">' + w.name + "</text></a>";
+  for (let i = 0; i < how_many; i++) {
+    const x = left + i * step;
+    const from_middle = (i - (how_many - 1) / 2) / ((how_many - 1) / 2);       // -1 at the left wire, 0 in the middle, +1 at the right wire
+    let color = "var(--blue)";
+    if (i % 2 === 1) {
+      color = "var(--violet)";
+    }
+    let motion = "flow-up";
+    if (from_middle < 0) {
+      motion = "flow-down";
+    }
+    const line = 'x1="' + x + '" x2="' + x + '" y1="' + bottom + '" y2="' + top + '"';
+    svg = svg + '<rect x="' + (x - 6) + '" y="' + top + '" width="12" height="' + (bottom - top) + '" fill="' + color + '" opacity="' + (0.35 + 0.4 * Math.abs(from_middle)).toFixed(2) + '" filter="url(#glow)"/>';
+    svg = svg + "<line " + line + ' stroke="' + color + '" stroke-width="8"/>';
+    if (from_middle !== 0) {
+      svg = svg + "<line " + line + ' stroke="var(--wire)" stroke-width="3" stroke-dasharray="14 10" style="animation: ' + motion + " " + (0.8 / Math.abs(from_middle)).toFixed(2) + 's linear infinite"/>';
+    }
   }
-  get("hero_drawing").innerHTML = svg + "</svg>";
+  get("home_drawing").innerHTML = svg + "</svg>";
 }
 
 
@@ -71,13 +87,7 @@ function draw_card_curve(id, curves) {
   get(id).innerHTML = svg + "</svg>";
 }
 
-draw_hero();
-
-// the versions are stored only once, in the main site (a saved copy of this page is in versions/v15/)
-const version_links = document.querySelectorAll('a[href^="versions/"]');
-for (let k = 0; k < version_links.length; k++) {
-  version_links[k].href = MAIN_SITE + version_links[k].getAttribute("href");
-}
+draw_home();
 
 // Likharev:  q - q^3, divided by its peak
 draw_card_curve("curve_likharev", [
@@ -89,12 +99,4 @@ draw_card_curve("curve_power", [
   { X_max: 1, color: "color-mix(in srgb, var(--violet) 40%, transparent)", get_I: function (q) { return q - q ** 5; } },
   { X_max: 1, color: "color-mix(in srgb, var(--violet) 65%, transparent)", get_I: function (q) { return q - q ** 9; } },
   { X_max: 1, color: "var(--violet)", get_I: function (q) { return q - q ** 17; } }
-]);
-
-// coated wire:  NbN with silver (gold line) and NbN alone (silver line), up to the first peak, solved by coated_wire.js
-const with_metal = solve_coated_wire(2, 1, 200, 0.2);
-const without_metal = solve_coated_wire(2, 0, 1, 0.2);
-draw_card_curve("curve_coated", [
-  { X_max: without_metal.qc, color: "var(--silver)", get_I: function (q) { return 0.95 * without_metal.curve.F(q / without_metal.qc); } },
-  { X_max: with_metal.qc, color: "var(--gold)", get_I: function (q) { return 0.95 * with_metal.ratio_I * with_metal.curve.F(q / with_metal.qc); } }
 ]);

@@ -77,7 +77,7 @@ function draw_levels_section() {
   write_level_table(now.levels);
   write_alpha_note(now.device, now.well, now.levels, settings.Ec);
 
-  // how far b goes in the graph. A coated wire: up to the field where a wire reaches its critical phase
+  // how far b goes in the graph. A hybrid nanowire: up to the field where a wire reaches its critical phase
   let b_max = Math.max(8, settings.b);
   if (PAGE === "coated") {
     const field = get_field_limit(settings.x, settings.n, now.wire.crip);

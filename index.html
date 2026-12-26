@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nanowire Qubit</title>
-<meta name="description" content="Simulations of the N-nanowire Dayem loop qubit, one for each current-phase relation.">
+<title>Many-Nanowire Qubit</title>
+<meta name="description" content="Simulations of the Dayem loop qubit with many nanowires.">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/start_theme.js"></script>
@@ -13,54 +13,21 @@
 <header id="top"></header>
 
 <main>
-  <section class="hero">
-    <div>
-      <h1>What do more nanowires do to a qubit?</h1>
-      <p>Move the wires, change the field, add vortices, and watch the qubit change.</p>
-      <div class="button-row">
-        <a class="button main" href="likharev/">Start with Likharev</a>
-        <a class="button" href="versions/">See every version</a>
-      </div>
-    </div>
-    <div id="hero_drawing"></div>
-  </section>
-
-  <h2>Choose a current-phase relation</h2>
+  <h1 class="home-title">Many-Nanowire Qubit</h1>
+  <div id="home_drawing"></div>
   <div class="cards">
     <a class="card likharev" href="likharev/">
       <div id="curve_likharev"></div>
       <h2>Likharev cubic</h2>
       <div class="formula">I/I₀ = q − q³</div>
-      <p>The simplest one.</p>
       <span class="go">Open simulation</span>
     </a>
     <a class="card power" href="power-law/">
       <div id="curve_power"></div>
       <h2>2m+1 law</h2>
       <div class="formula">I/I₀ = q − a q<sup>2m+1</sup></div>
-      <p>Linear for longer. Shown: m = 2, 4, 8.</p>
       <span class="go">Open simulation</span>
     </a>
-    <a class="card coated" href="coated-wire/">
-      <div id="curve_coated"></div>
-      <h2>Coated wire</h2>
-      <div class="formula">solved from the materials</div>
-      <p>Gold: with silver. Grey: no metal.</p>
-      <span class="go">Open simulation</span>
-    </a>
-  </div>
-
-  <h2>Behind the simulations</h2>
-  <div class="rows">
-    <a href="derivations/"><b>Derivations</b><span>Handwritten and typed</span></a>
-    <a href="python/"><b>Python code</b><span>One file per graph</span></a>
-    <a href="method/"><b>Model and method</b><span>How it is calculated</span></a>
-    <a href="versions/"><b>Versions</b><span>Every version since November</span></a>
-  </div>
-
-  <div class="old-site">
-    <div><h2>Looking for the old website?</h2></div>
-    <a class="button" href="versions/v14/">Open the previous website</a>
   </div>
 </main>
 
@@ -68,10 +35,10 @@
 
 <script>
   const ROOT = "";
+  const SITE = "many";
   const PAGE = "home";
 </script>
 <script src="js/site.js"></script>
-<script src="js/coated_wire.js"></script>
 <script src="js/home.js"></script>
 </body>
 </html>

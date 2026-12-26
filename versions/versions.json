@@ -150,12 +150,23 @@
   },
   {
     "name": "v15",
-    "date": "",
+    "date": "2026-12-25",
     "title": "One page for each CPR",
     "changes": [
       "Every CPR has its own page and link",
       "New look, in dark and light",
       "Every earlier version can be opened"
+    ],
+    "big_step": true,
+    "commit": "83dd9ab"
+  },
+  {
+    "name": "v16",
+    "date": "",
+    "title": "Two websites",
+    "changes": [
+      "Many nanowires (Likharev and 2m+1) and hybrid nanowires are separate websites",
+      "New font, simpler home page"
     ],
     "big_step": true,
     "commit": "",

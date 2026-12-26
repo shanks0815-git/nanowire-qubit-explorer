@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model and method · Nanowire Qubit</title>
+<meta name="description" content="The model behind the simulations: phases, CPR, Hamiltonian and numerics.">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/start_theme.js"></script>
+</head>
+<body>
+<header id="top"></header>
+
+<main>
+  <div class="article" id="article">
+    <h1>Model and method</h1>
+    <p>The device is N nanowires of length L connecting two bulk electrodes, at positions x<sub>1</sub> &lt; … &lt; x<sub>N</sub> measured in units of the outer separation W, with x<sub>1</sub> = −½ and x<sub>N</sub> = +½. Loop k lies between wires k and k+1 and holds n<sub>k</sub> vortices; b = BLW/Φ₀.</p>
+    <h2>Meissner phase equation</h2>
+    <p>\(\varphi_{k+1}-\varphi_k = 2\pi b\,(x_{k+1}-x_k) - 2\pi n_k\), so \(\varphi_i=\varphi_1+2\pi b(x_i-x_1)-2\pi\sum_{k=1}^{i-1}n_k\).</p>
+    <h2>Characteristic phase</h2>
+    <p>\(\varphi=\frac1N\sum_i\varphi_i\) gives \(\varphi_i=\varphi+a_i+c_i\) with</p>
+    \[a_i = 2\pi b\Big(x_i-\frac1N\sum_{k=1}^N x_k\Big),\qquad c_i = 2\pi\Big(\frac1N\sum_{p=1}^{N-1}(N-p)\,n_p-\sum_{j=1}^{i-1}n_j\Big).\]
+    <h2>CPR</h2>
+    <p>Likharev: \(I_i/I_0=\varphi_i/\varphi_0-(\varphi_i/\varphi_0)^3\). Summing over wires and using \(\sum_i a_i=\sum_i c_i=0\):</p>
+    \[\frac{I}{I_0}=A\varphi-D\varphi^3-R,\quad A=\frac{N\varphi_0^2-3\sum_i(a_i+c_i)^2}{\varphi_0^3},\quad D=\frac{N}{\varphi_0^3},\quad R=\frac{\sum_i(a_i+c_i)^3}{\varphi_0^3}.\]
+    <p>For the 2m+1 CPR, \(I_i/I_0=\varphi_i/\varphi_0-a(\varphi_i/\varphi_0)^{2m+1}\), the simulation evaluates the summed CPR and its integral wire by wire (this is exact; it equals the binomial expansion in the notes term by term).</p>
+    <p>For the coated wire, \(I_i/I_0\) has no closed formula. The simulation solves the Usadel equations of the superconductor and metal layers for the chosen material and sums the result wire by wire. The <a href="../derivations/#cw_cpr">typed derivation</a> gives every step, the assumptions and the checks.</p>
+    <h2>Hamiltonian</h2>
+    <p>\(\hat H=-4E_C\,\partial_\varphi^2+\frac{\hbar I_0}{2e}U(\varphi)\), with \(U=\tfrac12A\varphi^2-\tfrac14D\varphi^4-R\varphi\) for the Likharev CPR.</p>
+    <h2>Numerics</h2>
+    <p>The page runs the same steps as the files under <a href="../python/">Python code</a> (a<sub>i</sub>, c<sub>i</sub>, the ten sums, A, D, R, stationary points of U). Energy levels: second-order finite differences on grids of 1500 and 3000 points spanning the well up to about 25ħω above the bottom (or up to the barrier tops if they are lower), eigenvalues by Sturm-sequence bisection, then Richardson extrapolation to remove the O(dx²) grid error. For the symmetric case the anharmonicity agrees with first-order perturbation theory, α ≈ −6DE<sub>C</sub>/A. On load, the page checks itself against the closed forms for N = 2 and N = 3 (see “Wire numbers”).</p>
+    <h2>References</h2>
+    <p>C. Sun and A. Bezryadin, Dayem loop qubit, <a href="https://arxiv.org/abs/2603.17214">arXiv:2603.17214</a>; C. Sun et al., Nano Express 6, 035014 (2025); D. Yu. Vodolazov et al., superconductor&ndash;normal metal bilayer, <a href="https://arxiv.org/abs/1803.01169">arXiv:1803.01169</a> (coated wire CPR).</p>
+  </div>
+</main>
+
+<footer id="bottom"></footer>
+
+<script>
+  const ROOT = "../";
+  const PAGE = "method";
+</script>
+<script src="../js/site.js"></script>
+<script src="../lib/mathjax-tex-svg.js"></script>
+<script>draw_math(get("article"));</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
-/* derivations.js -- the page with all derivations: the list on the left, the open one on the right
-   The derivations that belong to the device you set on a CPR page are marked in the list. */
+/* derivations.js -- the page with the derivations: the list on the left, the open one on the right
+   The derivations that belong to the device you set on a CPR page are marked in the list.
+   The hybrid website has one derivation, cw_cpr, so it has no list. */
 "use strict";
 
 let open_name = "";                  // the derivation that is open
@@ -38,10 +39,6 @@ function get_fitting(device) {
     }
     list.push("nN_asym_pl");
   } else {
-    if (device.cpr === "coated") {
-      list.push("cw_cpr");
-      words = "The phases φ<sub>i</sub> = φ + a<sub>i</sub> + c<sub>i</sub> do not depend on the CPR, so the other marked derivations still hold for them.";
-    }
     if (device.N === 3) {
       list.push("n3" + kind + end);
     }
@@ -51,7 +48,7 @@ function get_fitting(device) {
     words = "N = 2 is the Dayem loop of the reference paper. It is the N = 2 limit of the general derivations. " + words;
   }
 
-  const cpr_names = { likharev: "Likharev CPR", power: "2m+1 CPR", coated: "coated wire CPR" };
+  const cpr_names = { likharev: "Likharev CPR", power: "2m+1 CPR" };
   let about = "Your device: <b>N = " + device.N + ", " + device.positions + ", ";
   if (has_vortices) {
     about = about + "with vortices, ";
@@ -68,6 +65,9 @@ function build_list(fitting) {
   let html = "";
   let group = "";
   for (const name in documents) {
+    if (documents[name].group === "Hybrid nanowire") {
+      continue;                      // this one is on the hybrid website
+    }
     if (documents[name].group !== group) {
       group = documents[name].group;
       html = html + "<h2>" + group + "</h2>";
@@ -101,7 +101,7 @@ function open_document(name) {
   get("document_key").innerHTML = d.key;
   draw_math(get("document_key"));
 
-  // the coated wire was only typed
+  // the hybrid nanowire was only typed
   const only_typed = d.handwritten.length === 0;
   if (only_typed && (view === "handwritten" || view === "both")) {
     show_pages("typed");
@@ -166,14 +166,23 @@ async function show_pages(kind) {
 // start
 const device = load_device();
 let fitting = [];
-if (device !== null) {
+if (SITE === "many" && location.hash === "#cw_cpr") {
+  location.replace(ROOT + "hybrid/derivation/");          // old link
+}
+if (SITE === "hybrid") {
+  get("device_about").hidden = true;
+  get("document_list").hidden = true;
+  fitting = ["cw_cpr"];
+} else if (device !== null) {
   const answer = get_fitting(device);
   fitting = answer.list;
   get("device_about").innerHTML = answer.about;
 } else {
   get("device_about").hidden = true;
 }
-build_list(fitting);
+if (SITE === "many") {
+  build_list(fitting);
+}
 
 const view_buttons = document.querySelectorAll("#view_choice button");
 for (let k = 0; k < view_buttons.length; k++) {
@@ -193,7 +202,7 @@ get("copy_button").addEventListener("click", async function () {
 // the name of the derivation is at the end of the link, so every derivation has its own link
 function open_from_link() {
   const name = location.hash.slice(1);
-  if (documents[name]) {
+  if (SITE === "many" && documents[name]) {
     open_document(name);
   } else if (fitting.length > 0) {
     open_document(fitting[0]);

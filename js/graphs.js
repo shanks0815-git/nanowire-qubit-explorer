@@ -28,7 +28,7 @@ function get_layout(x_title, y_title) {
     margin: { l: 66, r: 16, t: 12, b: space_below },
     paper_bgcolor: "rgba(0,0,0,0)",
     plot_bgcolor: "rgba(0,0,0,0)",
-    font: { family: "Plex Sans, Plex Greek, sans-serif", size: 13, color: ink },
+    font: { family: "Inter, sans-serif", size: 13, color: ink },
     xaxis: { title: { text: x_title }, gridcolor: grid, zerolinecolor: zero, linecolor: zero },
     yaxis: { title: { text: y_title }, gridcolor: grid, zerolinecolor: zero, linecolor: zero },
     legend: { orientation: "h", x: 0, yref: "container", y: 0, yanchor: "bottom" },

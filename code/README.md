@@ -9,11 +9,11 @@ filled in with the device that you set on a CPR page.
 | `graph2_potential.py` | the potential U(phi), the pure parabola and the energy levels | every CPR page, Potential |
 | `graph3_energy_levels.py` | the table of levels, then E01 and \|alpha_r\| vs b | every CPR page, Energy levels |
 | `graph4_wire_currents.py` | the current of every wire and their sum | every CPR page, Wire currents |
-| `graph5_coated_cpr.py` | the CPR with and without the metal | Coated wire, CPR and material |
-| `graph6_coated_shape.py` | the shape of the CPR against Likharev and 2m+1 | Coated wire, CPR and material |
-| `graph7_coated_depth.py` | where the current flows inside the coated wire | Coated wire, CPR and material |
+| `graph5_coated_cpr.py` | the CPR with and without the metal | Hybrid website, CPR and material |
+| `graph6_coated_shape.py` | the shape of the CPR against Likharev and 2m+1 | Hybrid website, CPR and material |
+| `graph7_coated_depth.py` | where the current flows inside the coated wire | Hybrid website, CPR and material |
 | `table1_wire_numbers.py` | a_i, c_i, the wire currents and the ten sums | every CPR page, Wire numbers |
-| `table2_coated_device.py` | the same device without and with the metal | Coated wire, CPR and material |
+| `table2_coated_device.py` | the same device without and with the metal | Hybrid website, CPR and material |
 
 The steps that they all share are in two files:
 

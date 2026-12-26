@@ -4,7 +4,7 @@
 "use strict";
 
 const settings = {
-  cpr: PAGE,                         // "likharev", "power" or "coated"
+  cpr: PAGE,                         // "likharev", "power" or "coated" (the hybrid nanowire)
   N: 3,
   positions: "symmetric",
   x: uniform(3),                     // wire positions, from -0.5 to +0.5
@@ -12,15 +12,18 @@ const settings = {
   b: 6.95,                           // normalized field
   m: 2,                              // for the 2m+1 CPR
   a: 1,
-  coat: { sc: "nbn", metal: "ag", d_S: 13, d_N: 6.5, T: 0.02 },        // for the coated wire: nm and K
+  coat: { sc: "nbn", metal: "ag", d_S: 13, d_N: 6.5, T: 0.02 },        // for the hybrid nanowire: nm and K
   phi0: 10 * pi,
   Ec: 0.0497,                        // [GHz]
   E0: 496.68,                        // hbar I0/2e [GHz], this is I0 = 1 microamp
   phi_eval: 0,                       // the phase in the section "Wire currents"
-  phi_at_bottom: true,               // true: phi_eval follows the bottom of the well
-  b_before: null,                    // b before the coated wire page lowered it
-  b_lowered_to: null
+  phi_at_bottom: true                // true: phi_eval follows the bottom of the well
 };
+if (SITE === "hybrid") {
+  settings.N = 2;                    // the hybrid website starts with two wires, like the Dayem loop qubit
+  settings.x = uniform(2);
+  settings.n = [0];
+}
 const asymmetric_b = 5.7;            // choosing Asymmetric from a larger b lowers b to this, where the well survives moving a wire
 
 
@@ -93,16 +96,11 @@ function read_link() {
   settings.coat.T = read_number(link, "T", settings.coat.T, 0, 100);
   check_material(settings.coat);
 
-  // the other pages remember values that this page does not show, for example the material while you are on the Likharev page
+  // the 2m+1 page remembers m and a while you are on the Likharev page
   const old = load_device();
-  if (old !== null && old.coat && link.has("from")) {
-    if (PAGE !== "coated") {
-      settings.coat = old.coat;
-    }
-    if (PAGE !== "power") {
-      settings.m = old.m;
-      settings.a = old.a;
-    }
+  if (old !== null && PAGE === "likharev") {
+    settings.m = old.m;
+    settings.a = old.a;
   }
 }
 

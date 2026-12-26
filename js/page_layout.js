@@ -1,9 +1,13 @@
 /* page_layout.js -- the parts of a simulation page: controls on the left, qubit and results on the right
-   The three CPR pages are built from the same parts. What is different for one CPR is written with   if (PAGE === ...) */
+   The Likharev, 2m+1 and hybrid pages are built from the same parts. What is different for one CPR is written with   if (PAGE === ...) */
 "use strict";
 
 function get_python_link(file) {
-  return '<a href="' + ROOT + 'python/#' + file + '">Python code</a>';
+  let python_page = ROOT + "python/";
+  if (SITE === "hybrid") {
+    python_page = ROOT + "hybrid/python/";
+  }
+  return '<a href="' + python_page + '#' + file + '">Python code</a>';
 }
 
 // ---------------------------------------------------------------------------
@@ -87,7 +91,7 @@ function get_section_list() {
 function get_cpr_section_html() {
   return `
   <section class="section" id="section_cpr">
-    <div class="section-head"><h2>Current-phase relation of the coated wire</h2><span class="small" id="material_name"></span></div>
+    <div class="section-head"><h2>Current-phase relation of the hybrid wire</h2><span class="small" id="material_name"></span></div>
     <div id="dead_note"></div>
     <div id="cpr_results">
       <div class="block"><div class="facts" id="cpr_facts"></div></div>

@@ -1,4 +1,4 @@
-/* coated_wire_page.js -- what only the coated wire page has: the material controls and the section "CPR and material"
+/* coated_wire_page.js -- what only the hybrid nanowire page has: the material controls and the section "CPR and material"
    The physics is in coated_wire.js and cpr_coated_wire.js.
    Python versions: code/graph5_coated_cpr.py, graph6_coated_shape.py, graph7_coated_depth.py, table2_coated_device.py */
 "use strict";
@@ -46,21 +46,12 @@ function start_coated_page() {
   get("cold_button").addEventListener("click", function () { set_material(0.02); });
   get("fig2_button").addEventListener("click", function () { set_material(1.8); });
 
-  // coming from another CPR, or with no b in the link: a coated wire needs a smaller field
+  // no b in the link: start with half of the field where the first wire reaches its critical phase
   const link = new URLSearchParams(location.search);
   const wire = make_wire();
-  if (!wire.dead) {
+  if (!wire.dead && !link.has("b")) {
     const field = get_field_limit(settings.x, settings.n, wire.crip);
-    if (!link.has("b")) {
-      settings.b_before = settings.b;
-      settings.b = Number(field.b_safe.toFixed(3));
-      settings.b_lowered_to = settings.b;
-    } else if (link.has("from") && field.limit !== null && field.get_biggest(settings.b) > wire.crip) {
-      settings.b_before = settings.b;
-      settings.b = Number(field.b_safe.toFixed(3));
-      settings.b_lowered_to = settings.b;
-      show_message("b is now " + settings.b + ". The coated wire has a smaller critical phase, so it needs a smaller field.");
-    }
+    settings.b = Number(field.b_safe.toFixed(3));
   }
   fill_material_controls();
 }
@@ -152,7 +143,7 @@ function get_material_name() {
 
 
 // ---------------------------------------------------------------------------
-// is this field allowed for a coated wire?
+// is this field allowed for a hybrid wire?
 function write_coated_well_note(id) {
   const wire = now.wire;
   const well = now.well;
@@ -177,7 +168,7 @@ function write_coated_well_note(id) {
       if (field.has_vortices) {
         button_text = "Set b to " + field.b_safe.toFixed(3) + ", where the vortices are best balanced";
       }
-      html = html + "The critical phase of one coated wire is " + wire.crip.toFixed(2) + ", and the first wire reaches it at b = " + field.limit.toFixed(3) + '. <button class="button" type="button">' + button_text + "</button>";
+      html = html + "The critical phase of one hybrid wire is " + wire.crip.toFixed(2) + ", and the first wire reaches it at b = " + field.limit.toFixed(3) + '. <button class="button" type="button">' + button_text + "</button>";
     } else {
       html = html + no_field;
     }
@@ -338,7 +329,7 @@ function draw_cpr_graph(use) {
   let traces = get_cpr_traces(solved_bare, use.dS, 0, 1, use.T, silver, "superconductor alone");
   let color = silver;
   if (use.dN > 0) {
-    traces = traces.concat(get_cpr_traces(solved, use.dS, use.dN, use.r, use.T, accent, "coated wire"));
+    traces = traces.concat(get_cpr_traces(solved, use.dS, use.dN, use.r, use.T, accent, "hybrid wire"));
     color = accent;
   }
   traces.push({ x: [solved.qc], y: [solved.ratio_I], mode: "markers", marker: { size: 11, color: get_color("panel"), line: { color: color, width: 2.8 } }, name: "first peak" });
@@ -368,7 +359,7 @@ function draw_shape_graph(use) {
       F_points.push(now.wire.solved.curve.F(k / 100));
     }
   }
-  let name = "coated wire";
+  let name = "hybrid wire";
   if (!(use.dN > 0)) {
     name = "superconductor alone";
   }
@@ -444,7 +435,7 @@ function write_cpr_facts(use) {
     words = "There is no metal on the wire, so this is the CPR of the superconductor alone. ";
   }
   if (shape.likharev_gap < 0.02) {
-    words = words + "The shape is the Likharev shape to within " + show_gap(shape.likharev_gap) + ". So this wire behaves like a Likharev wire with new constants: the Likharev page with φ₀ = " + wire.phi_scale.toFixed(3) + " and ħI₀/2e = " + (settings.E0 * solved.ratio_I).toFixed(1) + " GHz gives nearly the same device.";
+    words = words + "The shape is the Likharev shape to within " + show_gap(shape.likharev_gap) + ". So this wire behaves like a Likharev wire with new constants: the Likharev CPR with φ₀ = " + wire.phi_scale.toFixed(3) + " and ħI₀/2e = " + (settings.E0 * solved.ratio_I).toFixed(1) + " GHz gives nearly the same device.";
   } else {
     words = words + "The shape is <b>not</b> the Likharev shape: the gap reaches " + show_gap(shape.likharev_gap) + " of the critical current. ";
     if (shape.best_m < 0.95) {
@@ -465,7 +456,7 @@ function write_cpr_facts(use) {
   if (use.dN > 0 && second_peak > solved.ratio_I * 1.001) {
     words = words + " After the first peak the superconductor alone carries up to " + second_peak.toFixed(2) + ", more than the peak itself, so the largest current of this wire is not the φ<sub>c</sub> used here.";
   }
-  get("cpr_words").innerHTML = '<div class="note">' + short + ' <a href="' + ROOT + 'derivations/#cw_cpr">Derivation</a><details class="more"><summary>Read more</summary><p>' + words + '</p></details></div>';
+  get("cpr_words").innerHTML = '<div class="note">' + short + ' <a href="' + ROOT + 'hybrid/derivation/">Derivation</a><details class="more"><summary>Read more</summary><p>' + words + '</p></details></div>';
 }
 
 
@@ -514,7 +505,7 @@ function write_metal_table() {
     html = html + '<tr><td class="words">' + rows[k][0] + "</td><td>" + (has_p ? p.toFixed(rows[k][2]) : "—") + "</td><td>" + (has_q ? q.toFixed(rows[k][2]) : "—") + "</td><td>" + ratio + "</td></tr>";
   }
   get("metal_table").innerHTML = html;
-  get("metal_table_note").innerHTML = "Both columns use the same N, positions, field b = " + settings.b + " and vortices. “Without” is the same superconductor solved with d<sub>N</sub> = 0. “With the wire length” is the Ginzburg–Landau correction worked out in the <a href=\"" + ROOT + "derivations/#cw_cpr\">coated wire derivation</a>.";
+  get("metal_table_note").innerHTML = "Both columns use the same N, positions, field b = " + settings.b + " and vortices. “Without” is the same superconductor solved with d<sub>N</sub> = 0. “With the wire length” is the Ginzburg–Landau correction worked out in the <a href=\"" + ROOT + "hybrid/derivation/\">derivation</a>.";
 }
 
 
