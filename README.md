@@ -45,7 +45,10 @@ To save a new version: [HOW_TO_ADD_A_VERSION.md](HOW_TO_ADD_A_VERSION.md)
 
 ## License
 
-© 2026 Shashank Satish. The website, the code and the derivations are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may share and change them, also in a paper or a talk, if you give credit, link to the license and say what you changed. The full text is in [LICENSE](LICENSE).
+© 2026 Shashank Satish
+
+- **Code** (`js/`, `css/`, the HTML, the Python files in `code/`, `tests/`, `tools/`): [MIT](LICENSE)
+- **Text, derivations and figures** (the words on the pages, `hw/` and `tex/`, `code/figures/`): [CC BY 4.0](LICENSE-CC-BY-4.0). You may share and change them, also in a paper or a talk, if you give credit, link to the license and say what you changed.
 
 Not covered, because other people made them:
 
