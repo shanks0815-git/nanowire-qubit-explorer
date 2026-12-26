@@ -52,3 +52,13 @@ To look at the website on your computer: `python -m http.server` in this folder,
 To check the hybrid wire solver without a browser: `node tests/coated_wire_check.js`
 
 To save a new version: [HOW_TO_ADD_A_VERSION.md](HOW_TO_ADD_A_VERSION.md)
+
+## License
+
+© 2026 Shashank Satish. The website, the code and the derivations are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may share and change them, also in a paper or a talk, if you give credit, link to the license and say what you changed. The full text is in [LICENSE](LICENSE).
+
+Not covered, because other people made them:
+
+- `lib/`: Plotly (MIT) and MathJax (Apache 2.0)
+- `fonts/`: Inter and IBM Plex Mono (SIL Open Font License)
+- `code/paper_fig2_points.json`: points read from Fig. 2 of [arXiv:1803.01169](https://arxiv.org/abs/1803.01169)
