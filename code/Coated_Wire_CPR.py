@@ -46,7 +46,7 @@ Ec_GHz = 0.0497;                            # charging energy Ec/h [GHz]
 E0_GHz = I0 / (4 * pi * e) / 1e9;           # (hbar I0/2e)/h [GHz]  -> about 496.68
 x = [-0.5, 0, 0.5];                         # wire positions
 n = [0, 0];                                 # vortex number of each loop
-b = 0.2;                                    # normalized field (small: the coated wire has a small critical phase)
+b = 0.2;                                    # normalized field, b = B/dB (small: the coated wire has a small critical phase)
 
 os.makedirs("figures", exist_ok=True);
 c1, c2, c3 = "#2a78d6", "#eb6834", "#1baf7a";

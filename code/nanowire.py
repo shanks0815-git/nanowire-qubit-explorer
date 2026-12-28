@@ -14,7 +14,8 @@
 # What every function wants:
 #   x = [x_1, x_2, ..., x_N]        positions of the wires, from -0.5 to +0.5
 #   n = [n_1, n_2, ..., n_(N-1)]    vortex number of each loop
-#   b                               the normalized field
+#   b                               the normalized field, b = B/dB with dB = (pi^2/8G) * Phi0/(d*W)
+#                                   d = distance from the first to the last wire, W = width of the electrodes, G = 0.916
 #   wire                            the CPR, made with likharev_wire, power_wire or coated_wire
 #
 # This file draws nothing. The graph files start with   from nanowire import *

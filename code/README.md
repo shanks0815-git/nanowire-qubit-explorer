@@ -43,7 +43,7 @@ Change the lines in "step 1" at the top of the file:
 ```
 x = uniform(3);              # wire positions, from -0.5 to +0.5      for example [-0.5, 0.2, 0.5]
 n = [0, 0];                  # vortex number of each loop, so N - 1 numbers
-b = 6.95;                    # normalized field
+b = 6.95;                    # normalized field, b = B/dB
 wire = likharev_wire(phi0);  # the CPR of the wires
 ```
 

@@ -9,7 +9,7 @@ const settings = {
   positions: "symmetric",
   x: uniform(3),                     // wire positions, from -0.5 to +0.5
   n: [0, 0],                         // vortex number of each loop
-  b: 6.95,                           // normalized field
+  b: 6.95,                           // normalized field, b = B/dB
   m: 2,                              // for the 2m+1 CPR
   a: 1,
   coat: { sc: "nbn", metal: "ag", d_S: 13, d_N: 6.5, T: 0.02 },        // for the hybrid nanowire: nm and K

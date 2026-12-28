@@ -120,8 +120,9 @@ Symbol & Meaning \\
 \midrule
 $N\ge 2$ & number of nanowires (so there are $N-1$ loops) \\
 $i$ & wire label, $i=1,\dots,N$ (the \emph{free} label in $\varphi_i$) \\
-$x_i$ & position of wire $i$ along the electrode, in units of the outer separation $W$; $x_1<x_2<\dots<x_N$ \\
-$b$ & normalized magnetic field, $b=BLW/\Phi_0$ (flux through a loop of width $W$ in units of the flux quantum $\Phi_0=h/2e$) \\
+$x_i$ & position of wire $i$ along the electrode, in units of the distance $d$ between the first and the last wire; $x_1<x_2<\dots<x_N$ \\
+$b$ & normalized magnetic field, $b=B/\Delta B$ with $\Delta B=\frac{\pi^2}{8G}\frac{\Phi_0}{d\,W}$ (at $b=1$ the phases of the first and the last wire differ by $2\pi$) \\
+$W$ & width of the electrodes (not of the wires) \\
 $n_k$ & vortex (winding) number of loop $k$, the loop between wire $k$ and wire $k+1$, $k=1,\dots,N-1$ \\
 $\varphi_i$ & continuous phase drop along wire $i$ \\
 $\varphi$ & characteristic phase, $\varphi=\frac1N\sum_i\varphi_i$ (the one free phase variable) \\
@@ -146,23 +147,27 @@ grey boxes are remarks.
 % ===========================================================================
 Two bulk superconducting electrodes (top and bottom) are connected by $N$ straight nanowires
 of length $L$ that run parallel to the $y$-axis (Fig.~\ref{fig:geometry}).  The wire $i$ sits
-at the position $x_i$ along the $x$-axis.  We measure $x$ in units of the outer separation
-$W$ between the first and last wire and put the origin in the middle, so that
+at the position $x_i$ along the $x$-axis.  We measure $x$ in units of the distance
+$d$ between the first and the last wire and put the origin in the middle, so that
 \begin{equation}\label{eq:norm}
 x_1=-\tfrac12,\qquad x_N=+\tfrac12,\qquad x_N-x_1=1 .
 \end{equation}
 The remaining wires are at \emph{arbitrary} positions $x_1<x_2<\dots<x_N$; this is what
 ``asymmetric'' means here.  (In the symmetric case the wires are equally spaced,
-$x_i=-\tfrac12+\tfrac{i-1}{N-1}$, with spacing $d=\tfrac1{N-1}$.)  Equation~\eqref{eq:norm}
+$x_i=-\tfrac12+\tfrac{i-1}{N-1}$.)  Equation~\eqref{eq:norm}
 only fixes the units in which $b$ is measured; the derivation below never uses it except in
 the explicit $N=3$ check at the end, because only differences of positions will matter.
 
 Between wire $k$ and wire $k+1$ there is the loop number $k$.  A magnetic field $B$ points
 perpendicular to the plane of the device, and we define the normalized field
 \begin{equation}\label{eq:bdef}
-b=\frac{B\,L\,W}{\Phi_0},\qquad \Phi_0=\frac{h}{2e}.
+b=\frac{B}{\Delta B},\qquad \Delta B=\frac{\pi^2}{8G}\,\frac{\Phi_0}{d\,W},\qquad \Phi_0=\frac{h}{2e}.
 \end{equation}
-The flux through loop $k$ (area $L\cdot W(x_{k+1}-x_k)$) is then $\Phi_0\,b\,(x_{k+1}-x_k)$.
+Here $W$ is the width of the electrodes and $G=0.916$ is Catalan's constant.  This is the period of the
+two-wire device in C.~Sun and A.~Bezryadin, Nano Express \textbf{6}, 035014 (2025), Appendix~A, and it holds for $W\gg d$.
+The field makes screening (Meissner) currents flow in the electrodes, and these currents turn the phase along the edge
+of each electrode.  So the width of the electrodes enters $b$, and the length $L$ of the wires does not.
+From wire $k$ to wire $k+1$ the field adds the phase $2\pi b\,(x_{k+1}-x_k)$.
 Loop $k$ also carries an integer number $n_k$ of vortices (winding number of the phase around
 that loop).
 
@@ -204,8 +209,8 @@ of the page.}
 \section{The Meissner phase equation}\label{sec:meissner}
 % ===========================================================================
 Going once around loop $k$ (between wire $k$ and wire $k+1$), the phase of the order parameter must
-come back to itself up to a whole number of turns (fluxoid quantization).  The flux through the loop
-contributes the phase $2\pi b\,(x_{k+1}-x_k)$, the two wires contribute $-\varphi_{k+1}+\varphi_k$, and the total
+come back to itself up to a whole number of turns (fluxoid quantization).  The screening currents
+in the electrodes contribute the phase $2\pi b\,(x_{k+1}-x_k)$, the two wires contribute $-\varphi_{k+1}+\varphi_k$, and the total
 is $2\pi$ times the vortex number $n_k$:
 \[
 2\pi b\,(x_{k+1}-x_k)-\varphi_{k+1}+\varphi_k=2\pi n_k ,
@@ -973,7 +978,7 @@ vortex numbers are empty, $\sum_{j}(N-j)n_j^{2}=n_1^{2}$ and $\sum_jn_j\sum_{i>j
 A\varphi_0^{3}=2\varphi_0^{2}-12\pi^{2}b^{2}\bigl(\tfrac12-0\bigr)-24\pi^{2}b\bigl(0-\tfrac12n_1\bigr)-12\pi^{2}\bigl(n_1^{2}-\tfrac12n_1^{2}\bigr)
 =2\varphi_0^{2}-6\pi^{2}(b-n_1)^{2},
 \]
-so the vortex enters only through the combination $b-n_1$ (a vortex in the loop shifts the flux by one flux quantum), $D=2/\varphi_0^{3}$, and
+so the vortex enters only through the combination $b-n_1$ (a vortex in the loop shifts $b$ by one period), $D=2/\varphi_0^{3}$, and
 all four contributions to $R$ vanish: Term~2 vanishes because $\sum_kx_k=\sum_ix_i^{3}=0$; Term~7 gives
 $24\pi^{3}b^{2}\bigl[\tfrac12n_1\cdot\tfrac12-n_1\cdot\tfrac14\bigr]=0$; Term~9 gives
 $24\pi^{3}b\bigl[-n_1\cdot\tfrac12n_1+\tfrac12n_1^{2}\bigr]=0$; Term~3 gives

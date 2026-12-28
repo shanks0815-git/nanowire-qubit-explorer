@@ -11,7 +11,7 @@ from coated_wire import *
 # step 1 -- the device you want to look at      (these are the values the website starts with)
 x = uniform(3);              # wire positions, from -0.5 to +0.5      for example [-0.5, 0.2, 0.5]
 n = [0, 0];                  # vortex number of each loop, so N - 1 numbers
-b = 6.95;                    # normalized field
+b = 6.95;                    # normalized field, b = B/dB
 phi0 = 10 * pi;              # phi0 in the CPR
 Ec = 0.0497;                 # charging energy Ec/h [GHz]
 E0 = 496.68;                 # (hbar I0/2e)/h [GHz], this is I0 = 1 microamp

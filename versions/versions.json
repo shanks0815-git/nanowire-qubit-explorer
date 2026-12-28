@@ -166,7 +166,8 @@
     "title": "Two websites",
     "changes": [
       "Many nanowires (Likharev and 2m+1) and hybrid nanowires are separate websites",
-      "New font, simpler home page"
+      "New font, simpler home page",
+      "Dec 28: formula of the field corrected to b = B/ΔB. Earlier versions say b = BLW/Φ₀, their curves are the same"
     ],
     "big_step": true,
     "commit": "",
