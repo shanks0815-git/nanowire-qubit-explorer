@@ -6,7 +6,7 @@ const code_on_github = "https://github.com/shanks0815-git/nanowire-qubit-explore
 const python_files = [
   { group: "Graphs of the device", file: "graph1_qubit_model", title: "Graph 1: qubit model", about: "The drawing at the top of every CPR page: the wires, the vortices and the current of every wire at the bottom of the well." },
   { group: "Graphs of the device", file: "graph2_potential", title: "Graph 2: potential U(φ) with its energy levels", about: "The full potential, the pure parabola, the barrier tops and the levels, in GHz above the bottom of the well." },
-  { group: "Graphs of the device", file: "graph3_energy_levels", title: "Graph 3: energy levels vs b", about: "The table of levels for one field, then E₀₁ and the relative anharmonicity as b changes." },
+  { group: "Graphs of the device", file: "graph3_energy_levels", title: "Graph 3: level spacing vs b", about: "The table of levels for one field, then E₀₁ and the relative anharmonicity as b changes." },
   { group: "Graphs of the device", file: "graph4_wire_currents", title: "Graph 4: total current, wire by wire", about: "The current of every wire and their sum, and the critical current of the whole device." },
   { group: "Tables", file: "table1_wire_numbers", title: "Table 1: wire-by-wire numbers", about: "a, c and the current of every wire, and the ten sums that make A, D and R." },
   { group: "Steps that every graph uses", file: "nanowire", title: "nanowire.py", about: "The phases of the wires, A, D, R, the three CPRs, U(φ), the well and the energy levels. Every graph file imports it." },

@@ -49,14 +49,13 @@ function get_controls_html() {
     </div>
     <div>
       <h2>Field and vortices</h2>
-      <label>b = B/ΔB <input type="number" id="b_box" step="0.05"></label>
+      <label>b = 0.742 BLW/Φ₀ <input type="number" id="b_box" step="0.05"></label>
       <input type="range" id="b_slider" min="0" max="8" step="0.01" aria-label="Field b">
       <details class="more" id="b_about">
         <summary>What is b?</summary>
-        <p>The magnetic field B, counted in units of ΔB. At b = 1 the field puts a phase difference of 2π between the first and the last wire.</p>
-        <p class="formula">ΔB = (π²/8G) · Φ₀/(d W)</p>
-        <p>d = distance from the first to the last wire<br>W = width of the electrodes<br>G = 0.916 (Catalan’s constant)<br>Φ₀ = h/2e</p>
-        <p>The length of the wires is not in it: the phase comes from the screening currents in the electrodes. This holds for W much larger than d (<a href="https://doi.org/10.1088/2632-959X/adfe5c">Sun and Bezryadin 2025</a>, Appendix A).</p>
+        <p>The magnetic field, as a number without units. At b = 1 the field puts a phase difference of 2π between the first and the last wire.</p>
+        <p>B = magnetic field, perpendicular to the device<br>L = distance from the first to the last wire (<b>not</b> the length of a wire)<br>W = width of the electrodes<br>Φ₀ = h/2e, the flux quantum<br>0.742 = 8G/π², with G = 0.916 (Catalan’s constant)</p>
+        <p>The phase comes from the screening currents in the electrodes, so the length of the wires is not in it. This holds for W much larger than L. It is b = B/ΔB of <a href="https://doi.org/10.1088/2632-959X/adfe5c">Sun and Bezryadin 2025</a>, Appendix A, where L is called d.</p>
       </details>
       <h3>Vortices in each loop</h3>
       <div class="vortex-list" id="vortex_list"></div>
@@ -85,7 +84,7 @@ function get_section_list() {
     list.push(["cpr", "CPR and material"]);
   }
   list.push(["potential", "Potential"]);
-  list.push(["levels", "Energy levels"]);
+  list.push(["levels", "Level spacing"]);
   list.push(["currents", "Wire currents"]);
   list.push(["numbers", "Wire numbers"]);
   return list;
@@ -126,7 +125,7 @@ function get_potential_section_html() {
 function get_levels_section_html() {
   return `
   <section class="section" id="section_levels">
-    <div class="section-head"><h2>Energy levels in the well</h2><span class="small">${get_python_link("graph3_energy_levels")}</span></div>
+    <div class="section-head"><h2>Level spacing: qubit frequency and anharmonicity</h2><span class="small">${get_python_link("graph3_energy_levels")}</span></div>
     <div id="alpha_verdict"></div>
     <div class="two">
       <div class="block"><h3>Levels</h3><div class="table-box"><table id="level_table"></table></div><p class="small" id="level_note"></p></div>

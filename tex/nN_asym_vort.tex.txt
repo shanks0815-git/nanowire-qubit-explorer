@@ -120,8 +120,9 @@ Symbol & Meaning \\
 \midrule
 $N\ge 2$ & number of nanowires (so there are $N-1$ loops) \\
 $i$ & wire label, $i=1,\dots,N$ (the \emph{free} label in $\varphi_i$) \\
-$x_i$ & position of wire $i$ along the electrode, in units of the distance $d$ between the first and the last wire; $x_1<x_2<\dots<x_N$ \\
-$b$ & normalized magnetic field, $b=B/\Delta B$ with $\Delta B=\frac{\pi^2}{8G}\frac{\Phi_0}{d\,W}$ (at $b=1$ the phases of the first and the last wire differ by $2\pi$) \\
+$x_i$ & position of wire $i$ along the electrode, in units of the distance $L$ between the first and the last wire; $x_1<x_2<\dots<x_N$ \\
+$b$ & normalized magnetic field, $b=0.742\,BLW/\Phi_0$ (at $b=1$ the phases of the first and the last wire differ by $2\pi$) \\
+$L$ & distance between the first and the last wire (not the length of a wire) \\
 $W$ & width of the electrodes (not of the wires) \\
 $n_k$ & vortex (winding) number of loop $k$, the loop between wire $k$ and wire $k+1$, $k=1,\dots,N-1$ \\
 $\varphi_i$ & continuous phase drop along wire $i$ \\
@@ -146,9 +147,9 @@ grey boxes are remarks.
 \section{Geometry of the device}
 % ===========================================================================
 Two bulk superconducting electrodes (top and bottom) are connected by $N$ straight nanowires
-of length $L$ that run parallel to the $y$-axis (Fig.~\ref{fig:geometry}).  The wire $i$ sits
+that run parallel to the $y$-axis (Fig.~\ref{fig:geometry}).  The wire $i$ sits
 at the position $x_i$ along the $x$-axis.  We measure $x$ in units of the distance
-$d$ between the first and the last wire and put the origin in the middle, so that
+$L$ between the first and the last wire and put the origin in the middle, so that
 \begin{equation}\label{eq:norm}
 x_1=-\tfrac12,\qquad x_N=+\tfrac12,\qquad x_N-x_1=1 .
 \end{equation}
@@ -161,12 +162,12 @@ the explicit $N=3$ check at the end, because only differences of positions will 
 Between wire $k$ and wire $k+1$ there is the loop number $k$.  A magnetic field $B$ points
 perpendicular to the plane of the device, and we define the normalized field
 \begin{equation}\label{eq:bdef}
-b=\frac{B}{\Delta B},\qquad \Delta B=\frac{\pi^2}{8G}\,\frac{\Phi_0}{d\,W},\qquad \Phi_0=\frac{h}{2e}.
+b=\frac{8G}{\pi^2}\,\frac{B\,L\,W}{\Phi_0}=0.742\,\frac{B\,L\,W}{\Phi_0},\qquad \Phi_0=\frac{h}{2e}.
 \end{equation}
-Here $W$ is the width of the electrodes and $G=0.916$ is Catalan's constant.  This is the period of the
-two-wire device in C.~Sun and A.~Bezryadin, Nano Express \textbf{6}, 035014 (2025), Appendix~A, and it holds for $W\gg d$.
+Here $W$ is the width of the electrodes and $G=0.916$ is Catalan's constant.  This is
+$b=B/\Delta B$ of C.~Sun and A.~Bezryadin, Nano Express \textbf{6}, 035014 (2025), Appendix~A (where $L$ is called $d$), and it holds for $W\gg L$.
 The field makes screening (Meissner) currents flow in the electrodes, and these currents turn the phase along the edge
-of each electrode.  So the width of the electrodes enters $b$, and the length $L$ of the wires does not.
+of each electrode.  So the width of the electrodes enters $b$, and the length of the wires does not.
 From wire $k$ to wire $k+1$ the field adds the phase $2\pi b\,(x_{k+1}-x_k)$.
 Loop $k$ also carries an integer number $n_k$ of vortices (winding number of the phase around
 that loop).

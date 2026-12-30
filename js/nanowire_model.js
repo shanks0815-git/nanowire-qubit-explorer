@@ -13,8 +13,8 @@
    What the functions want:
      x = [x_1, x_2, ..., x_N]        positions of the wires, from -0.5 to +0.5
      n = [n_1, n_2, ..., n_(N-1)]    vortex number of each loop
-     b                               the normalized field, b = B/dB with dB = (pi^2/8G) * Phi0/(d*W)
-                                     d = distance from the first to the last wire, W = width of the electrodes, G = 0.916
+     b                               the normalized field, b = 0.742 * B*L*W/Phi0
+                                     L = distance from the first to the last wire, W = width of the electrodes, 0.742 = 8G/pi^2
      wire                            the CPR of one wire. It comes from cpr_likharev.js, cpr_power_law.js or cpr_coated_wire.js
 
    The function names are the same as in code/nanowire.py, so the two files can be read side by side.

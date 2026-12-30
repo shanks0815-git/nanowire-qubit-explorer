@@ -22,7 +22,7 @@ xi_c = 6.5;                  # sqrt(hbar D_S / (kB Tc0))         [nm]
 wire = coated_wire(phi0, rho_S, rho_N, d_S, d_N, T, Tc0, xi_c);
 x = uniform(3);              # wire positions
 n = [0, 0];                  # vortex number of each loop
-b = 0.212;                   # normalized field, b = B/dB      (small: the coated wire has a small critical phase)
+b = 0.212;                   # normalized field, b = 0.742 * B*L*W/Phi0      (small: the coated wire has a small critical phase)
 Ec = 0.0497;                 # charging energy Ec/h [GHz]
 E0 = 496.68;                 # (hbar I0/2e)/h [GHz], this is I0 = 1 microamp
 

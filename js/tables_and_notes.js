@@ -183,7 +183,7 @@ function write_potential_note(device, well, levels, E0) {
 
 
 // ---------------------------------------------------------------------------
-// section "Energy levels"
+// section "Level spacing"
 function write_level_table(levels) {
   if (levels === null || levels.E.length === 0) {
     get("level_table").innerHTML = "<tr><td>No well, no bound levels</td></tr>";

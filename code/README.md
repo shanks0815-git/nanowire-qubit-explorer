@@ -7,7 +7,7 @@ filled in with the device that you set on a CPR page.
 |---|---|---|
 | `graph1_qubit_model.py` | the drawing of the device with its vortices and currents | top of every CPR page |
 | `graph2_potential.py` | the potential U(phi), the pure parabola and the energy levels | every CPR page, Potential |
-| `graph3_energy_levels.py` | the table of levels, then E01 and \|alpha_r\| vs b | every CPR page, Energy levels |
+| `graph3_energy_levels.py` | the table of levels, then E01 and \|alpha_r\| vs b | every CPR page, Level spacing |
 | `graph4_wire_currents.py` | the current of every wire and their sum | every CPR page, Wire currents |
 | `graph5_coated_cpr.py` | the CPR with and without the metal | Hybrid website, CPR and material |
 | `graph6_coated_shape.py` | the shape of the CPR against Likharev and 2m+1 | Hybrid website, CPR and material |
@@ -41,9 +41,9 @@ Every `# %%` block is one notebook cell. The button "Copy as one notebook cell" 
 Change the lines in "step 1" at the top of the file:
 
 ```
-x = uniform(3);              # wire positions, from -0.5 to +0.5      for example [-0.5, 0.2, 0.5]
-n = [0, 0];                  # vortex number of each loop, so N - 1 numbers
-b = 6.95;                    # normalized field, b = B/dB
+x = uniform(2);              # wire positions, from -0.5 to +0.5      for example [-0.5, 0.2, 0.5]
+n = [0];                     # vortex number of each loop, so N - 1 numbers
+b = 5.7;                     # normalized field, b = 0.742 * B*L*W/Phi0
 wire = likharev_wire(phi0);  # the CPR of the wires
 ```
 

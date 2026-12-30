@@ -5,11 +5,11 @@
 
 const settings = {
   cpr: PAGE,                         // "likharev", "power" or "coated" (the hybrid nanowire)
-  N: 3,
+  N: 2,                              // the website starts with the Dayem loop qubit: two wires at b = 5.7
   positions: "symmetric",
-  x: uniform(3),                     // wire positions, from -0.5 to +0.5
+  x: uniform(2),                     // wire positions, from -0.5 to +0.5
   n: [0, 0],                         // vortex number of each loop
-  b: 6.95,                           // normalized field, b = B/dB
+  b: 5.7,                            // normalized field, b = 0.742 * B*L*W/Phi0
   m: 2,                              // for the 2m+1 CPR
   a: 1,
   coat: { sc: "nbn", metal: "ag", d_S: 13, d_N: 6.5, T: 0.02 },        // for the hybrid nanowire: nm and K

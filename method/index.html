@@ -15,11 +15,12 @@
 <main>
   <div class="article" id="article">
     <h1>Model and method</h1>
-    <p>The device is N nanowires of length L connecting two bulk electrodes, at positions x<sub>1</sub> &lt; … &lt; x<sub>N</sub> measured in units of d, the distance from the first to the last wire, with x<sub>1</sub> = −½ and x<sub>N</sub> = +½. Loop k lies between wires k and k+1 and holds n<sub>k</sub> vortices.</p>
+    <p>The device is N nanowires connecting two bulk electrodes, at positions x<sub>1</sub> &lt; … &lt; x<sub>N</sub> measured in units of L, the distance from the first to the last wire, with x<sub>1</sub> = −½ and x<sub>N</sub> = +½. Loop k lies between wires k and k+1 and holds n<sub>k</sub> vortices.</p>
     <h2>Magnetic field</h2>
     <p>The field B enters only through the normalized field b:</p>
-    \[b=\frac{B}{\Delta B},\qquad \Delta B=\frac{\pi^2}{8G}\,\frac{\Phi_0}{d\,W}.\]
-    <p>W is the width of the electrodes, G = 0.916 is Catalan’s constant and Φ₀ = h/2e. At b = 1 the field puts a phase difference of 2π between the first and the last wire. This phase comes from the screening (Meissner) currents in the electrodes, so the length L of the wires is not in the formula. It holds for W much larger than d. Example: W = 20 µm and d = 5 µm give ΔB = 0.28 G. The formula is from Appendix A of C. Sun and A. Bezryadin, <a href="https://doi.org/10.1088/2632-959X/adfe5c">Nano Express 6, 035014 (2025)</a>.</p>
+    \[b=\frac{8G}{\pi^2}\,\frac{B\,L\,W}{\Phi_0}=0.742\,\frac{B\,L\,W}{\Phi_0}.\]
+    <p>L is the distance from the first to the last wire (not the length of a wire), W is the width of the electrodes, G = 0.916 is Catalan’s constant and Φ₀ = h/2e is the flux quantum. At b = 1 the field puts a phase difference of 2π between the first and the last wire. This phase comes from the screening (Meissner) currents in the electrodes, so the length of the wires is not in the formula. It holds for W much larger than L.</p>
+    <p>This is the same as b = B/ΔB in Appendix A of C. Sun and A. Bezryadin, <a href="https://doi.org/10.1088/2632-959X/adfe5c">Nano Express 6, 035014 (2025)</a>, where L is called d. Example: W = 20 µm and L = 5 µm give b = 1 at B = 0.28 G.</p>
     <h2>Meissner phase equation</h2>
     <p>\(\varphi_{k+1}-\varphi_k = 2\pi b\,(x_{k+1}-x_k) - 2\pi n_k\), so \(\varphi_i=\varphi_1+2\pi b(x_i-x_1)-2\pi\sum_{k=1}^{i-1}n_k\).</p>
     <h2>Characteristic phase</h2>

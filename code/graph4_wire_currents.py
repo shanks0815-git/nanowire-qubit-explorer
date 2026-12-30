@@ -17,9 +17,9 @@ plt.rcParams.update({"font.size": 10, "axes.grid": True, "grid.alpha": 0.3});
 
 # %%
 # step 1 -- the device you want to look at      (these are the values the website starts with)
-x = uniform(3);              # wire positions, from -0.5 to +0.5      for example [-0.5, 0.2, 0.5]
-n = [0, 0];                  # vortex number of each loop, so N - 1 numbers
-b = 6.95;                    # normalized field, b = B/dB
+x = uniform(2);              # wire positions, from -0.5 to +0.5      for example [-0.5, 0.2, 0.5]
+n = [0];                     # vortex number of each loop, so N - 1 numbers
+b = 5.7;                     # normalized field, b = 0.742 * B*L*W/Phi0
 phi0 = 10 * pi;              # phi0 in the CPR
 Ec = 0.0497;                 # charging energy Ec/h [GHz]
 E0 = 496.68;                 # (hbar I0/2e)/h [GHz], this is I0 = 1 microamp

@@ -167,7 +167,8 @@
     "changes": [
       "Many nanowires (Likharev and 2m+1) and hybrid nanowires are separate websites",
       "New font, simpler home page",
-      "Dec 28: formula of the field corrected to b = B/ΔB. Earlier versions say b = BLW/Φ₀, their curves are the same"
+      "Dec 28: formula of the field b corrected. Earlier versions use the wrong L, their curves are the same",
+      "Dec 30: starts with two wires at b = 5.7. The tab Energy levels is now Level spacing"
     ],
     "big_step": true,
     "commit": "",
