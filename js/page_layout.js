@@ -141,11 +141,12 @@ function get_currents_section_html() {
   <section class="section" id="section_currents">
     <div class="section-head"><h2>Total current, wire by wire</h2><span class="small">${get_python_link("graph4_wire_currents")}</span></div>
     <div class="block">
-      <div class="phase-row"><label for="phi_box">Evaluate at φ =</label><input type="number" id="phi_box" step="0.1"><input type="range" id="phi_slider" min="-1" max="1" step="0.0005" aria-label="Phase φ"><button class="button" id="phi_bottom_button" type="button">Bottom of the well</button><button class="button" id="phi_peak_button" type="button">Peak of I(φ)</button></div>
-      <div class="plot short" id="plot_currents"></div>
+      <div class="phase-row"><p><b>Move the pointer over the graph</b> (or tap it) to read the current in every wire at that phase. <span id="current_names"></span></p><button class="button" id="phi_bottom_button" type="button">Bottom of the well</button><button class="button" id="phi_peak_button" type="button">Peak of I(φ)</button></div>
+      <div class="current-values" id="current_values"></div>
+      <div class="plot short" id="plot_currents" tabindex="0" role="group" aria-label="Current of every wire. The left and right arrow keys move the phase"></div>
     </div>
-    <div class="block"><div class="table-box"><table id="current_table"></table></div><div id="current_note"></div>
-      <details class="more"><summary>How the currents add up</summary><p>Every wire carries its own phase φ<sub>i</sub> = φ + z<sub>i</sub> through the same CPR, so each one has its own current. The device current is the sum, I = Σ<sub>i</sub> I<sub>i</sub>. At the bottom of the well that sum is zero: the wires carry circulating current that cancels, which is what dU/dφ = 0 means.</p><div id="current_checks"></div></details></div>
+    <div class="block"><div id="current_note"></div>
+      <details class="more"><summary>How these currents are calculated</summary><div class="table-box"><table id="current_table"></table></div><p>Every wire carries its own phase φ<sub>i</sub> = φ + z<sub>i</sub> through the same CPR, so each one has its own current. The device current is the sum, I = Σ<sub>i</sub> I<sub>i</sub>. At the bottom of the well that sum is zero: the wires carry circulating current that cancels, which is what dU/dφ = 0 means.</p><div id="current_checks"></div></details></div>
   </section>`;
 }
 

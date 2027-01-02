@@ -317,9 +317,8 @@ function connect_controls() {
     connect_number("a_box", "a", 0.01);
   }
 
-  // the phase in the section "Wire currents"
-  get("phi_slider").addEventListener("input", function () { set_phi(Number(get("phi_slider").value), false); });
-  get("phi_box").addEventListener("change", function () { set_phi(Number(get("phi_box").value) || 0, false); });
+  // the phase in the section "Wire currents": it follows the pointer on the graph
+  connect_current_pointer();
   get("phi_bottom_button").addEventListener("click", function () {
     if (now.well !== null) {
       set_phi(now.well.min, true);

@@ -270,6 +270,43 @@ function write_alpha_note(device, well, levels, Ec) {
 
 // ---------------------------------------------------------------------------
 // section "Wire currents"
+
+// a current with its sign and 5 digits. A sum that is zero can come out as 1e-16, so write it as 0
+function show_current(I) {
+  if (Math.abs(I) < 5e-6) {
+    return "0.00000";
+  }
+  if (I > 0) {
+    return "+" + I.toFixed(5);
+  }
+  return I.toFixed(5);
+}
+
+// the boxes above the graph: the phase, the total, and the current of every wire.
+// Every box has the color of its curve in the graph
+function write_current_values(device, phi_eval) {
+  const colors = get_wire_colors();
+  let boxes = "";
+  let total = 0;
+  for (let i = 1; i <= device.N; i++) {
+    const I = get_I_of_wire(i, phi_eval, device);
+    total = total + I;
+    boxes = boxes + '<div style="border-left-color: ' + colors[i - 1] + '"><span>Wire ' + i + ": I" + subscript(i) + "/I₀</span><b>" + show_current(I) + "</b></div>";
+  }
+  let phase = show_signed(phi_eval, 4);
+  if (Math.abs(phi_eval) < 5e-5) {
+    phase = "0.0000";
+  }
+  get("current_values").innerHTML = '<div class="current-top"><div><span>Phase φ</span><b>' + phase + "</b></div><div><span>Total: I/I₀</span><b>" + show_current(total) + "</b></div></div>" +
+    '<div class="current-boxes">' + boxes + "</div>";
+
+  let names = "I₁ is the current in wire 1, I₂ in wire 2";
+  if (device.N > 2) {
+    names = names + ", and so on up to I" + subscript(device.N);
+  }
+  get("current_names").innerHTML = names + ".";
+}
+
 function write_current_table(device, well, phi_eval) {
   const wire = device.wire;
   let q_name = "q<sub>i</sub> = φ<sub>i</sub>/φ₀";
@@ -297,11 +334,7 @@ function write_current_table(device, well, phi_eval) {
     sum_linear = sum_linear + parts.linear;
     sum_rest = sum_rest + parts.rest;
     sum_I = sum_I + I;
-    let color = "up";
-    if (I < 0) {
-      color = "down";
-    }
-    html = html + "<tr><td>" + i + "</td><td>" + device.x[i - 1].toFixed(3) + "</td><td>" + show_signed(clean(device.z[i]), 4) + "</td><td>" + show_signed(clean(phi_i), 4) + "</td><td>" + show_signed(clean(parts.q), 5) + "</td><td>" + show_signed(clean(parts.linear), 5) + "</td><td>" + show_signed(clean(parts.rest), 5) + '</td><td class="' + color + '">' + show_signed(clean(I), 6) + "</td></tr>";
+    html = html + "<tr><td>" + i + "</td><td>" + device.x[i - 1].toFixed(3) + "</td><td>" + show_signed(clean(device.z[i]), 4) + "</td><td>" + show_signed(clean(phi_i), 4) + "</td><td>" + show_signed(clean(parts.q), 5) + "</td><td>" + show_signed(clean(parts.linear), 5) + "</td><td>" + show_signed(clean(parts.rest), 5) + "</td><td>" + show_signed(clean(I), 6) + "</td></tr>";
   }
   html = html + '<tr class="sum"><td>sum</td><td></td><td>' + show_signed(clean(sum_z), 4) + "</td><td></td><td></td><td>" + show_signed(clean(sum_linear), 5) + "</td><td>" + show_signed(clean(sum_rest), 5) + "</td><td>" + show_signed(clean(sum_I), 6) + "</td></tr>";
   get("current_table").innerHTML = html;

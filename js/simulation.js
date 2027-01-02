@@ -87,32 +87,79 @@ function draw_levels_section() {
 }
 
 function draw_currents_section() {
-  let lowest = -now.wire.phi_scale;
-  let highest = now.wire.phi_scale;
-  if (now.well !== null) {
-    lowest = now.well.left;
-    highest = now.well.right;
-    if (settings.phi_at_bottom) {
-      settings.phi_eval = now.well.min;
-    }
+  if (now.well !== null && settings.phi_at_bottom) {
+    settings.phi_eval = now.well.min;
   }
-  settings.phi_eval = Math.max(lowest, Math.min(highest, settings.phi_eval));
+  // stay inside the graph
+  const span = get_currents_span(now.device, now.well);
+  settings.phi_eval = Math.max(-span, Math.min(span, settings.phi_eval));
 
-  const slider = get("phi_slider");
-  slider.min = lowest;
-  slider.max = highest;
-  slider.step = (highest - lowest) / 4000;
-  slider.value = settings.phi_eval;
-  get("phi_box").value = Number(settings.phi_eval.toFixed(4));
+  write_current_values(now.device, settings.phi_eval);
   write_current_table(now.device, now.well, settings.phi_eval);
   draw_currents(now.device, now.well, settings.phi_eval);
 }
 
+// a new phase for the same device: the curves stay, only the numbers and the circles change
 function set_phi(phi, at_bottom) {
-  settings.phi_eval = phi;
+  const span = get_currents_span(now.device, now.well);
+  settings.phi_eval = Math.max(-span, Math.min(span, phi));
   settings.phi_at_bottom = at_bottom;
-  draw_currents_section();
+  write_current_values(now.device, settings.phi_eval);
+  write_current_table(now.device, now.well, settings.phi_eval);
+  move_current_circles(now.device, settings.phi_eval);
   save_device(settings);
+}
+
+// read the currents where the pointer is
+function connect_current_pointer() {
+  const plot = get("plot_currents");
+  let pointer_x = 0;
+  let waiting = false;
+
+  function read_pointer() {
+    waiting = false;
+    if (!plot._fullLayout) {
+      return;
+    }
+    // from the place on the screen to the phase on the x axis
+    const axis = plot._fullLayout.xaxis;
+    const distance = pointer_x - plot.getBoundingClientRect().left - axis._offset;
+    if (distance >= 0 && distance <= axis._length) {
+      set_phi(axis.p2d(distance), false);
+    }
+  }
+  function pointer_moved(event) {
+    // only over the curves, not over the legend or the buttons of the graph
+    const axis = plot._fullLayout ? plot._fullLayout.yaxis : null;
+    if (axis === null) {
+      return;
+    }
+    const height = event.clientY - plot.getBoundingClientRect().top - axis._offset;
+    if (height < 0 || height > axis._length || event.target.closest(".modebar")) {
+      return;
+    }
+    pointer_x = event.clientX;
+    if (!waiting) {
+      waiting = true;
+      requestAnimationFrame(read_pointer);      // at most once for every picture on the screen
+    }
+  }
+  // "true": listen before the graph itself does. A tap on a phone is a pointerdown
+  plot.addEventListener("pointermove", pointer_moved, true);
+  plot.addEventListener("pointerdown", pointer_moved, true);
+
+  // without a pointer: the arrow keys
+  plot.addEventListener("keydown", function (event) {
+    const step = get_currents_span(now.device, now.well) / 100;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      set_phi(settings.phi_eval - step, false);
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      set_phi(settings.phi_eval + step, false);
+    }
+  });
 }
 
 

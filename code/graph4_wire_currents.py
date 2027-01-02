@@ -5,6 +5,7 @@
 # The current of the device is the sum over the wires, and it is zero at the bottom of the well.
 #   dotted lines   the wires
 #   black line     the sum
+#   circles        the values at the chosen phi, the same numbers that are printed
 
 # %%
 import os
@@ -82,7 +83,9 @@ for i in range(1, N + 1):
 plt.plot(phi_values, get_I(phi_values, x, n, b, wire), color="k", lw=2.6, label="total (sum of the wires)");
 plt.axhline(0, color="k", lw=0.6);
 plt.axvline(phi_eval, color="#5f6470", lw=1.3, ls="--");
-plt.plot(phi_eval, total, "o", ms=9, mfc="white", mec="k", mew=2.2, label=r"$\phi$ evaluated");
+for i in range(1, N + 1):
+    plt.plot(phi_eval, float(get_I_wire(phi_eval + a[i] + c[i], wire)), "o", ms=7, mfc="white", mec=wire_colors[i-1], mew=2);
+plt.plot(phi_eval, total, "o", ms=9, mfc="white", mec="k", mew=2.2, label=r"value at $\phi$");
 plt.xlim(-span, span);
 plt.xlabel(r"$\phi$");
 plt.ylabel(r"$I/I_0$");

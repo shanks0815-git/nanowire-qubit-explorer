@@ -209,11 +209,22 @@ function draw_levels_vs_b(settings, wire, b_max) {
 
 // ---------------------------------------------------------------------------
 // graph 4 -- the current of every wire and their sum
-function draw_currents(device, well, phi_eval) {
-  let span = device.wire.phi_scale;
+
+// the graph goes from -span to +span
+function get_currents_span(device, well) {
   if (well !== null) {
-    span = 1.15 * Math.max(Math.abs(well.left), Math.abs(well.right));
+    return 1.15 * Math.max(Math.abs(well.left), Math.abs(well.right));
   }
+  return device.wire.phi_scale;
+}
+
+// the dashed line at the chosen phi
+function get_phi_line(phi_eval) {
+  return { type: "line", x0: phi_eval, x1: phi_eval, yref: "paper", y0: 0, y1: 1, line: { color: get_color("ink-3"), dash: "dash", width: 1.4 } };
+}
+
+function draw_currents(device, well, phi_eval) {
+  const span = get_currents_span(device, well);
   const colors = get_wire_colors();
   const phi_list = [];
   for (let k = 0; k <= 600; k++) {
@@ -233,10 +244,32 @@ function draw_currents(device, well, phi_eval) {
     total_list.push(get_I(phi_list[k], device));
   }
   traces.push({ x: phi_list, y: total_list, mode: "lines", line: { color: get_color("ink"), width: 3 }, name: "total" });
-  traces.push({ x: [phi_eval], y: [get_I(phi_eval, device)], mode: "markers", marker: { size: 12, color: get_color("panel"), line: { color: get_color("ink"), width: 2.8 } }, name: "φ evaluated" });
+  // a circle on every curve at the chosen phi. The numbers are in the boxes above the graph
+  for (let i = 1; i <= device.N; i++) {
+    traces.push({ x: [phi_eval], y: [get_I_of_wire(i, phi_eval, device)], mode: "markers", marker: { size: 10, color: get_color("panel"), line: { color: colors[i - 1], width: 2.4 } }, name: "I" + subscript(i) + " at φ", showlegend: false });
+  }
+  traces.push({ x: [phi_eval], y: [get_I(phi_eval, device)], mode: "markers", marker: { size: 12, color: get_color("panel"), line: { color: get_color("ink"), width: 2.8 } }, name: "value at φ" });
 
   const layout = get_layout("φ", "I/I₀");
   layout.xaxis.range = [-span, span];
-  layout.shapes = [{ type: "line", x0: phi_eval, x1: phi_eval, yref: "paper", y0: 0, y1: 1, line: { color: get_color("ink-3"), dash: "dash", width: 1.4 } }];
+  layout.shapes = [get_phi_line(phi_eval)];
+  layout.hovermode = false;          // the numbers are written above the graph
+  layout.dragmode = false;           // on a phone you can still scroll the page over the graph
   Plotly.react("plot_currents", traces, layout, plot_options);
+}
+
+// move the circles and the dashed line to another phi. The traces are: N wires, the total, N circles, the circle of the total
+function move_current_circles(device, phi_eval) {
+  const x_list = [];
+  const y_list = [];
+  const trace_list = [];
+  for (let i = 1; i <= device.N; i++) {
+    x_list.push([phi_eval]);
+    y_list.push([get_I_of_wire(i, phi_eval, device)]);
+    trace_list.push(device.N + i);
+  }
+  x_list.push([phi_eval]);
+  y_list.push([get_I(phi_eval, device)]);
+  trace_list.push(2 * device.N + 1);
+  Plotly.update("plot_currents", { x: x_list, y: y_list }, { shapes: [get_phi_line(phi_eval)] }, trace_list);
 }
